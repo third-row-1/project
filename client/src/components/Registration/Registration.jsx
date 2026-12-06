@@ -6,6 +6,11 @@ function Registration() {
     const [password, setPassword] = useState('');
     const [passwordVerify, setPasswordVerify] = useState('');
 
+     const handleLogin = (e) => {
+        e.preventDefault();
+        // Handle login logic here
+    };
+
     return (
         <div>
             <form>

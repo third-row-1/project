@@ -1,12 +1,67 @@
 import { useState } from 'react';
+import { login } from '../../services/authService.';
 
 function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [emailError, setEmailError] = useState('');
+    const [passwordError, setPasswordError] = useState('');
+
+    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    const validate = () => {
+
+        let valid = true;
+
+        if (!email.trim()) {
+            setEmailError('יש להזין כתובת מייל');
+            valid = false;
+        } else {
+            setEmailError('');
+        }
+
+        if (!EMAIL_REGEX.test(email.trim())) {
+            setEmailError('יש להזין כתובת מייל תקינה');
+            valid = false;
+        } else {
+            setEmailError('');
+        }
+
+        if (!password.trim()) {
+            setPasswordError('יש להזין סיסמה');
+            valid = false;
+        } else {
+            setPasswordError('');
+        }
+
+        return valid;
+
+    }
 
     const handleLogin = (e) => {
         e.preventDefault();
-        // Handle login logic here
+
+        if (!validate()) {
+            return;
+        }
+
+        try {
+            const response = login(
+
+                { email: email.trim(), password: password.trim() }
+            );
+            const data = response.data;
+
+            // כאן מטפלים בתשובה: שמירת טוקן/משתמש והמשך ניווט
+
+        }
+        catch (err) {
+            if (err.response?.status === 401) {
+                setFormError('אימייל או סיסמה שגויים');
+            } else {
+                setFormError('ההתחברות נכשלה, נסי שוב מאוחר יותר');
+            }
+        }
     };
 
     return (
@@ -21,6 +76,7 @@ function Login() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                 />
+                {emailError && <label className="error-label">{emailError}</label>}
                 <label htmlFor="password">סיסמה</label>
                 <input
                     id="password"
@@ -29,6 +85,7 @@ function Login() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                 />
+                {passwordError && <label className="error-label">{passwordError}</label>}
 
                 <button type="submit" className="full-button">
                     התחברות
@@ -37,6 +94,7 @@ function Login() {
 
             </form>
             <div>
+                {/* לשנות מHREF לNAVIGATE */}
                 <p>אין לך חשבון? <a href="/register">הירשם עכשיו</a></p>
             </div>
         </div>
