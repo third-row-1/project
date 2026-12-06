@@ -1,4 +1,4 @@
-const BASE_URL = 'http://localhost:3000/api';
+const BASE_URL = import.meta.env.VITE_API_URL;
 
 async function request(endpoint, method, data = null) {
 
@@ -10,7 +10,7 @@ async function request(endpoint, method, data = null) {
     };
 
     if (data !== null) {
-        options.body = JSON.stringify(data);
+        options.body = JSON.stringify(data); 
     }
 
     const response = await fetch(`${BASE_URL}${endpoint}`, options);
