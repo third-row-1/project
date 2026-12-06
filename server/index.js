@@ -6,14 +6,14 @@ const apiRouter = require('./routes/api.routes.js');
 
 const app = express();
 const cors = require('cors');
-const port = 3000;
+const port = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
 app.use('/api', apiRouter);
 
 async function startServer() {
- // await connectDatabase();
+  await connectDatabase();
   console.log('Connected to MongoDB');
 
   app.listen(port, () => {
