@@ -1,5 +1,5 @@
-// require('dotenv').config();
-// const connectDatabase = require('./config/database.js');
+require('dotenv').config();
+const connectDatabase = require('./config/database.js');
 
 const express = require('express');
 const apiRouter = require('./routes/api.routes.js');
