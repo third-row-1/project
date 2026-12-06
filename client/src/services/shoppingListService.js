@@ -1,0 +1,28 @@
+import { get, getById, post, patch, deleteRequest } from './api';
+
+export function getHouseholdLists(householdId) {
+    return get(`/households/${householdId}/lists`);
+}
+
+export function getListById(listId) {
+    return getById('/lists', listId);
+}
+
+export function createList(householdId, data) {
+    return post(`/households/${householdId}/lists`, data);
+}
+
+export function updateList(listId, data) {
+    return patch('/lists', listId, data);
+}
+
+export function deleteList(listId) {
+    return deleteRequest('/lists', listId);
+}
+export function refreshSmartList(householdId) {
+    return post(`/households/${householdId}/smart-list/refresh`);
+}
+
+export function checkoutList(listId) {
+    return post(`/lists/${listId}/checkout`);
+}
