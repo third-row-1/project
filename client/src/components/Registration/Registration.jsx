@@ -1,14 +1,94 @@
 import { useState } from 'react';
+import { register } from '../../services/authService.';
 
 function Registration() {
     const [fullName, setFullName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [passwordVerify, setPasswordVerify] = useState('');
+    const [fullNameError, setFullNameError] = useState('');
+    const [emailError, setEmailError] = useState('');
+    const [passwordError, setPasswordError] = useState('');
+    const [passwordVerifyError, setPasswordVerifyError] = useState('');
 
-     const handleLogin = (e) => {
+    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    const validate = () => {
+
+        let valid = true;
+
+        if (!fullName.trim()) {
+            setFullNameError('יש להזין שם מלא');
+            valid = false;
+        } else {
+            setFullNameError('');
+        }
+
+        if (!email.trim()) {
+            setEmailError('יש להזין כתובת מייל');
+            valid = false;
+        } else {
+            setEmailError('');
+        }
+
+        if (!EMAIL_REGEX.test(email.trim())) {
+            setEmailError('יש להזין כתובת מייל תקינה');
+            valid = false;
+        } else {
+            setEmailError('');
+        }
+
+        if (!password.trim()) {
+            setPasswordError('יש להזין סיסמה');
+            valid = false;
+        } else {
+            setPasswordError('');
+        }
+
+        if (password.length < 6) {
+            setPasswordError('הסיסמה חייבת להיות לפחות 6 תווים');
+            valid = false;
+        } else {
+            setPasswordError('');
+        }
+
+        if (password !== passwordVerify) {
+            setPasswordVerifyError('הסיסמאות אינן תואמות');
+            valid = false;
+        } else {
+            setPasswordVerifyError('');
+        }
+
+        return valid;
+
+    };
+
+    const handleRegistration = (e) => {
         e.preventDefault();
-        // Handle login logic here
+
+        if (!validate()) {
+            return;
+        }
+
+        try {
+
+            const response = register(
+
+                {
+                    userName: fullName.trim(),
+                    email: email.trim(),
+                    password: password
+                }
+            );
+            const data = response.data;
+
+            // כאן מטפלים בתשובה: שמירת טוקן/משתמש והמשך ניווט
+
+
+        }
+        catch (error) {
+            setFormError('ההרשמה נכשלה, נסי שוב מאוחר יותר');
+        }
     };
 
     return (
@@ -22,6 +102,7 @@ function Registration() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                 />
+                {fullNameError && <label className="error-label">{fullNameError}</label>}
                 <label htmlFor="email">אימייל</label>
                 <input
                     id="email"
@@ -30,6 +111,7 @@ function Registration() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                 />
+                {emailError && <label className="error-label">{emailError}</label>}
                 <label htmlFor="password">סיסמה</label>
                 <input
                     id="password"
@@ -38,6 +120,7 @@ function Registration() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                 />
+                {passwordError && <label className="error-label">{passwordError}</label>}
 
                 <label htmlFor="passwordVerify">אימות סיסמה</label>
                 <input
@@ -47,6 +130,7 @@ function Registration() {
                     value={passwordVerify}
                     onChange={(e) => setPasswordVerify(e.target.value)}
                 />
+                {passwordVerifyError && <label className="error-label">{passwordVerifyError}</label>}
 
                 <button type="submit" className="full-button">
                     יצירת חשבון
@@ -55,6 +139,7 @@ function Registration() {
             </form>
 
             <div>
+                {/* לשנות מHREF לNAVIGATE */}
                 <p>כבר יש לך חשבון? <a href="/login">התחבר עכשיו</a></p>
             </div>
         </div>

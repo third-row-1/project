@@ -6,6 +6,7 @@ function Login() {
     const [password, setPassword] = useState('');
     const [emailError, setEmailError] = useState('');
     const [passwordError, setPasswordError] = useState('');
+    const [formError, setFormError] = useState('');
 
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -48,7 +49,7 @@ function Login() {
         try {
             const response = login(
 
-                { email: email.trim(), password: password.trim() }
+                { email: email.trim(), password: password }
             );
             const data = response.data;
 
@@ -93,6 +94,7 @@ function Login() {
 
 
             </form>
+            {formError && <label className="error-label">{formError}</label>}
             <div>
                 {/* לשנות מHREF לNAVIGATE */}
                 <p>אין לך חשבון? <a href="/register">הירשם עכשיו</a></p>
