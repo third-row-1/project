@@ -9,25 +9,28 @@ const signToken = (user) =>
   });
 
 const validPassword = (p) => typeof p === "string" && p.length >= 8;
-const validEmail = (e) => typeof e === "string" && /^\S+@\S+\.\S+$/.test(e);
+const validEmail = (e) => typeof e === "string" && /^\S+@\S+\.\S+$/.test(e.trim());
 
 async function register({ userName, email, phone, password }) {
   if (!userName || !validEmail(email)) throw new AppError("userName and valid email are required");
   if (!validPassword(password)) throw new AppError("Password must be at least 8 characters");
 
-  if (await User.findOne({ email: email.toLowerCase() })) {
+  const normalizedEmail = email.trim().toLowerCase();
+  if (await User.findOne({ email: normalizedEmail })) {
     throw new AppError("Email already exists", 409);
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
-  const user = await User.create({ userName, email, phone, passwordHash });
+  const user = await User.create({ userName, email: normalizedEmail, phone, passwordHash });
   return { user, token: signToken(user) };
 }
 
 async function login({ email, password }) {
-  if (!email || !password) throw new AppError("Email and password are required");
+  if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
+    throw new AppError("Email and password are required");
+  }
 
-  const user = await User.findOne({ email: email.toLowerCase() }).select("+passwordHash");
+  const user = await User.findOne({ email: email.trim().toLowerCase() }).select("+passwordHash");
   const ok = user && (await bcrypt.compare(password, user.passwordHash));
   if (!ok) throw new AppError("Invalid email or password", 401);
 
