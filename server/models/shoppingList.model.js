@@ -30,6 +30,7 @@ const shoppingListItemSchema = new Schema({
 });
 
 const shoppingListSchema = new Schema({
+  name: { type: String, required: true, trim: true },
   type: {
     type: String,
     enum: ['current_week', 'previous_week', 'special'],
