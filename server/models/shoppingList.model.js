@@ -1,0 +1,47 @@
+const mongoose = require('mongoose');
+const { Schema } = mongoose;
+
+const selectedMeasureSchema = new Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    value: { type: Number, required: true },
+  },
+  { _id: false }
+);
+
+const shoppingListItemSchema = new Schema({
+  productId: { type: Schema.Types.ObjectId, ref: 'Product', required: true },
+  productName: { type: String, required: true, trim: true },
+  status: {
+    type: String,
+    enum: ['system_suggested', 'user_suggested', 'approved', 'in_cart'],
+    required: true,
+  },
+  suggester: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+  approver: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+  quantity: { type: Number, min: 0, required: true },
+  unit: { type: selectedMeasureSchema, required: true },
+  packageSize: selectedMeasureSchema,
+  notes: { type: String, default: '' },
+  viewProduct: {
+    type: [{ type: Schema.Types.ObjectId, ref: 'User' }],
+    default: [],
+  },
+});
+
+const shoppingListSchema = new Schema({
+  type: {
+    type: String,
+    enum: ['current_week', 'previous_week', 'special'],
+    required: true,
+  },
+  householdId: {
+    type: Schema.Types.ObjectId,
+    ref: 'Household',
+    required: true,
+  },
+  date: { type: Date, default: Date.now },
+  items: { type: [shoppingListItemSchema], default: [] },
+});
+
+module.exports = mongoose.model('ShoppingList', shoppingListSchema, 'shoppingLists');
