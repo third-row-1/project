@@ -1,11 +1,20 @@
 const mongoose = require('mongoose');
+const { Schema } = mongoose;
 
-const productSchema = new mongoose.Schema({
-  productName: { type: String, required: true },
-  category: { type: String, required: true },
-  unit: { type: String, required: true },
+const measureOptionSchema = new Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    value: { type: Number, required: true },
+  },
+  { _id: false }
+);
+
+const productSchema = new Schema({
+  productName: { type: String, required: true, trim: true },
+  category: { type: String, required: true, trim: true },
   aliases: { type: [String], default: [] },
-  size: Number,
+  unit: { type: [measureOptionSchema], default: [] },
+  packageSizes: { type: [measureOptionSchema], default: [] },
 });
 
 module.exports = mongoose.model('Product', productSchema, 'products');

@@ -1,25 +1,13 @@
 const mongoose = require('mongoose');
+const { Schema } = mongoose;
 
-const householdSchema = new mongoose.Schema(
-  {
-    name: { type: String, required: true, trim: true },
-    members: [
-      {
-        _id: false,
-        userId: {
-          type: mongoose.Schema.Types.ObjectId,
-          ref: 'User',
-          required: true,
-        },
-        role: {
-          type: String,
-          enum: ['child', 'adult'],
-          required: true,
-        },
-      },
-    ],
+const householdSchema = new Schema({
+  name: { type: String, required: true, trim: true },
+  users: {
+    type: [{ type: Schema.Types.ObjectId, ref: 'User' }],
+    default: [],
   },
-  { timestamps: true }
-);
+  dateAccountCreated: { type: Date, default: Date.now },
+});
 
 module.exports = mongoose.model('Household', householdSchema, 'households');
