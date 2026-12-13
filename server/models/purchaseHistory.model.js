@@ -1,13 +1,24 @@
 const mongoose = require('mongoose');
 const { Schema } = mongoose;
 
-const purchaseHistorySchema = new Schema({
-  productId: { type: Schema.Types.ObjectId, ref: 'Product', required: true },
-  householdId: {
-    type: Schema.Types.ObjectId,
-    ref: 'Household',
-    required: true,
+const purchaseHistoryIdSchema = new Schema(
+  {
+    productId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Product',
+      required: true,
+    },
+    householdId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Household',
+      required: true,
+    },
   },
+  { _id: false }
+);
+
+const purchaseHistorySchema = new Schema({
+  _id: { type: purchaseHistoryIdSchema, required: true },
   previousQuantity: { type: Number, required: true },
   previousDate: { type: Date, required: true },
   consumptionRate: { type: [Number], default: [] },
@@ -15,11 +26,6 @@ const purchaseHistorySchema = new Schema({
   quantityToPropose: Number,
   dateToPropose: Date,
 });
-
-purchaseHistorySchema.index(
-  { householdId: 1, productId: 1 },
-  { unique: true }
-);
 
 module.exports = mongoose.model(
   'PurchaseHistory',
