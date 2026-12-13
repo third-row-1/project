@@ -1,9 +1,12 @@
-const express = require('express');
-const notImplemented = require('../middleware/notImplemented.js');
+const router = require("express").Router();
+const auth = require("../middleware/auth.middleware.js");
+const c = require("../controllers/user.controller.js");
 
-const router = express.Router();
+router.use(auth); // All the paths here are protected.
 
-router.get('/me', notImplemented);   // שליפת פרטי הפרופיל
-router.patch('/me', notImplemented); // עדכון שם, מייל או טלפון
+router.get("/me", c.getMe);
+router.put("/me", c.updateMe);
+router.put("/me/password", c.changePassword);
+router.delete("/me", c.deleteMe);
 
 module.exports = router;
