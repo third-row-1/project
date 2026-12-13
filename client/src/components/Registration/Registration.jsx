@@ -12,6 +12,7 @@ function Registration() {
     const [passwordVerifyError, setPasswordVerifyError] = useState('');
 
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const MIN_PASSWORD_LENGTH = 6;
 
     const validate = () => {
 
@@ -75,7 +76,7 @@ function Registration() {
             const response = register(
 
                 {
-                    userName: fullName.trim(),
+                    name: fullName.trim(),
                     email: email.trim(),
                     password: password
                 }
@@ -87,7 +88,11 @@ function Registration() {
 
         }
         catch (error) {
-            setFormError('ההרשמה נכשלה, נסי שוב מאוחר יותר');
+            if (err.response?.status === 409) {
+                setErrors((prev) => ({ ...prev, email: 'כתובת המייל כבר רשומה במערכת' }));
+            } else {
+                setFormError('ההרשמה נכשלה, נסי שוב מאוחר יותר');
+            }
         }
     };
 
