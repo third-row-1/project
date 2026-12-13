@@ -10,7 +10,7 @@ async function request(endpoint, method, data = null) {
     };
 
     if (data !== null) {
-        options.body = JSON.stringify(data); 
+        options.body = JSON.stringify(data);
     }
 
     const response = await fetch(`${BASE_URL}${endpoint}`, options);
