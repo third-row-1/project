@@ -1,10 +1,19 @@
 const express = require('express');
-const { getProducts } = require('../controllers/products.controller.js');
+const {
+  getProducts,
+  getProductById,
+  postProduct,
+} = require('../controllers/products.controller');
+
 const notImplemented = require('../middleware/notImplemented.js');
 
 const router = express.Router();
 
 router.get('/products', getProducts);
-router.post('/products', notImplemented);
+
+
+//חדש
+router.get('/products/:productId', getProductById); 
+router.post('/products', postProduct);
 
 module.exports = router;

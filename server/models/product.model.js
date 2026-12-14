@@ -17,4 +17,9 @@ const productSchema = new Schema({
   packageSizes: { type: [measureOptionSchema], default: [] },
 });
 
+productSchema.index(
+  { productName: 1 },
+  { unique: true, collation: { locale: 'en', strength: 2 } }
+);
+
 module.exports = mongoose.model('Product', productSchema, 'products');
