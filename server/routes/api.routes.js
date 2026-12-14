@@ -6,7 +6,7 @@ router.get('/health', (req, res) => {
   res.json({ status: 'ok' });
 });
 
-router.use(require('./auth.routes.js'));
+router.use('/auth', require('./auth.routes.js'));
 router.use(require('./users.routes.js'));
 router.use(require('./households.routes.js'));
 router.use(require('./products.routes.js'));

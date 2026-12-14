@@ -1,9 +1,7 @@
-const express = require('express');
-const notImplemented = require('../middleware/notImplemented.js');
+const router = require("express").Router();
+const c = require("../controllers/auth.controller.js");
 
-const router = express.Router();
-
-router.post('/auth/register', notImplemented);
-router.post('/auth/login', notImplemented);
+router.post("/register", c.register);
+router.post("/login", c.login);
 
 module.exports = router;
