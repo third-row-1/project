@@ -1,32 +1,36 @@
-const mongoose = require('mongoose');
-const { Schema } = mongoose;
+const mongoose = require("mongoose");
+const { randomUUID } = require("crypto");
 
-const householdMembershipSchema = new Schema(
+const householdSchema = new mongoose.Schema(
   {
-    householdId: {
-      type: Schema.Types.ObjectId,
-      ref: 'Household',
-      required: true,
-    },
-    role: { type: String, enum: ['child', 'adult'], required: true },
+    householdId: { type: String, required: true },
+    role: { type: String, enum: ["admin", "member"], default: "member" },
   },
   { _id: false }
 );
 
-const userSchema = new Schema({
-  name: { type: String, required: true, trim: true },
-  email: {
-    type: String,
-    required: true,
-    unique: true,
-    lowercase: true,
-    trim: true,
-  },
+const userSchema = new mongoose.Schema({
+  idUser: { type: String, default: () => randomUUID(), unique: true },
+  userName: { type: String, required: true, trim: true },
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   phone: { type: String, trim: true },
-  householdsList: { type: [householdMembershipSchema], default: [] },
+  householdList: { type: [householdSchema], default: [] },
+  passwordHash: { type: String, required: true, select: false },
+  // Legacy fields are read only during migration on login.
   hashedPassword: { type: String, select: false },
-  authUserId: String,
+  name: { type: String, select: false },
+  authUserId: { type: String },
   dateAccountCreated: { type: Date, default: Date.now },
 });
 
-module.exports = mongoose.model('User', userSchema, 'users');
+userSchema.set("toJSON", {
+  transform: (_doc, ret) => {
+    delete ret.passwordHash;
+    delete ret.hashedPassword;
+    delete ret.name;
+    delete ret.__v;
+    return ret;
+  },
+});
+
+module.exports = mongoose.model("User", userSchema, "users");
