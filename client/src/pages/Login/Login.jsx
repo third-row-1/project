@@ -52,7 +52,7 @@ function Login() {
 
             // כאן מטפלים בתשובה: שמירת טוקן/משתמש והמשך ניווט
             AuthProvider.login(data);
-
+            navigate('/home-page');
 
         }
         catch (err) {
