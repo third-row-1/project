@@ -53,7 +53,7 @@ function Login() {
             const data = response.data;
 
 
-            AuthProvider.login(data);
+            AuthProvider.login(data.user, data.token);
             navigate('/shopping-list');
 
         }
