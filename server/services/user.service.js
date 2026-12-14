@@ -1,7 +1,8 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/user");
-const { AppError } = require("../middleware/errorHandler");
+// const { AppError } = require("../middleware/errorHandler");
+const { AppError } = require("../middleware/error.middleware");
 
 const signToken = (user) =>
   jwt.sign({ sub: user._id.toString(), idUser: user.idUser }, process.env.JWT_SECRET, {
