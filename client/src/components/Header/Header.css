@@ -1,0 +1,67 @@
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background-color: #fff5d9;
+    border-bottom: 1px solid #eadfc5;
+    direction: rtl;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* לוגו */
+.header-logo h2 {
+    margin: 0;
+    color: #df789b;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+/* ניווט */
+.header-nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.header-nav a {
+    text-decoration: none;
+    color: #555;
+    font-size: 16px;
+    padding: 8px 0;
+    transition: color 0.2s ease;
+}
+
+/* מעבר עכבר */
+.header-nav a:hover {
+    color: #df789b;
+}
+
+/* קישור פעיל */
+.header-nav a.active {
+    color: #df789b;
+    font-weight: bold;
+    border-bottom: 2px solid #df789b;
+}
+
+/* התאמה למובייל */
+@media (max-width: 600px) {
+    .header {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px;
+    }
+
+    .header-nav {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .header-nav a {
+        font-size: 14px;
+    }
+}

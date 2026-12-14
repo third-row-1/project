@@ -1,12 +1,33 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 
-import Login from '../components/Login/Login';
+import Login from '../pages/Login/Login';
+import Register from '../pages/Register/Register';
+import ForgotPassword from '../pages/ForgotPassword/ForgotPassword';
+import ResetPassword from '../pages/ResetPassword/ResetPassword';
+
+import ProtectedLayout from '../layouts/ProtectedLayout';
 
 function AppRoutes() {
 
     return (
         <Routes>
+            {/* מסכים ציבוריים */}
             <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/forgotPassword" element={<ForgotPassword />} />
+            <Route path="/resetPassword" element={<ResetPassword />} />
+
+            {/* מסכים פרטיים */}
+            <Route element={<ProtectedLayout />}>
+                <Route path="/" element={<h1>רשימת הקניות</h1>} />
+                <Route path="/households" element={<h1>משקי בית</h1>} />
+                <Route path="/saved-lists" element={<h1>רשימות שמורות</h1>} />
+                <Route path="/settings" element={<h1>הגדרות</h1>} />
+            </Route>
+
+            {/* כל כתובת לא מוכרת תחזיר להתחברות */}
+            <Route path="*" element={<Navigate to="/login" replace />} />
+
         </Routes>
     );
 
