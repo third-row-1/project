@@ -31,9 +31,29 @@ async function login({ email, password }) {
     throw new AppError("Email and password are required");
   }
 
-  const user = await User.findOne({ email: email.trim().toLowerCase() }).select("+passwordHash");
-  const ok = user && (await bcrypt.compare(password, user.passwordHash));
-  if (!ok) throw new AppError("Invalid email or password", 401);
+  const user = await User.findOne({ email: email.trim().toLowerCase() })
+    .select("+passwordHash +hashedPassword +name");
+  const passwordHash = user?.passwordHash ?? user?.hashedPassword;
+  if (typeof passwordHash !== "string" || !(await bcrypt.compare(password, passwordHash))) {
+    throw new AppError("Invalid email or password", 401);
+  }
+
+  if (!user.passwordHash) {
+    const userName = user.userName ?? user.name;
+    const result = await User.updateOne(
+      { _id: user._id, passwordHash: null, hashedPassword: passwordHash },
+      {
+        $set: { passwordHash, userName, idUser: user.idUser },
+        $unset: { hashedPassword: "" },
+      }
+    );
+
+    if (result.matchedCount !== 1) {
+      throw new AppError("Please sign in again", 401);
+    }
+
+    user.userName = userName;
+  }
 
   return { user, token: signToken(user) };
 }

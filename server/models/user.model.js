@@ -16,6 +16,9 @@ const userSchema = new mongoose.Schema({
   phone: { type: String, trim: true },
   householdList: { type: [householdSchema], default: [] },
   passwordHash: { type: String, required: true, select: false },
+  // Legacy fields are read only during migration on login.
+  hashedPassword: { type: String, select: false },
+  name: { type: String, select: false },
   authUserId: { type: String },
   dateAccountCreated: { type: Date, default: Date.now },
 });
@@ -23,6 +26,8 @@ const userSchema = new mongoose.Schema({
 userSchema.set("toJSON", {
   transform: (_doc, ret) => {
     delete ret.passwordHash;
+    delete ret.hashedPassword;
+    delete ret.name;
     delete ret.__v;
     return ret;
   },
