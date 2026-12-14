@@ -1,31 +1,33 @@
-import { NavLink } from 'react-router-dom'
+
+import { NavLink } from 'react-router-dom';
+import "./Header.css"
 
 const Header = () => {
-  return (
-    <header className="header">
-      <div className="header-logo">
-        <h2>Nerd Cart</h2>
-      </div>
+    return (
+        <header className="header">
+            <div className="header-logo">
+                <h2>Nerd Cart</h2>
+            </div>
 
-      <nav className="header-nav">
-        <NavLink to="/" end>
-         רשימת קניות
-        </NavLink>
+            <nav className="header-nav">
+                <NavLink to="/" end>
+                    רשימת קניות
+                </NavLink>
 
-        <NavLink to="/households">
-          הרשימות שלך
-        </NavLink>
+                <NavLink to="/saved-lists">
+                    רשימות שמורות
+                </NavLink>
 
-        <NavLink to="/shopping-lists">
-          משקי בית
-        </NavLink>
+                <NavLink to="/households">
+                    משקי בית
+                </NavLink>
 
-        <NavLink to="/login">
-          הגדרות
-        </NavLink>
-      </nav>
-    </header>
-  )
-}
+                <NavLink to="/settings">
+                    הגדרות
+                </NavLink>
+            </nav>
+        </header>
+    );
+};
 
-export default Header
+export default Header;
