@@ -10,4 +10,4 @@ const householdSchema = new Schema({
   dateAccountCreated: { type: Date, default: Date.now },
 });
 
-module.exports = mongoose.model('Household', householdSchema, 'households');
+module.exports = mongoose.model('Household', householdSchema, 'household');

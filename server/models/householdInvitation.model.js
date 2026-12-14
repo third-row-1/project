@@ -18,5 +18,5 @@ householdInvitationSchema.index(
 module.exports = mongoose.model(
   'HouseholdInvitation',
   householdInvitationSchema,
-  'households_invitation'
+  'household_invitation'
 );
