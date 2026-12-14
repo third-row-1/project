@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { login } from '../../services/authService.';
+import { useNavigate, NavLink } from 'react-router-dom';
+import { login } from '../../services/authService';
+import { AuthProvider } from '../../context/AuthContext';
+
 
 function Login() {
     const navigate = useNavigate();
@@ -9,6 +11,7 @@ function Login() {
     const [emailError, setEmailError] = useState('');
     const [passwordError, setPasswordError] = useState('');
     const [formError, setFormError] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
 
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -49,7 +52,9 @@ function Login() {
             );
             const data = response.data;
 
-            // כאן מטפלים בתשובה: שמירת טוקן/משתמש והמשך ניווט
+
+            AuthProvider.login(data.user, data.token);
+            navigate('/shopping-list');
 
         }
         catch (err) {
@@ -58,6 +63,9 @@ function Login() {
             } else {
                 setFormError('ההתחברות נכשלה, נסי שוב מאוחר יותר');
             }
+        }
+        finally {
+            setIsLoading(false);
         }
     };
 
@@ -84,8 +92,10 @@ function Login() {
                 />
                 {passwordError && <label className="error-label">{passwordError}</label>}
 
-                <button type="submit" className="full-button">
-                    התחברות
+                <NavLink to="/forgotPassword"> שכחתי סיסמא</NavLink>
+
+                <button type="submit" className="full-button" disabled={isLoading}>
+                    {isLoading ? 'מתחבר...' : 'התחברות'}
                 </button>
 
 
@@ -93,8 +103,7 @@ function Login() {
             {formError && <label className="error-label">{formError}</label>}
             <div>
                 <p>
-                    {/* לבדוק שזה הנתיב הנכון */}
-                    אין לך חשבון? <Link to="/register">הירשם עכשיו</Link>
+                    אין לך חשבון? <NavLink to="/register">הירשם עכשיו</NavLink>
                 </p>
             </div>
         </div>
