@@ -11,6 +11,7 @@ function Login() {
     const [emailError, setEmailError] = useState('');
     const [passwordError, setPasswordError] = useState('');
     const [formError, setFormError] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
 
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -51,7 +52,7 @@ function Login() {
             );
             const data = response.data;
 
-            
+
             AuthProvider.login(data);
             navigate('/shopping-list');
 
@@ -62,6 +63,9 @@ function Login() {
             } else {
                 setFormError('ההתחברות נכשלה, נסי שוב מאוחר יותר');
             }
+        }
+        finally {
+            setIsLoading(false);
         }
     };
 
@@ -90,8 +94,8 @@ function Login() {
 
                 <NavLink to="/forgotPassword"> שכחתי סיסמא</NavLink>
 
-                <button type="submit" className="full-button">
-                    התחברות
+                <button type="submit" className="full-button" disabled={isLoading}>
+                    {isLoading ? 'מתחבר...' : 'התחברות'}
                 </button>
 
 
