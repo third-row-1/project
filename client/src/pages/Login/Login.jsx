@@ -3,6 +3,7 @@ import { useNavigate, NavLink } from 'react-router-dom';
 import { login } from '../../services/authService';
 import { AuthProvider } from '../../context/AuthContext';
 
+
 function Login() {
     const navigate = useNavigate();
     const [email, setEmail] = useState('');
@@ -50,9 +51,9 @@ function Login() {
             );
             const data = response.data;
 
-            // כאן מטפלים בתשובה: שמירת טוקן/משתמש והמשך ניווט
+            
             AuthProvider.login(data);
-            navigate('/home-page');
+            navigate('/shopping-list');
 
         }
         catch (err) {
@@ -87,6 +88,8 @@ function Login() {
                 />
                 {passwordError && <label className="error-label">{passwordError}</label>}
 
+                <NavLink to="/forgotPassword"> שכחתי סיסמא</NavLink>
+
                 <button type="submit" className="full-button">
                     התחברות
                 </button>
@@ -96,7 +99,6 @@ function Login() {
             {formError && <label className="error-label">{formError}</label>}
             <div>
                 <p>
-                    {/* לבדוק שזה הנתיב הנכון */}
                     אין לך חשבון? <NavLink to="/register">הירשם עכשיו</NavLink>
                 </p>
             </div>
