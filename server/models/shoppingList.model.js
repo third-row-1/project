@@ -45,4 +45,4 @@ const shoppingListSchema = new Schema({
   items: { type: [shoppingListItemSchema], default: [] },
 });
 
-module.exports = mongoose.model('ShoppingList', shoppingListSchema, 'shoppingLists');
+module.exports = mongoose.model('ShoppingList', shoppingListSchema, 'shopping_list');
