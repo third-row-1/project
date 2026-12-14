@@ -1,4 +1,20 @@
-const { listProducts, findProductById } = require('../services/products.service.js');
+const {
+  listProducts,
+  findProductById,
+  createProduct,
+} = require('../services/products.service');
+
+
+async function getProducts(req, res, next) {
+  try {
+    const products = await listProducts();
+    res.json(products);
+  } catch (error) {
+    next(error);
+  }
+}
+
+
 
 
 async function getProductById(req, res, next) {
@@ -21,13 +37,59 @@ async function getProductById(req, res, next) {
   }
 }
 
-async function getProducts(req, res, next) {
+
+function isValidMeasure(option) {
+  return (
+    option &&
+    typeof option.name === 'string' &&
+    option.name.trim().length > 0 &&
+    Number.isFinite(option.value) &&
+    option.value > 0
+  );
+}
+
+async function postProduct(req, res, next) {
+  const {
+    productName,
+    category,
+    unit,
+    aliases = [],
+    packageSizes = [],
+  } = req.body ?? {};
+
+  if (
+    typeof productName !== 'string' ||
+    !productName.trim() ||
+    typeof category !== 'string' ||
+    !category.trim() ||
+    !Array.isArray(unit) ||
+    unit.length === 0 ||
+    !unit.every(isValidMeasure) ||
+    !Array.isArray(aliases) ||
+    !aliases.every((alias) => typeof alias === 'string' && alias.trim()) ||
+    !Array.isArray(packageSizes) ||
+    !packageSizes.every(isValidMeasure)
+  ) {
+    return res.status(400).json({ message: 'Invalid product data.' });
+  }
+
   try {
-    const products = await listProducts();
-    res.json(products);
+    const product = await createProduct({
+      productName: productName.trim(),
+      category: category.trim(),
+      unit,
+      aliases,
+      packageSizes,
+    });
+
+    return res.status(201).json(product);
   } catch (error) {
-    next(error);
+    if (error.code === 11000 && error.keyPattern?.productName) {
+      return res.status(409).json({ message: 'Product already exists.' });
+    }
+
+    return next(error);
   }
 }
 
-module.exports = { getProducts, getProductById };
+module.exports = { getProducts, getProductById, postProduct };

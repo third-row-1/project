@@ -7,4 +7,8 @@ function listProducts() {
 function findProductById(productId) {
   return Product.findById(productId).exec();
 }
-module.exports = { listProducts, findProductById };
+
+function createProduct(productData) {
+  return Product.create(productData);
+}
+module.exports = { listProducts, findProductById, createProduct };
