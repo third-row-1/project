@@ -2,11 +2,9 @@ const router = require("express").Router();
 const auth = require("../middleware/auth.middleware.js");
 const c = require("../controllers/user.controller.js");
 
-router.use(auth); // All the paths here are protected.
-
-router.get("/me", c.getMe);
-router.put("/me", c.updateMe);
-router.put("/me/password", c.changePassword);
-router.delete("/me", c.deleteMe);
+router.get("/me", auth, c.getMe);
+router.patch("/me", auth, c.updateMe);
+router.put("/users/me/password", auth, c.changePassword);
+router.delete("/users/me", auth, c.deleteMe);
 
 module.exports = router;

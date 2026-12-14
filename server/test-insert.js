@@ -2,7 +2,7 @@ require('dotenv').config();
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const connectDatabase = require('./config/database.js');
-const User = require('./models/user');
+const User = require('./models/user.model.js');
 
 async function run() {
   await connectDatabase();

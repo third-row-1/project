@@ -10,7 +10,3 @@ exports.login = asyncHandler(async (req, res) => {
   const { user, token } = await authService.login(req.body ?? {});
   res.status(200).json({ user, token });
 });
-
-exports.me = (req, res) => {
-  res.json({ user: req.user });
-};
