@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, NavLink } from 'react-router-dom';
 import { login } from '../../services/authService';
+import { AuthProvider } from '../../context/AuthContext';
 
 function Login() {
     const navigate = useNavigate();
@@ -50,6 +51,8 @@ function Login() {
             const data = response.data;
 
             // כאן מטפלים בתשובה: שמירת טוקן/משתמש והמשך ניווט
+            AuthProvider.login(data);
+
 
         }
         catch (err) {
@@ -94,7 +97,7 @@ function Login() {
             <div>
                 <p>
                     {/* לבדוק שזה הנתיב הנכון */}
-                    אין לך חשבון? <Link to="/register">הירשם עכשיו</Link>
+                    אין לך חשבון? <NavLink to="/register">הירשם עכשיו</NavLink>
                 </p>
             </div>
         </div>
