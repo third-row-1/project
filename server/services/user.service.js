@@ -12,7 +12,7 @@ const signToken = (user) =>
 const validPassword = (p) => typeof p === "string" && p.length >= 8;
 const validEmail = (e) => typeof e === "string" && /^\S+@\S+\.\S+$/.test(e.trim());
 
-async function register({ userName, email, phone, password }) {
+async function register({ userName, email, password }) {
   if (!userName || !validEmail(email)) throw new AppError("userName and valid email are required");
   if (!validPassword(password)) throw new AppError("Password must be at least 8 characters");
 
@@ -22,7 +22,7 @@ async function register({ userName, email, phone, password }) {
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
-  const user = await User.create({ userName, email: normalizedEmail, phone, passwordHash });
+  const user = await User.create({ userName, email: normalizedEmail, passwordHash });
   return { user, token: signToken(user) };
 }
 
@@ -58,9 +58,8 @@ async function login({ email, password }) {
   return { user, token: signToken(user) };
 }
 
-async function updateProfile(user, { userName, phone }) {
+async function updateProfile(user, { userName }) {
   if (userName !== undefined) user.userName = userName;
-  if (phone !== undefined) user.phone = phone;
   await user.save();
   return user;
 }
