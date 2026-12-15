@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 
 function Registration() {
     const navigate = useNavigate();
+    const { register: registerToContext } = useAuth();
     const [fullName, setFullName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -14,6 +15,7 @@ function Registration() {
     const [emailError, setEmailError] = useState('');
     const [passwordError, setPasswordError] = useState('');
     const [passwordVerifyError, setPasswordVerifyError] = useState('');
+    const [formError, setFormError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
 
 
@@ -73,9 +75,13 @@ function Registration() {
     const handleRegistration = async (e) => {
         e.preventDefault();
 
+
         if (!validate()) {
             return;
         }
+
+        setIsLoading(true);
+        setFormError('');
 
         try {
 
@@ -89,13 +95,13 @@ function Registration() {
             );
             const { user, token } = data;
 
-            (user, token);
+            registerToContext(user, token);
             navigate('/shopping-list');
 
         }
         catch (error) {
             if (error.response?.status === 409) {
-                setErrors((prev) => ({ ...prev, email: 'כתובת המייל כבר רשומה במערכת' }));
+                setFormError('כתובת המייל כבר רשומה במערכת');
             } else {
                 setFormError('ההרשמה נכשלה, נסי שוב מאוחר יותר');
             }
@@ -151,6 +157,11 @@ function Registration() {
                 </button>
 
             </form>
+
+
+            {formError && (
+                <label className="error-label">{formError}</label>
+            )}
 
             <div>
                 <p>כבר יש לך חשבון? <NavLink to="/login">התחבר עכשיו</NavLink></p>
