@@ -1,9 +1,18 @@
-import React from 'react'
+import React from "react";
+import { Link } from 'react-router-dom';
 
 const Settings = () => {
   return (
-    <div>Settings</div>
-  )
-}
+    <>
+      <Link to="/settings-household">
+        <button>הגדרות משק בית</button>
+      </Link>
 
-export default Settings
+      <Link to="/update-personal-details">
+        <button>עדכון פרטים אישיים</button>
+      </Link>
+    </>
+  );
+};
+
+export default Settings;

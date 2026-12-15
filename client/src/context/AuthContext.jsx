@@ -4,16 +4,21 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
 
-
   const [user, setUser] = useState(() => {
-    const savedUser = localStorage.getItem('user');
 
-    if (!savedUser || savedUser === 'undefined') {
-        return null;
+    const savedUser = localStorage.getItem("user");
+
+    if (!savedUser || savedUser === "undefined") {
+      return null;
     }
+    try {
+      return JSON.parse(savedUser);
+    } catch {
+      localStorage.removeItem("user");
+      return null;
+    }
+  });
 
-    return JSON.parse(savedUser);
-});
 
   const [token, setToken] = useState(() => {
     return localStorage.getItem("token") || null;
