@@ -16,8 +16,12 @@ app.use(notFound);
 app.use(errorHandler);
 
 async function startServer() {
+  const missing = ['MONGODB_URI', 'JWT_SECRET'].filter((k) => !process.env[k]);
+  if (missing.length) {
+    throw new Error(`Missing env variables: ${missing.join(', ')}`);
+  }
+
   await connectDatabase();
-  console.log('Connected to MongoDB');
 
   app.listen(port, () => {
     console.log(`Server is running at http://localhost:${port}`);
@@ -25,6 +29,6 @@ async function startServer() {
 }
 
 startServer().catch((error) => {
-  console.error('Could not connect to MongoDB:', error.message);
+  console.error('Failed to start server:', error.message);
   process.exitCode = 1;
 });
