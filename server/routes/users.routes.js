@@ -1,10 +1,9 @@
-const router = require("express").Router();
-const auth = require("../middleware/auth.middleware.js");
-const c = require("../controllers/user.controller.js");
+const router = require('express').Router();
+const c = require('../controllers/user.controller.js');
 
-router.get("/me", auth, c.getMe);
-router.patch("/me", auth, c.updateMe);
-router.put("/users/me/password", auth, c.changePassword);
-router.delete("/users/me", auth, c.deleteMe);
+router.get('/me', c.getMe);
+router.patch('/me', c.updateMe);
+router.put('/users/me/password', c.changePassword);
+router.delete('/users/me', c.deleteMe);
 
 module.exports = router;
