@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
-import { login } from '../../services/authService';
+import { login } from '../../services/authService.js';
 import { AuthProvider } from '../../context/AuthContext';
 
 
