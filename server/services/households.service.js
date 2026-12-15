@@ -1,9 +1,33 @@
+const mongoose = require('mongoose');
 const Household = require('../models/household.model.js');
+const User = require('../models/user.model.js');
+const { AppError } = require('../middleware/error.middleware.js');
 
 function createHousehold({ name, userId }) {
-  return Household.create({
-    name,
-    members: [{ userId, role: 'adult' }],
+  return mongoose.connection.transaction(async (session) => {
+    const [household] = await Household.create(
+      [{ name, users: [userId] }],
+      { session }
+    );
+
+    const result = await User.updateOne(
+      { _id: userId },
+      {
+        $push: {
+          householdList: {
+            householdId: household._id.toString(),
+            role: 'admin',
+          },
+        },
+      },
+      { session }
+    );
+
+    if (result.matchedCount !== 1) {
+      throw new AppError('User no longer exists', 401);
+    }
+
+    return household;
   });
 }
 

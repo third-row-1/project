@@ -19,7 +19,9 @@ async function request(endpoint, method, data = null, token = null) {
     const response = await fetch(`${BASE_URL}${endpoint}`, options);
 
     if (!response.ok) {
-        throw new Error(`Error: ${response.status}`);
+        const error = new Error(`Error: ${response.status}`);
+        error.status = response.status;
+        throw error;
     }
 
     if (response.status === 204) {

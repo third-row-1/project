@@ -1,14 +1,18 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { login } from '../../services/authService.';
+import { useNavigate, NavLink } from 'react-router-dom';
+import { login } from '../../services/authService.js';
+import { useAuth } from '../../context/AuthContext';
+
 
 function Login() {
     const navigate = useNavigate();
+    const { login: loginToContext } = useAuth();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [emailError, setEmailError] = useState('');
     const [passwordError, setPasswordError] = useState('');
     const [formError, setFormError] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
 
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -35,29 +39,39 @@ function Login() {
         return valid;
     };
 
-    const handleLogin = (e) => {
+    const handleLogin = async (e) => {
         e.preventDefault();
 
         if (!validate()) {
             return;
         }
 
+        setIsLoading(true);
+        setFormError('');
+
         try {
-            const response = login(
+            const data = await login({
+                email: email.trim(),
+                password
+            });
 
-                { email: email.trim(), password: password }
-            );
-            const data = response.data;
+            const { user, token } = data;
 
-            // כאן מטפלים בתשובה: שמירת טוקן/משתמש והמשך ניווט
+            loginToContext(user, token);
+            navigate('/shopping-list');
 
         }
         catch (err) {
-            if (err.response?.status === 401) {
+            console.error('Login error:', err);
+
+            if (err.status === 401) {
                 setFormError('אימייל או סיסמה שגויים');
             } else {
                 setFormError('ההתחברות נכשלה, נסי שוב מאוחר יותר');
             }
+        }
+        finally {
+            setIsLoading(false);
         }
     };
 
@@ -73,7 +87,7 @@ function Login() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                 />
-                {emailError && <label className="error-label">{emailError}</label>}
+                {emailError && (<label className="error-label">{emailError}</label>)}
                 <label htmlFor="password">סיסמה</label>
                 <input
                     id="password"
@@ -82,24 +96,28 @@ function Login() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                 />
-                {passwordError && <label className="error-label">{passwordError}</label>}
+                {passwordError && (<label className="error-label">{passwordError}</label>)}
 
-                <button type="submit" className="full-button">
-                    התחברות
+                <NavLink to="/forgotPassword">שכחתי סיסמה</NavLink>
+
+                <button type="submit" className="full-button" disabled={isLoading}>
+                    {isLoading ? 'מתחבר...' : 'התחברות'}
                 </button>
 
 
             </form>
-            {formError && <label className="error-label">{formError}</label>}
+
+            {formError && (
+                <label className="error-label">{formError}</label>
+            )}
+
             <div>
                 <p>
-                    {/* לבדוק שזה הנתיב הנכון */}
-                    אין לך חשבון? <Link to="/register">הירשם עכשיו</Link>
+                    אין לך חשבון? <NavLink to="/register">הירשם עכשיו</NavLink>
                 </p>
             </div>
         </div>
-
-    )
+    );
 }
 
 export default Login;
