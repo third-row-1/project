@@ -71,7 +71,7 @@ function Login() {
 
     return (
         <div className="login-registration-form-container">
-            <form onSubmit={handleLogin} className="login-form" noValidate>
+            <form onSubmit={handleLogin} className="login-register-form" noValidate>
                 <h2>התחברות</h2>
                 <label htmlFor="email">אימייל</label>
                 <input
