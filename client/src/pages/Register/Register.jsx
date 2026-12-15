@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { register } from '../../services/authService';
-import { AuthProvider } from '../../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 
 function Registration() {
     const navigate = useNavigate();
@@ -79,7 +79,7 @@ function Registration() {
 
         try {
 
-            const response = await register(
+            const data = await register(
 
                 {
                     name: fullName.trim(),
@@ -87,14 +87,14 @@ function Registration() {
                     password: password
                 }
             );
-            const data = response.data;
+            const { user, token } = data;
 
-            AuthProvider.register(data.user, data.token);
+            (user, token);
             navigate('/shopping-list');
 
         }
         catch (error) {
-            if (err.response?.status === 409) {
+            if (error.response?.status === 409) {
                 setErrors((prev) => ({ ...prev, email: 'כתובת המייל כבר רשומה במערכת' }));
             } else {
                 setFormError('ההרשמה נכשלה, נסי שוב מאוחר יותר');
