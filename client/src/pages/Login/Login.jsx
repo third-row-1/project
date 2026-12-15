@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
-import { login } from '../../services/authService.js';
-import { AuthProvider } from '../../context/AuthContext';
+// import { login } from '../../services/authService.js';
+import { login as loginRequest } from '../../services/authService.js';
+// import { AuthProvider } from '../../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 
 
 function Login() {
     const navigate = useNavigate();
+    const { login } = useAuth();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [emailError, setEmailError] = useState('');
@@ -46,16 +49,14 @@ function Login() {
         }
 
         try {
-            const response = await login(
+            const { user, token } = await loginRequest({
+                email: email.trim(),
+                password,
+            });
 
-                { email: email.trim(), password: password }
-            );
-            const data = response.data;
 
-
-            AuthProvider.login(data.user, data.token);
+            login(user, token);
             navigate('/shopping-list');
-
         }
         catch (err) {
             if (err.response?.status === 401) {
