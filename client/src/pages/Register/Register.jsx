@@ -1,10 +1,11 @@
 
-import { useAuth } from '../../context/AuthContext';
 import { useState } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
-import { register } from '../../services/authService.';
+import { register } from '../../services/authService';
+import { AuthProvider } from '../../context/AuthContext';
 
 function Registration() {
+    const navigate = useNavigate();
     const [fullName, setFullName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
