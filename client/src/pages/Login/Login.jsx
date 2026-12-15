@@ -38,7 +38,7 @@ function Login() {
         return valid;
     };
 
-    const handleLogin = (e) => {
+    const handleLogin = async (e) => {
         e.preventDefault();
 
         if (!validate()) {
@@ -46,7 +46,7 @@ function Login() {
         }
 
         try {
-            const response = login(
+            const response = await login(
 
                 { email: email.trim(), password: password }
             );
