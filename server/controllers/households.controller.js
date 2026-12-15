@@ -2,7 +2,7 @@ const { createHousehold } = require('../services/households.service.js');
 
 async function postHousehold(req, res, next) {
   try {
-    const userId = req.user?.id;
+    const userId = req.user?._id;
 
     if (!userId) {
       return res.status(401).json({ message: 'Authentication required.' });
