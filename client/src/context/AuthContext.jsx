@@ -11,11 +11,11 @@ export function AuthProvider({ children }) {
     const savedUser = localStorage.getItem('user');
 
     if (!savedUser || savedUser === 'undefined') {
-        return null;
+      return null;
     }
 
     return JSON.parse(savedUser);
-});
+  });
 
   const [token, setToken] = useState(() => {
     return localStorage.getItem("token") || null;
