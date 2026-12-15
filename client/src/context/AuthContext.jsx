@@ -3,9 +3,19 @@ import { createContext, useContext, useState } from "react";
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
+  // const [user, setUser] = useState(() => {
+  //   return JSON.parse(localStorage.getItem("user")) || null;
+  // });
+
   const [user, setUser] = useState(() => {
-    return JSON.parse(localStorage.getItem("user")) || null;
-  });
+    const savedUser = localStorage.getItem('user');
+
+    if (!savedUser || savedUser === 'undefined') {
+        return null;
+    }
+
+    return JSON.parse(savedUser);
+});
 
   const [token, setToken] = useState(() => {
     return localStorage.getItem("token") || null;
