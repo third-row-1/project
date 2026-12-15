@@ -1,9 +1,13 @@
-import { get, patch } from './api';
+import { get, patch, put } from './api';
 
-export function getCurrentUser() {
-    return get('/me');
+export function getCurrentUser(token) {
+    return get('/me', token);
 }
 
-export function updateUser(userData, userId) {
-    return patch('/me', userId, userData);
+export function updateUser(userData, token) {
+    return patch('/users/me', userData, token);
+}
+
+export function changePassword(passwordData, token) {
+    return put('/users/me/password', passwordData, token);
 }
