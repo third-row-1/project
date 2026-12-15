@@ -19,14 +19,7 @@ const UpdatePersonalDetails = () => {
   const [confirmPasswordError, setConfirmPasswordError] = useState("");
   const [passwordError, setPasswordError] = useState("");
 
-  const passwordData = {
-    currentPassword,
-    newPassword,
-  };
-  const nameData = {
-    userName,
-  };
-
+  console.log(user,"88888888888888888888888")
   async function handleUpdateName(e) {
     e.preventDefault();
 
@@ -79,7 +72,8 @@ const UpdatePersonalDetails = () => {
     try {
       await changePassword(
         {
-          passwordData,
+            currentPassword,
+            newPassword,
         },
         token
       );
