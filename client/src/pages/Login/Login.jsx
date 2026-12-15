@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { login } from '../../services/authService.js';
-import { AuthProvider } from '../../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 
 
 function Login() {
     const navigate = useNavigate();
+    const { login: loginToContext } = useAuth();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [emailError, setEmailError] = useState('');
@@ -45,20 +46,25 @@ function Login() {
             return;
         }
 
+        setIsLoading(true);
+        setFormError('');
+
         try {
-            const response = await login(
+            const data = await login({
+                email: email.trim(),
+                password
+            });
 
-                { email: email.trim(), password: password }
-            );
-            const data = response.data;
+            const { user, token } = data;
 
-
-            AuthProvider.login(data.user, data.token);
+            loginToContext(user, token);
             navigate('/shopping-list');
 
         }
         catch (err) {
-            if (err.response?.status === 401) {
+            console.error('Login error:', err);
+
+            if (err.status === 401) {
                 setFormError('אימייל או סיסמה שגויים');
             } else {
                 setFormError('ההתחברות נכשלה, נסי שוב מאוחר יותר');
@@ -81,7 +87,7 @@ function Login() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                 />
-                {emailError && <label className="error-label">{emailError}</label>}
+                {emailError && (<label className="error-label">{emailError}</label>)}
                 <label htmlFor="password">סיסמה</label>
                 <input
                     id="password"
@@ -90,9 +96,9 @@ function Login() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                 />
-                {passwordError && <label className="error-label">{passwordError}</label>}
+                {passwordError && (<label className="error-label">{passwordError}</label>)}
 
-                <NavLink to="/forgotPassword"> שכחתי סיסמא</NavLink>
+                <NavLink to="/forgotPassword">שכחתי סיסמה</NavLink>
 
                 <button type="submit" className="full-button" disabled={isLoading}>
                     {isLoading ? 'מתחבר...' : 'התחברות'}
@@ -100,15 +106,18 @@ function Login() {
 
 
             </form>
-            {formError && <label className="error-label">{formError}</label>}
+
+            {formError && (
+                <label className="error-label">{formError}</label>
+            )}
+
             <div>
                 <p>
                     אין לך חשבון? <NavLink to="/register">הירשם עכשיו</NavLink>
                 </p>
             </div>
         </div>
-
-    )
+    );
 }
 
 export default Login;
