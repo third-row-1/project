@@ -1,13 +1,22 @@
 const BASE_URL = import.meta.env.VITE_API_URL;
 
 async function request(endpoint, method, data = null) {
-
     const options = {
-        method: method,
+        method,
         headers: {
             'Content-Type': 'application/json'
         }
     };
+
+    const isPublic = ['/auth/login', '/auth/register', '/health'].includes(endpoint);
+
+    if (!isPublic) {
+        const token = localStorage.getItem('token');
+
+        if (token) {
+            options.headers.Authorization = `Bearer ${token}`;
+        }
+    }
 
     if (data !== null) {
         options.body = JSON.stringify(data);
