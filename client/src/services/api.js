@@ -1,10 +1,16 @@
 const BASE_URL = import.meta.env.VITE_API_URL;
 
-async function request(endpoint, method, data = null) {
+
+async function request(endpoint, method, data = null, token = null) {
+
+
     const options = {
         method,
         headers: {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            ...(token && {
+                Authorization: `Bearer ${token}`
+            })
         }
     };
 
@@ -37,26 +43,26 @@ async function request(endpoint, method, data = null) {
     return response.json();
 }
 
-export function get(endpoint) {
-    return request(endpoint, 'GET');
+export function get(endpoint, token) {
+    return request(endpoint, 'GET', null, token);
 }
 
-export function getById(endpoint, id) {
-    return request(`${endpoint}/${id}`, 'GET');
+export function getById(endpoint, id, token) {
+    return request(`${endpoint}/${id}`, 'GET', null, token);
 }
 
-export function post(endpoint, data) {
-    return request(endpoint, 'POST', data);
+export function post(endpoint, data, token) {
+    return request(endpoint, 'POST', data, token);
 }
 
-export function put(endpoint, id, data) {
-    return request(`${endpoint}/${id}`, 'PUT', data);
+export function put(endpoint, data, token) {
+    return request(endpoint, 'PUT', data, token);
 }
 
-export function patch(endpoint, id, data) {
-    return request(`${endpoint}/${id}`, 'PATCH', data);
+export function patch(endpoint, data, token) {
+    return request(endpoint, 'PATCH', data, token);
 }
 
-export function deleteRequest(endpoint, id) {
-    return request(`${endpoint}/${id}`, 'DELETE');
+export function deleteRequest(endpoint, token) {
+    return request(endpoint, 'DELETE', null, token);
 }

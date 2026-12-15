@@ -9,11 +9,14 @@ function Register() {
             <h2>הרשמה</h2>
 
             <button
-                type="button"
-                onClick={() => login()}
-            >
-                הרשמה והתחברות
-            </button>
+    type="button"
+    onClick={() => login({
+        userName: "Test",
+        email: "test@example.com"
+    })}
+>
+    הרשמה והתחברות
+</button>
         </div>
     );
 }
