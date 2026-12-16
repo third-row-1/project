@@ -7,6 +7,9 @@ import ResetPassword from '../pages/ResetPassword/ResetPassword';
 import ShoppingList from '../pages/ShoppingList/ShoppingList';
 
 import ProtectedLayout from '../layouts/ProtectedLayout';
+import Settings from '../pages/Settings/Settings';
+import UpdatePersonalDetails from '../pages/Settings/components/UpdatePersonalDetails/UpdatePersonalDetails.jsx'
+import SettingsHousehold from '../pages/Settings/components/SettingsHousehold/SettingsHousehold.jsx'
 
 function AppRoutes() {
 
@@ -18,13 +21,16 @@ function AppRoutes() {
             <Route path="/forgotPassword" element={<ForgotPassword />} />
             <Route path="/resetPassword" element={<ResetPassword />} />
 
+
             {/* מסכים פרטיים */}
             <Route element={<ProtectedLayout />}>
                 <Route path="/" element={<ShoppingList />} />
                 <Route path="/shopping-list" element={<ShoppingList />} />
                 <Route path="/households" element={<h1>משקי בית</h1>} />
                 <Route path="/saved-lists" element={<h1>רשימות שמורות</h1>} />
-                <Route path="/settings" element={<h1>הגדרות</h1>} />
+                <Route path="/settings" element={<Settings/>} />
+                <Route path="/update-personal-details" element={<UpdatePersonalDetails/>} />
+                <Route path="/settings-household" element={<SettingsHousehold/>} />
             </Route>
 
             {/* כל כתובת לא מוכרת תחזיר להתחברות */}
