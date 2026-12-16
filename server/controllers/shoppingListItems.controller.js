@@ -21,6 +21,7 @@ async function postShoppingListItem(req, res, next) {
     const item = await addItemToList({
       listId,
       userId: req.user._id,
+      householdList: req.user.householdList,
       productId,
       quantity,
       unit: unit.trim(),

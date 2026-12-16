@@ -4,7 +4,15 @@ const Product = require('../models/product.model.js');
 const ShoppingList = require('../models/shoppingList.model.js');
 const { AppError } = require('../middleware/error.middleware.js');
 
-async function addItemToList({ listId, userId, productId, quantity, unit, notes }) {
+async function addItemToList({
+  listId,
+  userId,
+  householdList = [],
+  productId,
+  quantity,
+  unit,
+  notes,
+}) {
   if (!mongoose.isObjectIdOrHexString(listId)) {
     throw new AppError('Invalid list ID.', 400, 'INVALID_LIST_ID');
   }
@@ -28,6 +36,12 @@ async function addItemToList({ listId, userId, productId, quantity, unit, notes 
     throw new AppError('Access to this shopping list is forbidden.', 403, 'LIST_ACCESS_DENIED');
   }
 
+  const isAdmin = householdList.some(
+    (entry) =>
+      String(entry.householdId) === String(list.householdId) &&
+      entry.role === 'admin'
+  );
+
   const product = await Product.findById(productId).select('productName unit').lean();
 
   if (!product) {
@@ -44,8 +58,9 @@ async function addItemToList({ listId, userId, productId, quantity, unit, notes 
     _id: new mongoose.Types.ObjectId(),
     productId: product._id,
     productName: product.productName,
-    status: 'user_suggested',
+    status: isAdmin ? 'approved' : 'user_suggested',
     suggester: userId,
+    approver: isAdmin ? userId : null,
     quantity,
     unit: { name: selectedUnit.name, value: selectedUnit.value },
     notes,
