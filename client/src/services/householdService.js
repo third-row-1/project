@@ -8,8 +8,12 @@ export function getHouseholdById(householdId) {
     return get(`/households/${householdId}`);
 }
 
-export function getAllHouseholds(userId) {
-    return get(`/households/${userId}`);
+export function getAllHouseholds(userToken) {
+    return get(`/households`, {
+        headers: {
+            'Authorization': `Bearer ${userToken}`
+        }
+    });
 }
 
 export function leaveHousehold(householdId) {

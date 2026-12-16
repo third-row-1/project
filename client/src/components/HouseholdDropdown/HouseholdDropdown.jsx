@@ -14,7 +14,7 @@ const HouseholdDropdown = () => {
     const [isCreateHouseholdOpen, setIsCreateHouseholdOpen] = useState(false);
 
     const { selectedHousehold, setSelectedHousehold } = useHousehold();
-    const { user } = useAuth();
+    const { user, token } = useAuth();
     const userId = user.idUser;
 
     const lastFetchTime = useRef(0);
@@ -25,7 +25,7 @@ const HouseholdDropdown = () => {
         try {
             if (!user?.idUser) return;
 
-            const data = await getAllHouseholds(user.idUser);
+            const data = await getAllHouseholds(token);
 
             setHouseholds(data.households);
             setInvitations(data.invitations);
