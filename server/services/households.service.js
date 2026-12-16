@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Household = require('../models/household.model.js');
 const householdInvitationSchema = require('../models/householdInvitation.model.js');
 const User = require('../models/user.model.js');
+const householdInvitationSchema = require('../models/householdInvitation.model.js');
 const { AppError } = require('../middleware/error.middleware.js');
 
 
@@ -66,4 +67,11 @@ async function inviteUserToHousehold(householdId, email, invitingId) {
   });
 }
 
-module.exports = { createHousehold, inviteUserToHousehold };
+async function getAllHouseholdsById(userId) {
+  const conect = User.findById(userId).select('householdList');
+  const invite = householdInvitationSchema.find({ userId });
+  const [user, invitations] = await Promise.all([conect, invite]);
+  return { user, invitations };
+}
+
+module.exports = { createHousehold, inviteUserToHousehold, getAllHouseholdsById };

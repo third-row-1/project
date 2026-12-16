@@ -42,12 +42,14 @@ function Login() {
     const handleLogin = async (e) => {
         e.preventDefault();
 
+        setFormError('');
+
         if (!validate()) {
             return;
         }
 
         setIsLoading(true);
-        setFormError('');
+
 
         try {
             const data = await login({
@@ -77,7 +79,7 @@ function Login() {
 
     return (
         <div className="login-registration-form-container">
-            <form onSubmit={handleLogin} className="login-form" noValidate>
+            <form onSubmit={handleLogin} className="login-register-form" noValidate>
                 <h2>התחברות</h2>
                 <label htmlFor="email">אימייל</label>
                 <input

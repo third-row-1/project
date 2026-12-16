@@ -24,10 +24,7 @@ export function AuthProvider({ children }) {
     return localStorage.getItem("token") || null;
   });
 
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return !!localStorage.getItem("user") &&
-      !!localStorage.getItem("token");
-  });
+  const isAuthenticated = !!user && !!token;
 
   function login(userData, tokenData) {
     localStorage.setItem("user", JSON.stringify(userData));
@@ -35,7 +32,10 @@ export function AuthProvider({ children }) {
 
     setUser(userData);
     setToken(tokenData);
-    setIsAuthenticated(true);
+  }
+
+  function register(userData, tokenData) {
+    login(userData, tokenData);
   }
 
   function logout() {
@@ -44,7 +44,6 @@ export function AuthProvider({ children }) {
 
     setUser(null);
     setToken(null);
-    setIsAuthenticated(false);
   }
 
   function updateUser(userData) {
@@ -65,6 +64,7 @@ export function AuthProvider({ children }) {
         token,
         isAuthenticated,
         login,
+        register,
         logout,
         updateUser,
       }}
