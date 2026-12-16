@@ -33,10 +33,43 @@ function createHousehold({ name, userId }) {
 }
 
 async function getAllHouseholdsById(userId) {
-  const conect = User.findById(userId).select('householdList');
+  const conect = User.findById(userId).select('userName householdList');
   const invite = householdInvitationSchema.find({ userId });
   const [user, invitations] = await Promise.all([conect, invite]);
-  return { user, invitations };
+
+  const households = user
+    ? await Promise.all(
+        user.householdList.map(async (household) => {
+          const householdData = await Household.findById(
+            household.householdId
+          ).select('name');
+
+          return {
+            householdId: household.householdId,
+            name: householdData?.name || '',
+            role: household.role
+          };
+        })
+      )
+    : [];
+
+  const invitationsWithNames = await Promise.all(
+    invitations.map(async (invitation) => {
+      const householdData = await Household.findById(
+        invitation.householdId
+      ).select('name');
+
+      return {
+        householdId: invitation.householdId,
+        name: householdData?.name || ''
+      };
+    })
+  );
+
+  return {
+    households,
+    invitations: invitationsWithNames
+  };
 }
 
 module.exports = { createHousehold, getAllHouseholdsById };
