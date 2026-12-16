@@ -4,11 +4,14 @@ import { useHousehold } from "../../context/HouseholdContext";
 import { useAuth } from "../../context/AuthContext";
 import { getAllHouseholds } from "../../services/householdService";
 
+import CreateHousehold from "../CreateHousehold/CreateHousehold";
+
 const HouseholdDropdown = () => {
 
     const [isOpen, setIsOpen] = useState(false);
     const [households, setHouseholds] = useState([]);
     const [invitations, setInvitations] = useState([]);
+    const [isCreateHouseholdOpen, setIsCreateHouseholdOpen] = useState(false);
 
     const { selectedHousehold, setSelectedHousehold } = useHousehold();
     const { user } = useAuth();
@@ -58,6 +61,11 @@ const HouseholdDropdown = () => {
         setIsOpen(false);
     };
 
+    const handleOpenCreateHousehold = () => {
+        setIsOpen(false);
+        setIsCreateHouseholdOpen(true);
+    };
+
     return (
         <div className="household-dropdown">
 
@@ -97,11 +105,18 @@ const HouseholdDropdown = () => {
                     <button
                         type="button"
                         className="create-household-button"
+                        onClick={handleOpenCreateHousehold}
                     >
                         + יצירת משק בית
                     </button>
 
                 </div>
+            )}
+
+            {isCreateHouseholdOpen && (
+                <CreateHousehold
+                    onClose={() => setIsCreateHouseholdOpen(false)}
+                />
             )}
 
         </div>
