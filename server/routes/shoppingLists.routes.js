@@ -1,5 +1,6 @@
 const express = require('express');
 const notImplemented = require('../middleware/notImplemented.js');
+const { postShoppingListItem } = require('../controllers/shoppingListItems.controller.js');
 
 const router = express.Router();
 
@@ -11,5 +12,5 @@ router.patch('/lists/:listId', notImplemented);
 router.delete('/lists/:listId', notImplemented);
 
 router.post('/households/:householdId/smart-list/refresh', notImplemented);
-
+router.post('/lists/:listId/items', postShoppingListItem);
 module.exports = router;
