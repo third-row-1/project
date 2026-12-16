@@ -1,14 +1,12 @@
 import { useState } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
-// import { login } from '../../services/authService.js';
-import { login as loginRequest } from '../../services/authService.js';
-// import { AuthProvider } from '../../context/AuthContext';
+import { login } from '../../services/authService.js';
 import { useAuth } from '../../context/AuthContext';
 
 
 function Login() {
     const navigate = useNavigate();
-    const { login } = useAuth();
+    const { login: loginToContext } = useAuth();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [emailError, setEmailError] = useState('');
@@ -44,22 +42,30 @@ function Login() {
     const handleLogin = async (e) => {
         e.preventDefault();
 
+        setFormError('');
+
         if (!validate()) {
             return;
         }
 
+        setIsLoading(true);
+
+
         try {
-            const { user, token } = await loginRequest({
+            const data = await login({
                 email: email.trim(),
-                password,
+                password
             });
 
+            const { user, token } = data;
 
-            login(user, token);
+            loginToContext(user, token);
             navigate('/shopping-list');
         }
         catch (err) {
-            if (err.response?.status === 401) {
+            console.error('Login error:', err);
+
+            if (err.status === 401) {
                 setFormError('אימייל או סיסמה שגויים');
             } else {
                 setFormError('ההתחברות נכשלה, נסי שוב מאוחר יותר');
@@ -72,7 +78,7 @@ function Login() {
 
     return (
         <div className="login-registration-form-container">
-            <form onSubmit={handleLogin} className="login-form" noValidate>
+            <form onSubmit={handleLogin} className="login-register-form" noValidate>
                 <h2>התחברות</h2>
                 <label htmlFor="email">אימייל</label>
                 <input
@@ -82,7 +88,7 @@ function Login() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                 />
-                {emailError && <label className="error-label">{emailError}</label>}
+                {emailError && (<label className="error-label">{emailError}</label>)}
                 <label htmlFor="password">סיסמה</label>
                 <input
                     id="password"
@@ -91,9 +97,9 @@ function Login() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                 />
-                {passwordError && <label className="error-label">{passwordError}</label>}
+                {passwordError && (<label className="error-label">{passwordError}</label>)}
 
-                <NavLink to="/forgotPassword"> שכחתי סיסמא</NavLink>
+                <NavLink to="/forgotPassword">שכחתי סיסמה</NavLink>
 
                 <button type="submit" className="full-button" disabled={isLoading}>
                     {isLoading ? 'מתחבר...' : 'התחברות'}
@@ -101,15 +107,18 @@ function Login() {
 
 
             </form>
-            {formError && <label className="error-label">{formError}</label>}
+
+            {formError && (
+                <label className="error-label">{formError}</label>
+            )}
+
             <div>
                 <p>
                     אין לך חשבון? <NavLink to="/register">הירשם עכשיו</NavLink>
                 </p>
             </div>
         </div>
-
-    )
+    );
 }
 
 export default Login;

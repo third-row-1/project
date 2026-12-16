@@ -1,12 +1,13 @@
 const express = require('express');
 const notImplemented = require('../middleware/notImplemented.js');
+const { postHousehold } = require('../controllers/households.controller.js');
 
 const router = express.Router();
 
-router.post('/households', notImplemented);                     // יצירת משק בית
-router.get('/households/:householdId', notImplemented);         // הצגת פרטי משק הבית
-router.post('/households/:householdId/invites', notImplemented); // יצירת הזמנה
-router.post('/invites/accept', notImplemented);                 // קבלת הזמנה
-router.post('/households/:householdId/leave', notImplemented);  // עזיבת משק בית
+router.post('/households', postHousehold);
+router.get('/households/:householdId', notImplemented);
+router.post('/households/:householdId/invites', notImplemented);
+router.post('/invites/accept', notImplemented);
+router.post('/households/:householdId/leave', notImplemented);
 
 module.exports = router;
