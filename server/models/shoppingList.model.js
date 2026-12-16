@@ -45,4 +45,13 @@ const shoppingListSchema = new Schema({
   items: { type: [shoppingListItemSchema], default: [] },
 });
 
+
+shoppingListSchema.index(
+  { householdId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { type: 'current_week' },
+  }
+);
+
 module.exports = mongoose.model('ShoppingList', shoppingListSchema, 'shopping_list');
