@@ -15,7 +15,6 @@ const HouseholdDropdown = () => {
 
     const { selectedHousehold, setSelectedHousehold } = useHousehold();
     const { user, token } = useAuth();
-    const userId = user.idUser;
 
     const lastFetchTime = useRef(0);
 
@@ -64,6 +63,18 @@ const HouseholdDropdown = () => {
     const handleOpenCreateHousehold = () => {
         setIsOpen(false);
         setIsCreateHouseholdOpen(true);
+    };
+
+    const handleHouseholdCreated = (household) => {
+        setSelectedHousehold({
+            householdId: household._id,
+            name: household.name,
+            role: "admin"
+        });
+
+        setIsCreateHouseholdOpen(false);
+
+        loadHouseholds();
     };
 
     return (
@@ -116,6 +127,7 @@ const HouseholdDropdown = () => {
             {isCreateHouseholdOpen && (
                 <CreateHousehold
                     onClose={() => setIsCreateHouseholdOpen(false)}
+                    onCreated={handleHouseholdCreated}
                 />
             )}
 
