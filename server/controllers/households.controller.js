@@ -1,4 +1,4 @@
-const { createHousehold } = require('../services/households.service.js');
+const { createHousehold, inviteUserToHousehold } = require('../services/households.service.js');
 
 async function postHousehold(req, res, next) {
   try {
@@ -25,4 +25,16 @@ async function postHousehold(req, res, next) {
   }
 }
 
-module.exports = { postHousehold };
+async function invaiteUser(req, res, next) {
+  try {
+    const  householdId  = req.params.householdId;
+    const  email = req.body.email;
+
+    await inviteUserToHousehold(householdId, email);
+    res.json({ success: true });
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { postHousehold, invaiteUser };
