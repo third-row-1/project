@@ -1,6 +1,9 @@
 const mongoose = require('mongoose');
 const { AppError } = require('../middleware/error.middleware.js');
-const { createWeeklyList } = require('../services/shoppingLists.service.js');
+const {
+  createWeeklyList,
+  getActiveWeeklyList,
+} = require('../services/shoppingLists.service.js');
 
 async function postShoppingList(req, res, next) {
   try {
@@ -27,4 +30,23 @@ async function postShoppingList(req, res, next) {
   }
 }
 
-module.exports = { postShoppingList };
+async function getShoppingList(req, res, next) {
+  try {
+    const { householdId } = req.params;
+
+    if (!mongoose.isObjectIdOrHexString(householdId)) {
+      throw new AppError('Invalid household ID.', 400, 'INVALID_HOUSEHOLD_ID');
+    }
+
+    const list = await getActiveWeeklyList({
+      householdId,
+      userId: req.user._id,
+    });
+
+    return res.status(200).json(list);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = { postShoppingList, getShoppingList };

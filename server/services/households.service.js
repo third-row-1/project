@@ -2,7 +2,6 @@ const mongoose = require('mongoose');
 const Household = require('../models/household.model.js');
 const householdInvitationSchema = require('../models/householdInvitation.model.js');
 const User = require('../models/user.model.js');
-const householdInvitationSchema = require('../models/householdInvitation.model.js');
 const { AppError } = require('../middleware/error.middleware.js');
 
 

@@ -1,11 +1,11 @@
 const express = require('express');
 const notImplemented = require('../middleware/notImplemented.js');
 const { postShoppingListItem } = require('../controllers/shoppingListItems.controller.js');
-const { postShoppingList } = require('../controllers/shoppingLists.controller.js');
+const { postShoppingList, getShoppingList } = require('../controllers/shoppingLists.controller.js');
 
 const router = express.Router();
 
-router.get('/households/:householdId/lists', notImplemented);
+router.get('/households/:householdId/lists', getShoppingList);
 router.post('/households/:householdId/lists', postShoppingList);
 
 router.get('/lists/:listId', notImplemented);
