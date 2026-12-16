@@ -1,17 +1,17 @@
 const { createHousehold } = require('../services/households.service.js');
-
+const { AppError } = require('../middleware/error.middleware.js');
 async function postHousehold(req, res, next) {
   try {
     const userId = req.user?._id;
 
     if (!userId) {
-      return res.status(401).json({ message: 'Authentication required.' });
+      return next(new AppError('Authentication required.', 401, 'AUTHENTICATION_REQUIRED'));
     }
 
     const name = req.body?.name;
 
     if (typeof name !== 'string' || !name.trim()) {
-      return res.status(400).json({ message: 'Household name is required.' });
+      return next(new AppError('Household name is required.', 400, 'INVALID_HOUSEHOLD_NAME'));
     }
 
     const household = await createHousehold({
