@@ -32,32 +32,27 @@ function createHousehold({ name, userId }) {
     return household;
   });
 }
-function createError(message, statusCode) {
-  const error = new Error(message);
-  error.statusCode = statusCode;
-  return error;
-}
 
 async function inviteUserToHousehold(householdId, email) {
 
   //בדיקה עם המשתמש קיים במערכת
   const user = await User.findOne({ email });
-  if (!user) throw createError('User not found', 404);
+  if (!user) throw new AppError('User not found', 404);
   
   //בדיקה עם הוא לא הוזמן כבר
   const invitation = await householdInvitationSchema.findOne({
     householdId,
     userId: user._id
   });
-  if (invitation) throw createError('User already invited', 409);
+  if (invitation) throw new AppError('User already invited', 409);
   
   //בדיקה שהמשק ביית קיים
   const household = await Household.findById(householdId);
-  if (!household) throw createError('Household not found', 404);
+  if (!household) throw new AppError('Household not found', 404);
 
   //בדיקה שהוא לא מחובר למשק בית כבר
   const householdUser = household.users.some(userId => userId.equals(user._id));
-  if (householdUser) throw createError('User already belongs to this household', 409);
+  if (householdUser) throw new AppError('User already belongs to this household', 409);
 
   return householdInvitationSchema.create({
     householdId,
