@@ -1,4 +1,4 @@
-const { createHousehold } = require('../services/households.service.js');
+const { createHousehold, getAllHouseholdsById } = require('../services/households.service.js');
 const { AppError } = require('../middleware/error.middleware.js');
 async function postHousehold(req, res, next) {
   try {
@@ -25,4 +25,13 @@ async function postHousehold(req, res, next) {
   }
 }
 
-module.exports = { postHousehold };
+async function getAllHouseholds(req, res, next) {
+  try {
+    const userId = req.user?._id;
+    const Households = await getAllHouseholdsById(userId);
+    return res.status(200).json(Households);
+  } catch (error) {
+    next(error);
+  }
+}
+module.exports = { postHousehold, getAllHouseholds };
