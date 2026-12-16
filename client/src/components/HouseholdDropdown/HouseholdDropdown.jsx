@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import "./HouseholdDropdown.css";
 import { useHousehold } from "../../context/HouseholdContext";
+import { useAuth } from "../../context/AuthContext";
+import { getAllHouseholds } from "../../services/householdService";
 
 const HouseholdDropdown = () => {
 
@@ -22,7 +24,7 @@ const HouseholdDropdown = () => {
 
             const data = await getAllHouseholds(user.idUser);
 
-            setHouseholds(data.user);
+            setHouseholds(data.households);
             setInvitations(data.invitations);
 
             lastFetchTime.current = Date.now();

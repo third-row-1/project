@@ -36,7 +36,10 @@ async function getAllHouseholdsById(userId) {
   const conect = User.findById(userId).select('householdList');
   const invite = householdInvitationSchema.find({ userId });
   const [user, invitations] = await Promise.all([conect, invite]);
-  return { user, invitations };
+  return {
+    households: user ? user.householdList : [],
+    invitations: invitations
+  };
 }
 
 module.exports = { createHousehold, getAllHouseholdsById };
