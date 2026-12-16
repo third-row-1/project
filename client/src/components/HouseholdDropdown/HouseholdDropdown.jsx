@@ -1,21 +1,55 @@
-import { useState } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import "./HouseholdDropdown.css";
+import { useHousehold } from "../../context/HouseholdContext";
 
 const HouseholdDropdown = () => {
 
     const [isOpen, setIsOpen] = useState(false);
+    const [households, setHouseholds] = useState([]);
+    const [invitations, setInvitations] = useState([]);
 
-    const households = [
-        { idHousehold: "1", name: "חברות" },
-        { idHousehold: "2", name: "הורים" },
-        { idHousehold: "3", name: "סבתא" }
-    ];
+    const { selectedHousehold, setSelectedHousehold } = useHousehold();
+    const { user } = useAuth();
+    const userId = user.idUser;
 
-    const invitations = [
-        { idHousehold: "4", name: "פנימיה" }
-    ];
+    const lastFetchTime = useRef(0);
+
+    const FETCH_INTERVAL = 30 * 1000;
+
+    const loadHouseholds = useCallback(async () => {
+        try {
+            if (!user?.idUser) return;
+
+            const data = await getAllHouseholds(user.idUser);
+
+            setHouseholds(data.user);
+            setInvitations(data.invitations);
+
+            lastFetchTime.current = Date.now();
+
+        } catch (error) {
+            console.error('Error loading households:', error);
+        }
+    }, [user?.idUser]);
 
 
+    useEffect(() => {
+        lastFetchTime.current = 0;
+        loadHouseholds();
+    }, [loadHouseholds]);
+
+
+    const handleToggleDropdown = () => {
+        if (!isOpen) {
+            const timePassed = Date.now() - lastFetchTime.current;
+
+            if (timePassed >= FETCH_INTERVAL) {
+                loadHouseholds();
+            }
+        }
+
+        setIsOpen(prev => !prev);
+    };
 
     const handleSelectHousehold = (household) => {
         setSelectedHousehold(household);
@@ -28,7 +62,7 @@ const HouseholdDropdown = () => {
             <button
                 type="button"
                 className="dropdown-toggle"
-                onClick={() => setIsOpen(prev => !prev)}
+                onClick={handleToggleDropdown}
                 aria-expanded={isOpen}
             >
                 {selectedHousehold ? selectedHousehold.name : "משקי בית"}
