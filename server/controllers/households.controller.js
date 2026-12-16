@@ -25,6 +25,18 @@ async function postHousehold(req, res, next) {
   }
 }
 
+async function invaiteUser(req, res, next) {
+  try {
+    const  householdId  = req.params.householdId;
+    const  email = req.body.email;
+    const invitingId = req.user?._id;
+    await inviteUserToHousehold(householdId, email, invitingId);
+    res.json({ success: true });
+  } catch (error) {
+    next(error);
+  }
+}
+
 async function getAllHouseholds(req, res, next) {
   try {
     const userId = req.user?._id;
@@ -34,4 +46,4 @@ async function getAllHouseholds(req, res, next) {
     next(error);
   }
 }
-module.exports = { postHousehold, getAllHouseholds };
+module.exports = { postHousehold, getAllHouseholds, invaiteUser };
