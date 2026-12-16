@@ -1,9 +1,9 @@
+const { AppError } = require('../middleware/error.middleware.js');
 const {
   listProducts,
   findProductById,
   createProduct,
 } = require('../services/products.service');
-
 
 async function getProducts(req, res, next) {
   try {
@@ -14,21 +14,18 @@ async function getProducts(req, res, next) {
   }
 }
 
-
-
-
 async function getProductById(req, res, next) {
   try {
     const { productId } = req.params;
 
     if (!/^[a-fA-F0-9]{24}$/.test(productId)) {
-      return res.status(400).json({ message: 'Invalid product ID.' });
+      return next(new AppError('Invalid product ID.', 400, 'INVALID_ID'));
     }
 
     const product = await findProductById(productId);
 
     if (!product) {
-      return res.status(404).json({ message: 'Product not found.' });
+    return next(new AppError('Product not found.', 404, 'PRODUCT_NOT_FOUND'));
     }
 
     return res.json(product);
@@ -36,7 +33,6 @@ async function getProductById(req, res, next) {
     next(error);
   }
 }
-
 
 function isValidMeasure(option) {
   return (
@@ -70,7 +66,7 @@ async function postProduct(req, res, next) {
     !Array.isArray(packageSizes) ||
     !packageSizes.every(isValidMeasure)
   ) {
-    return res.status(400).json({ message: 'Invalid product data.' });
+    return next(new AppError('Invalid product data.', 400, 'INVALID_PRODUCT_DATA'));
   }
 
   try {
@@ -85,8 +81,8 @@ async function postProduct(req, res, next) {
     return res.status(201).json(product);
   } catch (error) {
     if (error.code === 11000 && error.keyPattern?.productName) {
-      return res.status(409).json({ message: 'Product already exists.' });
-    }
+      return next(new AppError('Product already exists.', 409, 'DUPLICATE_KEY'));
+}
 
     return next(error);
   }
