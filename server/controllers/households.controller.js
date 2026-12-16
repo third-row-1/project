@@ -29,8 +29,8 @@ async function invaiteUser(req, res, next) {
   try {
     const  householdId  = req.params.householdId;
     const  email = req.body.email;
-
-    await inviteUserToHousehold(householdId, email);
+    const invitingId = req.user?._id;
+    await inviteUserToHousehold(householdId, email, invitingId);
     res.json({ success: true });
   } catch (error) {
     next(error);

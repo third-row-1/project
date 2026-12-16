@@ -33,19 +33,25 @@ function createHousehold({ name, userId }) {
   });
 }
 
-async function inviteUserToHousehold(householdId, email) {
+async function inviteUserToHousehold(householdId, email, invitingId) {
+
+  const invitingUser = await User.findById(invitingId);
+  if (!invitingUser) throw new AppError('Inviting user not found', 404);
+  if (!invitingUser.householdList.some(h => h.householdId.toString() === householdId && h.role === 'admin')) {
+    throw new AppError('Inviting user is not an admin of this household', 403);
+  }
 
   //בדיקה עם המשתמש קיים במערכת
   const user = await User.findOne({ email });
   if (!user) throw new AppError('User not found', 404);
-  
+
   //בדיקה עם הוא לא הוזמן כבר
   const invitation = await householdInvitationSchema.findOne({
     householdId,
     userId: user._id
   });
   if (invitation) throw new AppError('User already invited', 409);
-  
+
   //בדיקה שהמשק ביית קיים
   const household = await Household.findById(householdId);
   if (!household) throw new AppError('Household not found', 404);
