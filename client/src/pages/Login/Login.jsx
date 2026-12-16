@@ -42,12 +42,14 @@ function Login() {
     const handleLogin = async (e) => {
         e.preventDefault();
 
+        setFormError('');
+
         if (!validate()) {
             return;
         }
 
         setIsLoading(true);
-        setFormError('');
+
 
         try {
             const data = await login({

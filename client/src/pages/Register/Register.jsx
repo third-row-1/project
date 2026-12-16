@@ -20,7 +20,7 @@ function Registration() {
 
 
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-    const MIN_PASSWORD_LENGTH = 6;
+    const MIN_PASSWORD_LENGTH = 8;
 
     const validate = () => {
 
@@ -36,32 +36,28 @@ function Registration() {
         if (!email.trim()) {
             setEmailError('יש להזין כתובת מייל');
             valid = false;
-        } else {
-            setEmailError('');
-        }
-
-        if (!EMAIL_REGEX.test(email.trim())) {
+        } else if (!EMAIL_REGEX.test(email.trim())) {
             setEmailError('יש להזין כתובת מייל תקינה');
             valid = false;
         } else {
             setEmailError('');
         }
-
         if (!password.trim()) {
             setPasswordError('יש להזין סיסמה');
             valid = false;
-        } else {
-            setPasswordError('');
-        }
-
-        if (password.length < 6) {
-            setPasswordError('הסיסמה חייבת להיות לפחות 6 תווים');
+        } else if (password.length < MIN_PASSWORD_LENGTH) {
+            setPasswordError(
+                `הסיסמה חייבת להיות לפחות ${MIN_PASSWORD_LENGTH} תווים`
+            );
             valid = false;
         } else {
             setPasswordError('');
         }
 
-        if (password !== passwordVerify) {
+        if (!passwordVerify.trim()) {
+            setPasswordVerifyError('יש להזין אימות סיסמה');
+            valid = false;
+        } else if (password !== passwordVerify) {
             setPasswordVerifyError('הסיסמאות אינן תואמות');
             valid = false;
         } else {
@@ -75,20 +71,21 @@ function Registration() {
     const handleRegistration = async (e) => {
         e.preventDefault();
 
+        setFormError('');
 
         if (!validate()) {
             return;
         }
 
         setIsLoading(true);
-        setFormError('');
+
 
         try {
 
             const data = await register(
 
                 {
-                    name: fullName.trim(),
+                    userName: fullName.trim(),
                     email: email.trim(),
                     password: password
                 }
