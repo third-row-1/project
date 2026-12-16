@@ -48,7 +48,9 @@ async function addItemToList({
     throw new AppError('Product not found.', 404, 'PRODUCT_NOT_FOUND');
   }
 
-  const selectedUnit = product.unit.find((option) => option.name === unit);
+  const selectedUnit = Array.isArray(product.unit)
+  ? product.unit.find((option) => option?.name === unit)
+  : undefined;
 
   if (!selectedUnit) {
     throw new AppError('Unit is not available for this product.', 400, 'INVALID_UNIT');
