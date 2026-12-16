@@ -13,16 +13,16 @@ export function createList(householdId, data) {
 }
 
 export function updateList(listId, data) {
-    return patch('/lists', listId, data);
+    return patch(`/shoppingLists/${listId}`, data);
 }
 
 export function deleteList(listId) {
     return deleteRequest('/lists', listId);
 }
-export function refreshSmartList(householdId) {
-    return post(`/households/${householdId}/smart-list/refresh`);
-}
+// export function refreshSmartList(householdId) {
+//     return post(`/households/${householdId}/smart-list/refresh`);
+// }
 
-export function checkoutList(listId) {
-    return post(`/lists/${listId}/checkout`);
-}
+// export function checkoutList(listId) {
+//     return post(`/lists/${listId}/checkout`);
+// }
