@@ -1,5 +1,6 @@
 const authService = require('../services/user.service.js');
 const asyncHandler = require('../middleware/asyncHandler.js');
+const resetService = require('../services/passwordReset.service.js');
 
 exports.register = asyncHandler(async (req, res) => {
   const { user, token } = await authService.register(req.body ?? {});
@@ -9,4 +10,19 @@ exports.register = asyncHandler(async (req, res) => {
 exports.login = asyncHandler(async (req, res) => {
   const { user, token } = await authService.login(req.body ?? {});
   res.status(200).json({ user, token });
+});
+
+exports.forgotPassword = asyncHandler(async (req, res) => {
+  await resetService.requestReset(req.body ?? {});
+  res.json({ success: true });
+});
+
+exports.verifyResetCode = asyncHandler(async (req, res) => {
+  const { resetToken } = await resetService.verifyCode(req.body ?? {});
+  res.json({ success: true, resetToken });
+});
+
+exports.resetPassword = asyncHandler(async (req, res) => {
+  await resetService.resetPassword(req.body ?? {});
+  res.json({ success: true });
 });
