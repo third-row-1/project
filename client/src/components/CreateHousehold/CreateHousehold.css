@@ -1,20 +1,99 @@
 .household-modal-overlay {
     position: fixed;
     inset: 0;
-    background-color: rgba(0, 0, 0, 0.4);
-    display: flex;
-    justify-content: center;
-    align-items: center;
     z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background-color: rgba(52, 42, 73, 0.38);
 }
 
 .household-modal {
-    background-color: white;
-    padding: 24px;
-    border-radius: 12px;
-    width: 400px;
-    max-width: 90%;
-    box-sizing: border-box;
-    direction: rtl;
-    color: #333;
+    width: 100%;
+    max-width: 420px;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    padding: 24px 20px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+.household-modal h2 {
+    margin: 0 0 24px;
+    font-size: 23px;
+    text-align: center;
+}
+
+.household-modal form {
+    display: flex;
+    flex-direction: column;
+}
+
+.household-modal label {
+    margin-bottom: 8px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.household-modal input {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    font-size: 16px;
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+}
+
+.household-modal input:focus {
+    border-color: var(--color-primary);
+}
+
+.household-modal .error {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--color-error);
+}
+
+.household-modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.household-modal-actions button {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    padding: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background-color: var(--color-surface);
+    color: var(--color-primary);
+    font-weight: bold;
+}
+
+.household-modal-actions button[type="submit"] {
+    background-color: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+}
+
+.household-modal-actions button[type="submit"]:hover:not(:disabled) {
+    background-color: var(--color-primary-hover);
+}
+
+.household-modal-actions button[type="button"]:hover:not(:disabled) {
+    background-color: var(--color-soft);
+}
+
+@media (min-width: 600px) {
+    .household-modal {
+        padding: 32px;
+    }
 }
