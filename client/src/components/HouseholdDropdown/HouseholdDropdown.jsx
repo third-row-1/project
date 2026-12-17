@@ -22,7 +22,7 @@ const HouseholdDropdown = () => {
 
     const loadHouseholds = useCallback(async () => {
         try {
-            if (!user?.idUser) return;
+            if (!token) return;
 
             const data = await getAllHouseholds(token);
 
@@ -34,7 +34,7 @@ const HouseholdDropdown = () => {
         } catch (error) {
             console.error('Error loading households:', error);
         }
-    }, [user?.idUser]);
+    }, [token]);
 
 
     useEffect(() => {
@@ -96,7 +96,7 @@ const HouseholdDropdown = () => {
                         <button
                             type="button"
                             className="dropdown-item"
-                            key={household.idHousehold}
+                            key={household.householdId}
                             onClick={() => handleSelectHousehold(household)}
                         >
                             {household.name}
@@ -107,7 +107,7 @@ const HouseholdDropdown = () => {
                         <button
                             type="button"
                             className="dropdown-item invitation"
-                            key={invitation.idHousehold}
+                            key={invitation.householdId}
                         >
                             {invitation.name} ❗
                         </button>
