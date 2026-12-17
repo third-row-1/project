@@ -2,6 +2,8 @@
 import { NavLink } from 'react-router-dom';
 import "./Header.css"
 
+import HouseholdDropdown from '../HouseholdDropdown/HouseholdDropdown';
+
 const Header = () => {
     return (
         <header className="header">
@@ -18,9 +20,7 @@ const Header = () => {
                     רשימות שמורות
                 </NavLink>
 
-                <NavLink to="/households">
-                    משקי בית
-                </NavLink>
+                <HouseholdDropdown />
 
                 <NavLink to="/settings">
                     הגדרות

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { login } from '../../services/authService.js';
 import { useAuth } from '../../context/AuthContext';
+import '../../styles/AuthForm.css';
+import logo from '../../assets/nerd-cart-logo.png';
 
 
 function Login() {
@@ -61,7 +63,6 @@ function Login() {
 
             loginToContext(user, token);
             navigate('/shopping-list');
-
         }
         catch (err) {
             console.error('Login error:', err);
@@ -78,47 +79,50 @@ function Login() {
     };
 
     return (
-        <div className="login-registration-form-container">
-            <form onSubmit={handleLogin} className="login-register-form" noValidate>
-                <h2>התחברות</h2>
-                <label htmlFor="email">אימייל</label>
-                <input
-                    id="email"
-                    type="email"
-                    placeholder="אימייל"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                />
-                {emailError && (<label className="error-label">{emailError}</label>)}
-                <label htmlFor="password">סיסמה</label>
-                <input
-                    id="password"
-                    type="password"
-                    placeholder="סיסמה"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                />
-                {passwordError && (<label className="error-label">{passwordError}</label>)}
+        <main className="auth-page">
+            <div className="login-registration-form-container">
+                <form onSubmit={handleLogin} className="login-register-form" noValidate>
+                    <img className="auth-logo" src={logo} alt="Nerd Cart" />
+                    <h2>טוב שחזרת!</h2>
+                    <p className="auth-subtitle">התחברות לרשימת הקניות שלך</p>
+                    <label htmlFor="email">כתובת מייל</label>
+                    <input
+                        id="email"
+                        type="email"
+                        dir="ltr"
+                        placeholder="name@example.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                    />
+                    {emailError && (<label className="error-label">{emailError}</label>)}
+                    <label htmlFor="password">סיסמה</label>
+                    <input
+                        id="password"
+                        type="password"
+                        placeholder="סיסמה"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                    />
+                    {passwordError && (<label className="error-label">{passwordError}</label>)}
 
-                <NavLink to="/forgotPassword">שכחתי סיסמה</NavLink>
+                    <NavLink to="/forgotPassword">שכחתי סיסמה</NavLink>
 
-                <button type="submit" className="full-button" disabled={isLoading}>
-                    {isLoading ? 'מתחבר...' : 'התחברות'}
-                </button>
+                    <button type="submit" className="full-button" disabled={isLoading}>
+                        {isLoading ? 'מתחבר...' : 'התחברות'}
+                    </button>
 
 
-            </form>
+                </form>
 
-            {formError && (
-                <label className="error-label">{formError}</label>
-            )}
+                {formError && (
+                    <label className="error-label">{formError}</label>
+                )}
 
-            <div>
-                <p>
-                    אין לך חשבון? <NavLink to="/register">הירשם עכשיו</NavLink>
+                <p className="auth-footer">
+                    עוד לא נרשמת? <NavLink to="/register">הרשמה כאן</NavLink>
                 </p>
             </div>
-        </div>
+        </main>
     );
 }
 
