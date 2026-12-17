@@ -1,4 +1,5 @@
 const { AppError } = require('./error.middleware');
+const Household = require('../models/household.model.js');
 
 const ROLES = Object.freeze({
   ADMIN: 'admin',   // מורשה
@@ -11,12 +12,7 @@ function findMembership(user, householdId) {
   );
 }
 
-/**
- * בודק שהמשתמש חבר במשק הבית, ושהתפקיד שלו מותר לפעולה.
- * allowedRoles ריק = כל חבר במשק הבית.
- * getHouseholdId: ברירת מחדל req.params.householdId.
- * אפשר להעביר פונקציה (גם async) שמוצאת את משק הבית ממשאב אחר.
- */
+
 function requireHouseholdRole(
   allowedRoles = [],
   getHouseholdId = (req) => req.params.householdId
@@ -31,6 +27,18 @@ function requireHouseholdRole(
         throw new AppError('You are not a member of this household', 403, 'NOT_HOUSEHOLD_MEMBER');
       }
 
+      const isHouseholdMember = await Household.exists({
+  _id: householdId,
+  users: req.user._id,
+});
+
+if (!isHouseholdMember) {
+  throw new AppError(
+    'You are not a member of this household',
+    403,
+    'NOT_HOUSEHOLD_MEMBER'
+  );
+}
       if (allowedRoles.length && !allowedRoles.includes(membership.role)) {
         throw new AppError('Your role does not allow this action', 403, 'INSUFFICIENT_ROLE');
       }

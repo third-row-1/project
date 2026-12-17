@@ -45,7 +45,7 @@ router.patch('/lists/:listId', auth, listAdmin, notImplemented);
 router.delete('/lists/:listId', auth, listAdmin, deleteShoppingList);
 
 router.post('/lists/:listId/items', auth, listMember, postShoppingListItem);
-router.patch('/lists/:listId/items/:itemId', patchShoppingListItem);
+router.patch('/lists/:listId/items/:itemId', listMember, patchShoppingListItem);
 router.patch('/lists/:listId/items/:itemId/approve', auth, listAdmin, approveShoppingListItem);
 
 module.exports = router;

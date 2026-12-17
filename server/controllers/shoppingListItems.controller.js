@@ -99,12 +99,13 @@ async function patchShoppingListItem(req, res, next) {
     }
 
     const item = await updateShoppingListItem({
-      listId,
-      itemId,
-      userId: req.user._id,
-      householdList: req.user.householdList,
-      changes,
-    });
+  listId,
+  itemId,
+  userId: req.user._id,
+  householdId: req.householdId,
+  membership: req.membership,
+  changes,
+});
 
     return res.status(200).json(item);
 
