@@ -2,6 +2,23 @@ const Household = require('../models/household.model.js');
 const ShoppingList = require('../models/shoppingList.model.js');
 const { AppError } = require('../middleware/error.middleware.js');
 
+function filterVisibleItems(list, userId) {
+  const viewerId = String(userId);
+
+  const items = (list.items ?? []).filter(({ viewProduct, suggester }) => {
+    if (!viewProduct?.length) {
+      return true;
+    }
+
+    return (
+      String(suggester) === viewerId ||
+      viewProduct.some((allowedUserId) => String(allowedUserId) === viewerId)
+    );
+  });
+
+  return { ...list, items };
+}
+
 async function createWeeklyList({ householdId, userId, name }) {
   const household = await Household.findById(householdId).select('users').lean();
 
@@ -10,14 +27,18 @@ async function createWeeklyList({ householdId, userId, name }) {
   }
 
   if (!household.users.some((memberId) => String(memberId) === String(userId))) {
-    throw new AppError('Access to this household is forbidden.', 403, 'HOUSEHOLD_ACCESS_DENIED');
+    throw new AppError(
+      'Access to this household is forbidden.',
+      403,
+      'HOUSEHOLD_ACCESS_DENIED'
+    );
   }
 
   const activeListFilter = { householdId, type: 'current_week' };
-  const existingList = await ShoppingList.findOne(activeListFilter);
+  const existingList = await ShoppingList.findOne(activeListFilter).lean();
 
   if (existingList) {
-    return { list: existingList, created: false };
+    return { list: filterVisibleItems(existingList, userId), created: false };
   }
 
   try {
@@ -25,9 +46,10 @@ async function createWeeklyList({ householdId, userId, name }) {
     return { list, created: true };
   } catch (error) {
     if (error.code === 11000 && error.keyPattern?.householdId) {
-      const list = await ShoppingList.findOne(activeListFilter);
+      const list = await ShoppingList.findOne(activeListFilter).lean();
+
       if (list) {
-        return { list, created: false };
+        return { list: filterVisibleItems(list, userId), created: false };
       }
     }
 
@@ -36,9 +58,7 @@ async function createWeeklyList({ householdId, userId, name }) {
 }
 
 async function getActiveWeeklyList({ householdId, userId }) {
-  const household = await Household.findById(householdId)
-    .select('users')
-    .lean();
+  const household = await Household.findById(householdId).select('users').lean();
 
   if (!household) {
     throw new AppError('Household not found.', 404, 'HOUSEHOLD_NOT_FOUND');
@@ -65,20 +85,7 @@ async function getActiveWeeklyList({ householdId, userId }) {
     throw new AppError('Shopping list not found.', 404, 'LIST_NOT_FOUND');
   }
 
-  const viewerId = String(userId);
-
-const visibleItems = (list.items ?? []).filter(({ viewProduct, suggester }) => {
-  if (!viewProduct?.length) {
-    return true;
-  }
-
-  return (
-    String(suggester) === viewerId ||
-    viewProduct.some((allowedUserId) => String(allowedUserId) === viewerId)
-  );
-});
-
-return { ...list, items: visibleItems };
+  return filterVisibleItems(list, userId);
 }
 
 module.exports = { createWeeklyList, getActiveWeeklyList };
