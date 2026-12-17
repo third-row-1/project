@@ -8,6 +8,7 @@ const Item = ({
   onMarkAsInCart,
   onApprove,
   onReturnToSuggestion,
+  onUpdateNotes,
   isAdmin,
 }) => {
   const statusLabels = {
@@ -26,7 +27,7 @@ const Item = ({
     <div className="item">
       <h3>{item.productName}</h3>
 
-      {isAdmin && (
+      {/* {isAdmin && ( */}
         <>
           {/* מוצר שעדיין במצב הצעה */}
           {(currentStatus === "system_suggested" ||
@@ -66,7 +67,7 @@ const Item = ({
             -
           </button>
         </>
-      )}
+      {/* )} */}
       <h3>
         {item.productName}
         {" - "}
@@ -79,7 +80,16 @@ const Item = ({
         {item.unit.name})
       </p>
 
-      {item.notes && <p>הערות: {item.notes}</p>}
+
+      <label>הערות:</label>
+      <textarea
+        value={item.notes || ""}
+        onChange={(e) =>
+          onUpdateNotes(item.productId, e.target.value)
+        }
+        placeholder="הוספת הערה..."
+      />
+      {/* {<textarea>item.notes</textarea> && <p>הערות: {item.notes}</p>} */}
     </div>
   );
 };

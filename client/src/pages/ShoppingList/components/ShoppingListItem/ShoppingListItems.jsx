@@ -2,7 +2,7 @@ import React from 'react'
 import Item from '../Item/Item';
 
 const ShoppingListItems = ({  items, onIncrease, onDecrease,onMarkAsInCart,  onApprove,
-    onReturnToSuggestion,isAdmin }) => {
+    onReturnToSuggestion,isAdmin,onUpdateNotes }) => {
     return (
         <div className="shopping-list-items">
             {items.map(item => (
@@ -15,6 +15,7 @@ const ShoppingListItems = ({  items, onIncrease, onDecrease,onMarkAsInCart,  onA
                 onMarkAsInCart={onMarkAsInCart}
                 onApprove={onApprove}
                 onReturnToSuggestion={onReturnToSuggestion}
+                onUpdateNotes={onUpdateNotes}
                 />
             ))}
         </div>

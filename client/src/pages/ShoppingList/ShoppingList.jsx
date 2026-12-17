@@ -1,11 +1,11 @@
 // import React, { useState } from 'react';
 import { updateList } from "../../services/shoppingListService";
 import ShoppingListItems from "./components/ShoppingListItem/ShoppingListItems";
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
 const ShoppingListPage = () => {
-    const { user } = useAuth();
-    const isAdmin = user?.household?.role === "admin";
+  const { user } = useAuth();
+  const isAdmin = user?.household?.role === "admin";
   const [items, setItems] = useState([
     {
       productId: "675a12345678901234567801",
@@ -81,7 +81,7 @@ const ShoppingListPage = () => {
     },
   ]);
 
-//עדכון במסד נתונים
+  //עדכון במסד נתונים
   const saveUpdateList = async (updatedItems) => {
     try {
       await updateList(listId, {
@@ -91,6 +91,16 @@ const ShoppingListPage = () => {
     } catch (error) {
       console.error("Failed to update shopping list:", error);
     }
+  };
+  //עדכון הערות
+  const changeNotes = async (productId, newNotes) => {
+    setItems((prevItems) =>
+      prevItems.map((item) =>
+        item.productId === productId ? { ...item, notes: newNotes } : item
+      )
+    );
+
+    setItems(updatedItems);
   };
   //עדכון כמות למוצר
   const changeQuantity = async (productId, change) => {
@@ -103,22 +113,22 @@ const ShoppingListPage = () => {
     );
   };
 
-//סימון למוצר - הוכנס לעגלה
-const toggleInCart = (productId) => {
+  //סימון למוצר - הוכנס לעגלה
+  const toggleInCart = (productId) => {
     setItems((prevItems) =>
       prevItems.map((item) => {
         if (item.productId !== productId) {
           return item;
         }
-  
+
         const updatedStatus = [...item.status];
-  
-        if (updatedStatus[updatedStatus.length - 1] === 'in_cart') {
+
+        if (updatedStatus[updatedStatus.length - 1] === "in_cart") {
           updatedStatus.pop();
         } else {
-          updatedStatus.push('in_cart');
+          updatedStatus.push("in_cart");
         }
-  
+
         return {
           ...item,
           status: updatedStatus,
@@ -131,9 +141,9 @@ const toggleInCart = (productId) => {
     setItems((prevItems) =>
       prevItems.map((item) => {
         if (item.productId !== productId) return item;
-  
+
         const lastStatus = item.status[item.status.length - 1];
-  
+
         if (
           lastStatus === "system_suggested" ||
           lastStatus === "user_suggested"
@@ -143,7 +153,7 @@ const toggleInCart = (productId) => {
             status: [...item.status, "approved"],
           };
         }
-  
+
         return item;
       })
     );
@@ -153,23 +163,21 @@ const toggleInCart = (productId) => {
     setItems((prevItems) =>
       prevItems.map((item) => {
         if (item.productId !== productId) return item;
-  
+
         const lastStatus = item.status[item.status.length - 1];
         const previousStatus = item.status[item.status.length - 2];
-  
+
         if (
           lastStatus === "approved" &&
-          (
-            previousStatus === "system_suggested" ||
-            previousStatus === "user_suggested"
-          )
+          (previousStatus === "system_suggested" ||
+            previousStatus === "user_suggested")
         ) {
           return {
             ...item,
             status: item.status.slice(0, -1),
           };
         }
-  
+
         return item;
       })
     );
@@ -179,8 +187,7 @@ const toggleInCart = (productId) => {
     saveUpdateList(items);
   }, [items]);
   return (
-  
-    <div> 
+    <div>
       <h1>רשימת הקניות</h1>
 
       <ShoppingListItems
@@ -191,6 +198,7 @@ const toggleInCart = (productId) => {
         onMarkAsInCart={toggleInCart}
         onApprove={approveSuggestion}
         onReturnToSuggestion={returnToSuggestion}
+        onUpdateNotes={changeNotes}
       />
     </div>
   );
