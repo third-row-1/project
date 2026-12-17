@@ -4,42 +4,62 @@ import { useAuth } from "./AuthContext";
 const HouseholdContext = createContext(null);
 
 export function HouseholdProvider({ children }) {
+    const { user, token } = useAuth();
 
-    const { user } = useAuth();
+    const userId = token ? user?.idUser ?? null : null;
+
+    return (
+        <HouseholdStateProvider
+            key={userId ?? "guest"}
+            userId={userId}
+        >
+            {children}
+        </HouseholdStateProvider>
+    );
+}
+
+function HouseholdStateProvider({ userId, children }) {
 
     const [selectedHousehold, setSelectedHouseholdState] = useState(() => {
-        if (!user) return null;
+        if (!userId) return null;
 
         try {
-            return JSON.parse(localStorage.getItem("selectedHousehold")) || null;
+            const saved = JSON.parse(
+                localStorage.getItem("selectedHousehold")
+            );
+
+            return saved?.userId === userId
+                ? saved.household ?? null
+                : null;
+
         } catch {
             return null;
         }
     });
 
     function setSelectedHousehold(household) {
-        if (!user) return;
-
-        if (household) {
-            localStorage.setItem("selectedHousehold", JSON.stringify(household));
-        } else {
-            localStorage.removeItem("selectedHousehold");
-        }
+        if (!userId) return;
 
         setSelectedHouseholdState(household);
     }
 
     useEffect(() => {
-        if (!user) {
+        if (!userId || !selectedHousehold) {
             localStorage.removeItem("selectedHousehold");
-            setSelectedHouseholdState(null);
+            return;
         }
-    }, [user]);
+
+        localStorage.setItem("selectedHousehold", JSON.stringify({
+            userId,
+            household: selectedHousehold
+        }));
+
+    }, [userId, selectedHousehold]);
 
     return (
         <HouseholdContext.Provider
             value={{
-                selectedHousehold: user ? selectedHousehold : null,
+                selectedHousehold,
                 setSelectedHousehold
             }}
         >

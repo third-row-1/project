@@ -12,6 +12,7 @@ const HouseholdDropdown = () => {
     const [households, setHouseholds] = useState([]);
     const [invitations, setInvitations] = useState([]);
     const [isCreateHouseholdOpen, setIsCreateHouseholdOpen] = useState(false);
+    const [selectedInvitation, setSelectedInvitation] = useState(null);
 
     const { selectedHousehold, setSelectedHousehold } = useHousehold();
     const { user, token } = useAuth();
@@ -77,6 +78,11 @@ const HouseholdDropdown = () => {
         loadHouseholds();
     };
 
+    const handleSelectInvitation = (invitation) => {
+        setSelectedInvitation(invitation);
+        setIsOpen(false);
+    };
+
     return (
         <div className="household-dropdown">
 
@@ -108,6 +114,7 @@ const HouseholdDropdown = () => {
                             type="button"
                             className="dropdown-item invitation"
                             key={invitation.householdId}
+                            onClick={() => handleSelectInvitation(invitation)}
                         >
                             {invitation.name} ❗
                         </button>
