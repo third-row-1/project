@@ -7,10 +7,24 @@ const {
 
 async function getProducts(req, res, next) {
   try {
-    const products = await listProducts();
-    res.json(products);
+    const { q = '', category = '' } = req.query;
+
+    if (typeof q !== 'string' || typeof category !== 'string') {
+      throw new AppError(
+        'q and category must be strings.',
+        400,
+        'INVALID_PRODUCT_FILTER'
+      );
+    }
+
+    const products = await listProducts({
+      q: q.trim(),
+      category: category.trim(),
+    });
+
+    return res.json(products);
   } catch (error) {
-    next(error);
+    return next(error);
   }
 }
 
