@@ -18,9 +18,6 @@ export function HouseholdProvider({ children }) {
     });
 
     function setSelectedHousehold(household) {
-        console.log("HouseholdContext - has user:", !!user);
-        console.log("Selected household:", household);
-
         if (!user) return;
 
         if (household) {
@@ -33,7 +30,6 @@ export function HouseholdProvider({ children }) {
     }
 
     useEffect(() => {
-        console.log("HouseholdContext - auth changed:", !!user);
         if (!user) {
             localStorage.removeItem("selectedHousehold");
             setSelectedHouseholdState(null);
