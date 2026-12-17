@@ -11,6 +11,7 @@ const { AppError } = require('../middleware/error.middleware.js');
 const ShoppingList = require('../models/shoppingList.model.js');
 const {
   postShoppingListItem,
+  patchShoppingListItem,
   approveShoppingListItem,
 } = require('../controllers/shoppingListItems.controller.js');
 const {
@@ -22,8 +23,13 @@ const {
 const router = express.Router();
 
 const householdOfList = async (req) => {
-  const list = await ShoppingList.findById(req.params.listId).select('householdId');
-  if (!list) throw new AppError('Shopping list not found', 404, 'LIST_NOT_FOUND');
+  const list = await ShoppingList.findById(req.params.listId)
+    .select('householdId');
+
+  if (!list) {
+    throw new AppError('Shopping list not found', 404, 'LIST_NOT_FOUND');
+  }
+
   return list.householdId;
 };
 
@@ -39,6 +45,7 @@ router.patch('/lists/:listId', auth, listAdmin, notImplemented);
 router.delete('/lists/:listId', auth, listAdmin, deleteShoppingList);
 
 router.post('/lists/:listId/items', auth, listMember, postShoppingListItem);
-router.patch('/lists/:listId/items/:itemId/approve', auth, listAdmin, approveShoppingListItem); 
+router.patch('/lists/:listId/items/:itemId', patchShoppingListItem);
+router.patch('/lists/:listId/items/:itemId/approve', auth, listAdmin, approveShoppingListItem);
 
 module.exports = router;

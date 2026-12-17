@@ -1,4 +1,4 @@
-const { createHousehold, getAllHouseholdsById } = require('../services/households.service.js');
+const { createHousehold, getAllHouseholdsById, inviteUserToHousehold } = require('../services/households.service.js');
 const { AppError } = require('../middleware/error.middleware.js');
 async function postHousehold(req, res, next) {
   try {
