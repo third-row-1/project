@@ -3,6 +3,7 @@ const { AppError } = require('../middleware/error.middleware.js');
 const {
   createWeeklyList,
   getActiveWeeklyList,
+  getShoppingListsByType,
 } = require('../services/shoppingLists.service.js');
 
 const ShoppingList = require('../models/shoppingList.model.js');
@@ -70,5 +71,23 @@ async function deleteShoppingList(req, res, next) {
     return next(error);
   }
 }
+async function getListsByType(req, res, next) {
+  try {
+    const { type } = req.params;
 
-module.exports = { postShoppingList, getShoppingList, deleteShoppingList };
+    if (!ShoppingList.schema.path('type').enumValues.includes(type)) {
+      throw new AppError('Invalid shopping list type.', 400, 'INVALID_LIST_TYPE');
+    }
+
+    const lists = await getShoppingListsByType({
+      householdId: req.householdId,
+      type,
+      userId: req.user._id,
+    });
+
+    return res.status(200).json(lists);
+  } catch (error) {
+    return next(error);
+  }
+}
+module.exports = { postShoppingList, getShoppingList, deleteShoppingList, getListsByType };

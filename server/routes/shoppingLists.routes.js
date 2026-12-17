@@ -13,6 +13,7 @@ const {
   postShoppingListItem,
   patchShoppingListItem,
   approveShoppingListItem,
+  getListsByType,
 } = require('../controllers/shoppingListItems.controller.js');
 const {
   postShoppingList,
@@ -20,6 +21,7 @@ const {
   deleteShoppingList,
 } = require('../controllers/shoppingLists.controller.js');
 
+const mongoose = require('mongoose');
 const router = express.Router();
 
 const householdOfList = async (req) => {
@@ -35,8 +37,18 @@ const householdOfList = async (req) => {
 
 const listMember = requireHouseholdRole([], householdOfList);
 const listAdmin = requireHouseholdRole([ROLES.ADMIN], householdOfList);
+const typedListMember = requireHouseholdRole([], (req) => {
+  const { householdId } = req.params;
+
+  if (!mongoose.isObjectIdOrHexString(householdId)) {
+    throw new AppError('Invalid household ID.', 400, 'INVALID_HOUSEHOLD_ID');
+  }
+
+  return householdId;
+});
 
 router.get('/households/:householdId/lists', auth, requireHouseholdMember, getShoppingList);
+router.get('/households/:householdId/lists/by-type/:type', typedListMember, getListsByType);
 router.post('/households/:householdId/lists', auth, requireHouseholdAdmin, postShoppingList);
 router.post('/households/:householdId/smart-list/refresh', auth, requireHouseholdAdmin, notImplemented);
 
