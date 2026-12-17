@@ -1,7 +1,12 @@
-
+import { useState } from "react";
 import { useAuth } from "../../../../context/AuthContext";
 import { useHousehold } from "../../../../context/HouseholdContext";
 import "./SettingsHousehold.css";
+
+import InviteMember from "./InviteMember/InviteMember";
+import LeaveHousehold from "./leaveHousehold/leaveHousehold";
+import RemoveMember from "./RemoveMember/RemoveMember";
+import SetPermission from "./SetPermission/SetPermission";
 
 const mockMembers = [
   { idUser: "mock-1", userName: "משה כהן", role: "admin" },
@@ -12,6 +17,8 @@ const mockMembers = [
 function SettingsHousehold() {
   const { user } = useAuth();
   const { selectedHousehold } = useHousehold();
+
+  const [activeAction, setActiveAction] = useState(null);
 
   if (!user || !selectedHousehold) {
     return <p dir="rtl">יש לבחור משק בית כדי להציג את ההגדרות שלו.</p>;
@@ -29,19 +36,23 @@ function SettingsHousehold() {
   ];
 
   function handleChangeRole(member) {
-    console.log("Change role:", member);
+    setActiveAction({ type: "setPermission", member });
   }
 
   function handleRemoveMember(member) {
-    console.log("Remove member:", member);
+    setActiveAction({ type: "removeMember", member });
   }
 
   function handleInviteMember() {
-    console.log("Invite member:", selectedHousehold.householdId);
+    setActiveAction({ type: "inviteMember" });
   }
 
   function handleLeaveHousehold() {
-    console.log("Leave household:", selectedHousehold.householdId);
+    setActiveAction({ type: "leaveHousehold" });
+  }
+
+  function handleCloseAction() {
+    setActiveAction(null);
   }
 
   return (
@@ -112,6 +123,41 @@ function SettingsHousehold() {
       >
         עזיבת משק הבית
       </button>
+
+      {activeAction && (isAdmin || activeAction.type === "leaveHousehold") && (
+        <div className="household-modal-overlay">
+          <div className="household-modal">
+
+            {activeAction.type === "setPermission" && (
+              <SetPermission
+                member={activeAction.member}
+                onClose={handleCloseAction}
+              />
+            )}
+
+            {activeAction.type === "removeMember" && (
+              <RemoveMember
+                member={activeAction.member}
+                onClose={handleCloseAction}
+              />
+            )}
+
+            {activeAction.type === "inviteMember" && (
+              <InviteMember
+                onClose={handleCloseAction}
+              />
+            )}
+
+            {activeAction.type === "leaveHousehold" && (
+              <LeaveHousehold
+                onClose={handleCloseAction}
+              />
+            )}
+
+          </div>
+        </div>
+      )}
+
     </section>
   );
 }
