@@ -5,6 +5,8 @@ const {
   getActiveWeeklyList,
 } = require('../services/shoppingLists.service.js');
 
+const ShoppingList = require('../models/shoppingList.model.js');
+
 async function postShoppingList(req, res, next) {
   try {
     const { householdId } = req.params;
@@ -49,4 +51,24 @@ async function getShoppingList(req, res, next) {
   }
 }
 
-module.exports = { postShoppingList, getShoppingList };
+async function deleteShoppingList(req, res, next) {
+  try {
+    const { listId } = req.params;
+
+    if (!mongoose.isObjectIdOrHexString(listId)) {
+      throw new AppError('Invalid list ID.', 400, 'INVALID_LIST_ID');
+    }
+
+    const deleted = await ShoppingList.findOneAndDelete({
+      _id: listId,
+      householdId: req.householdId,
+    });
+    if (!deleted) throw new AppError('Shopping list not found.', 404, 'LIST_NOT_FOUND');
+
+    return res.status(204).send();
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = { postShoppingList, getShoppingList, deleteShoppingList };
