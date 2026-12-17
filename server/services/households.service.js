@@ -1,8 +1,9 @@
 const mongoose = require('mongoose');
 const Household = require('../models/household.model.js');
-const User = require('../models/user.model.js');
 const householdInvitationSchema = require('../models/householdInvitation.model.js');
+const User = require('../models/user.model.js');
 const { AppError } = require('../middleware/error.middleware.js');
+
 
 function createHousehold({ name, userId }) {
   return mongoose.connection.transaction(async (session) => {
@@ -29,6 +30,39 @@ function createHousehold({ name, userId }) {
     }
 
     return household;
+  });
+}
+
+async function inviteUserToHousehold(householdId, email, invitingId) {
+
+  const invitingUser = await User.findById(invitingId);
+  if (!invitingUser) throw new AppError('Inviting user not found', 404);
+  if (!invitingUser.householdList.some(h => h.householdId.toString() === householdId && h.role === 'admin')) {
+    throw new AppError('Inviting user is not an admin of this household', 403);
+  }
+
+  //בדיקה עם המשתמש קיים במערכת
+  const user = await User.findOne({ email });
+  if (!user) throw new AppError('User not found', 404);
+
+  //בדיקה עם הוא לא הוזמן כבר
+  const invitation = await householdInvitationSchema.findOne({
+    householdId,
+    userId: user._id
+  });
+  if (invitation) throw new AppError('User already invited', 409);
+
+  //בדיקה שהמשק ביית קיים
+  const household = await Household.findById(householdId);
+  if (!household) throw new AppError('Household not found', 404);
+
+  //בדיקה שהוא לא מחובר למשק בית כבר
+  const householdUser = household.users.some(userId => userId.equals(user._id));
+  if (householdUser) throw new AppError('User already belongs to this household', 409);
+
+  return householdInvitationSchema.create({
+    householdId,
+    userId: user._id,
   });
 }
 
@@ -122,4 +156,4 @@ async function leave(householdId, userId) {
   return { household, user };
 }
 
-module.exports = { createHousehold, getAllHouseholdsById, leave };
+module.exports = { createHousehold, getAllHouseholdsById, leave, inviteUserToHousehold };
