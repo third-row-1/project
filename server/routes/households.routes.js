@@ -1,9 +1,10 @@
 const express = require('express');
 const notImplemented = require('../middleware/notImplemented.js');
+const { postHousehold, getAllHouseholds, leaveHoseold, invaiteUser } = require('../controllers/households.controller.js');
 const auth = require('../middleware/auth.middleware.js');
-const { invaiteUser, postHousehold, getAllHouseholds } = require('../controllers/households.controller.js');
 
 const router = express.Router();
+
 
 router.post('/households', postHousehold);                     // יצירת משק בית
 router.get('/households/:householdId', notImplemented);         // הצגת פרטי משק הבית
