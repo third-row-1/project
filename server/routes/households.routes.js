@@ -12,5 +12,6 @@ router.post('/households/:householdId/invitations',auth, invaiteUser); // יצי
 router.post('/invites/accept', notImplemented);                 // קבלת הזמנה
 router.post('/households/:householdId/leave', leaveHoseold);  // עזיבת משק בית
 router.get('/households/:userId', auth, getAllHouseholds);
+router.delete('/households/:householdId',  leaveHoseold);  // מחיקת משק בית
 
 module.exports = router;

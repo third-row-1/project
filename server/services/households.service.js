@@ -124,7 +124,7 @@ async function leave(householdId, userId) {
   }
 
   const isAdmin = userData.householdList.some(
-    h => h.householdId === householdId && h.role === 'admin'
+    h => h.householdId.toString() === householdId.toString() && h.role === 'admin'
   );
   if (isAdmin) {
     const otherAdmins = await User.countDocuments({
@@ -156,4 +156,39 @@ async function leave(householdId, userId) {
   return { household, user };
 }
 
-module.exports = { createHousehold, getAllHouseholdsById, leave, inviteUserToHousehold };
+async function leaveAndDelete(householdId, userId) {
+  const userData = await User.findById(userId);
+  if (!userData) {
+    throw new AppError('User not found', 404);
+  }
+
+  const householdData = await Household.findById(householdId);
+  if (!householdData) {
+    throw new AppError('Household not found', 404);
+  }
+
+  const isMember = householdData.users.some(
+    id => id.equals(userId)
+  );
+  if (!isMember) {
+    throw new AppError('User is not a member of this household', 403);
+  }
+
+  const isAdmin = userData.householdList.some(
+    h => h.householdId.toString() === householdId.toString() && h.role === 'admin'
+  );
+
+  if (!isAdmin) {
+    throw new AppError('Only admin can delete household', 403);
+  }
+  const household = await Household.deleteOne({ _id: householdId });
+
+  const user = await User.updateMany(
+    { 'householdList.householdId': householdId },
+    { $pull: { householdList: { householdId } } }
+  );
+
+  return { household, user };
+}
+
+module.exports = { createHousehold, getAllHouseholdsById, leave, inviteUserToHousehold, leaveAndDelete };

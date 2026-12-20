@@ -1,4 +1,4 @@
-const { createHousehold, getAllHouseholdsById, leave, inviteUserToHousehold } = require('../services/households.service.js');
+const { createHousehold, getAllHouseholdsById, leave, inviteUserToHousehold, leaveAndDelete } = require('../services/households.service.js');
 const { AppError } = require('../middleware/error.middleware.js');
 async function postHousehold(req, res, next) {
   try {
@@ -53,6 +53,18 @@ async function leaveHoseold(req, res, next) {
     const householdId = req.params?.householdId;
     await leave(householdId, userId);
     return res.status(200).json({ message: 'Successfully left the household.' });
+  }
+  catch (error) {
+    next(error);
+  }
+}
+
+async function leaveHoseold(req, res, next) {
+  try{
+    const userId = req.user?._id;
+    const householdId = req.params?.householdId;
+    await leaveAndDelete(householdId, userId);
+    return res.status(200).json({ message: 'Successfully left and deleted the household.' });
   }
   catch (error) {
     next(error);
