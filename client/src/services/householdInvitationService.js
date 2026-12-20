@@ -7,3 +7,8 @@ export function inviteToHousehold(householdId, invitationData) {
 export function acceptInvitation(invitationData) {
     return post('/invites/accept', invitationData);
 }
+
+
+export function declineInvitation(invitationData) {
+    return post('/invites/decline', invitationData);
+}

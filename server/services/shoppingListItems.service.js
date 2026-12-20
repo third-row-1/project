@@ -81,4 +81,96 @@ async function addItemToList({
   return item;
 }
 
-module.exports = { addItemToList };
+async function updateShoppingListItem({
+  listId,
+  itemId,
+  userId,
+  householdId,
+  membership,
+  changes,
+}) {
+  if (!mongoose.isObjectIdOrHexString(listId)) {
+    throw new AppError('Invalid list ID.', 400, 'INVALID_LIST_ID');
+  }
+
+  if (!mongoose.isObjectIdOrHexString(itemId)) {
+    throw new AppError('Invalid item ID.', 400, 'INVALID_ITEM_ID');
+  }
+
+ const isAdmin = membership.role === 'admin';
+
+const itemFilter = {
+  _id: itemId,
+  $or: [
+    { viewProduct: null },
+    { viewProduct: { $size: 0 } },
+    { viewProduct: userId },
+    { suggester: userId },
+  ],
+};
+
+if (!isAdmin) {
+  itemFilter.suggester = userId;
+  itemFilter.status = 'user_suggested';
+}
+
+const listFilter = { _id: listId, householdId };
+const editFilter = { ...listFilter, items: { $elemMatch: itemFilter } };
+  const editableList = await ShoppingList.findOne(editFilter)
+    .select({ items: { $elemMatch: itemFilter } })
+    .lean();
+
+  if (!editableList?.items?.length) {
+    throw new AppError('Item cannot be edited.', 403, 'ITEM_EDIT_DENIED');
+  }
+
+  const item = editableList.items[0];
+  const fieldsToSet = {};
+
+  if (changes.quantity !== undefined) {
+    fieldsToSet['items.$.quantity'] = changes.quantity;
+  }
+
+  if (changes.notes !== undefined) {
+    fieldsToSet['items.$.notes'] = changes.notes;
+  }
+
+  if (changes.unit !== undefined) {
+    const product = await Product.findById(item.productId).select('unit').lean();
+
+    if (!product) {
+      throw new AppError('Product not found.', 404, 'PRODUCT_NOT_FOUND');
+    }
+
+    const selectedUnit = Array.isArray(product.unit)
+      ? product.unit.find((option) => option?.name === changes.unit)
+      : undefined;
+
+    if (!selectedUnit) {
+      throw new AppError(
+        'Unit is not available for this product.',
+        400,
+        'INVALID_UNIT'
+      );
+    }
+
+    fieldsToSet['items.$.unit'] = {
+      name: selectedUnit.name,
+      value: selectedUnit.value,
+    };
+  }
+
+  const updatedList = await ShoppingList.findOneAndUpdate(
+    editFilter,
+    { $set: fieldsToSet },
+    { returnDocument: 'after', runValidators: true }
+  ).lean();
+
+  if (!updatedList) {
+    throw new AppError('Item cannot be edited.', 403, 'ITEM_EDIT_DENIED');
+  }
+
+  return updatedList.items.find((entry) => String(entry._id) === String(itemId));
+}
+
+module.exports = { addItemToList, updateShoppingListItem };

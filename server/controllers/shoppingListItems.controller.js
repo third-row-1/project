@@ -1,6 +1,10 @@
 const { AppError } = require('../middleware/error.middleware.js');
-const { addItemToList } = require('../services/shoppingListItems.service.js');
-
+const {
+  addItemToList,
+  updateShoppingListItem,
+} = require('../services/shoppingListItems.service.js');
+const mongoose = require('mongoose');
+const ShoppingList = require('../models/shoppingList.model.js');
 async function postShoppingListItem(req, res, next) {
   try {
     const { listId } = req.params;
@@ -34,4 +38,120 @@ async function postShoppingListItem(req, res, next) {
   }
 }
 
-module.exports = { postShoppingListItem };
+
+async function approveShoppingListItem(req, res, next) {
+  try {
+    const { listId, itemId } = req.params;
+    const userId = req.user._id;
+
+    if (
+      !mongoose.isObjectIdOrHexString(listId) ||
+      !mongoose.isObjectIdOrHexString(itemId)
+    ) {
+      throw new AppError('Invalid ID.', 400, 'INVALID_ID');
+    }
+
+    const listFilter = { _id: listId, householdId: req.householdId };
+    const visibleItem = {
+      _id: itemId,
+      $or: [
+        { viewProduct: null },
+        { viewProduct: { $size: 0 } },
+        { viewProduct: userId },
+        { suggester: userId },
+      ],
+    };
+
+    const updatedList = await ShoppingList.findOneAndUpdate(
+      {
+        ...listFilter,
+        items: {
+          $elemMatch: {
+            ...visibleItem,
+            status: { $in: ['user_suggested', 'system_suggested'] },
+          },
+        },
+      },
+      {
+        $set: {
+          'items.$.status': 'approved',
+          'items.$.approver': userId,
+        },
+      },
+      { returnDocument: 'after', runValidators: true }
+    ).lean();
+
+    if (updatedList) {
+      const item = updatedList.items.find(
+        (entry) => String(entry._id) === String(itemId)
+      );
+      return res.status(200).json(item);
+    }
+
+    const itemIsVisible = await ShoppingList.exists({
+      ...listFilter,
+      items: { $elemMatch: visibleItem },
+    });
+
+    if (itemIsVisible) {
+      throw new AppError('Item is not pending approval.', 409, 'NOT_PENDING');
+    }
+
+    throw new AppError('Item not found.', 404, 'ITEM_NOT_FOUND');
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function patchShoppingListItem(req, res, next) {
+  try {
+    const { listId, itemId } = req.params;
+    const { quantity, unit, notes } = req.body ?? {};
+    const changes = {};
+
+    if (quantity !== undefined) {
+      if (!Number.isFinite(quantity) || quantity <= 0) {
+        throw new AppError('Quantity must be positive.', 400, 'INVALID_QUANTITY');
+      }
+      changes.quantity = quantity;
+    }
+
+    if (unit !== undefined) {
+      if (typeof unit !== 'string' || !unit.trim()) {
+        throw new AppError('Unit is required.', 400, 'INVALID_UNIT');
+      }
+      changes.unit = unit.trim();
+    }
+
+    if (notes !== undefined) {
+      if (typeof notes !== 'string') {
+        throw new AppError('Notes must be a string.', 400, 'INVALID_NOTES');
+      }
+      changes.notes = notes.trim();
+    }
+
+    if (Object.keys(changes).length === 0) {
+      throw new AppError('No editable fields provided.', 400, 'EMPTY_ITEM_UPDATE');
+    }
+
+    const item = await updateShoppingListItem({
+  listId,
+  itemId,
+  userId: req.user._id,
+  householdId: req.householdId,
+  membership: req.membership,
+  changes,
+});
+
+    return res.status(200).json(item);
+
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = {
+  postShoppingListItem,
+  approveShoppingListItem,
+  patchShoppingListItem,
+};
