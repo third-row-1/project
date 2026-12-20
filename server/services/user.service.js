@@ -78,4 +78,8 @@ async function deleteUser(userId) {
   await User.findByIdAndDelete(userId);
 }
 
-module.exports = { register, login, updateProfile, changePassword, deleteUser };
+function getById(userId) {
+    return User.findById(userId);
+}
+
+module.exports = { register, login, updateProfile, changePassword, deleteUser, getById };
