@@ -1,4 +1,4 @@
-import { get, post } from './api';
+import { get, post, patch } from './api';
 
 export function createHousehold(householdData, userToken) {
     return post('/households', householdData, {
@@ -24,8 +24,27 @@ export function getAllHouseholds(userToken) {
     });
 }
 
-export function leaveHousehold(householdId) {
-    return post(`/households/${householdId}/leave`);
+export function leaveHousehold(householdId, userToken) {
+    return post(`/households/${householdId}/leave`, {}, {
+        headers: {
+            'Authorization': `Bearer ${userToken}`
+        }
+    });
 }
 
+//???
+export function setPermission(householdId, userId, role, userToken) {
+    return patch(`/households/${householdId}/permissions`, { userId, role }, {
+        headers: {
+            'Authorization': `Bearer ${userToken}`
+        }
+    });
+}
 
+export function removeMember(householdId, userId, userToken) {
+    return patch(`/households/${householdId}/permissions`, { userId }, {
+        headers: {
+            'Authorization': `Bearer ${userToken}`
+        }
+    });
+}

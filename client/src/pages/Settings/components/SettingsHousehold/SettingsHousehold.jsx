@@ -19,6 +19,7 @@ function SettingsHousehold() {
   const { selectedHousehold } = useHousehold();
 
   const [activeAction, setActiveAction] = useState(null);
+  const [otherMembers, setOtherMembers] = useState(mockMembers);
 
   if (!user || !selectedHousehold) {
     return <p dir="rtl">יש לבחור משק בית כדי להציג את ההגדרות שלו.</p>;
@@ -32,7 +33,7 @@ function SettingsHousehold() {
       userName: user.userName,
       role: selectedHousehold.role,
     },
-    ...mockMembers,
+    ...otherMembers,
   ];
 
   function handleChangeRole(member) {
@@ -49,6 +50,24 @@ function SettingsHousehold() {
 
   function handleLeaveHousehold() {
     setActiveAction({ type: "leaveHousehold" });
+  }
+
+  function handlePermissionChanged(memberId, newRole) {
+    setOtherMembers(prevMembers =>
+      prevMembers.map(member =>
+        member.idUser === memberId
+          ? { ...member, role: newRole }
+          : member
+      )
+    );
+  }
+
+  function handleMemberRemoved(memberId) {
+    setOtherMembers(prevMembers =>
+      prevMembers.filter(member =>
+        member.idUser !== memberId
+      )
+    );
   }
 
   function handleCloseAction() {
@@ -132,6 +151,7 @@ function SettingsHousehold() {
               <SetPermission
                 member={activeAction.member}
                 onClose={handleCloseAction}
+                onPermissionChanged={handlePermissionChanged}
               />
             )}
 
@@ -139,6 +159,7 @@ function SettingsHousehold() {
               <RemoveMember
                 member={activeAction.member}
                 onClose={handleCloseAction}
+                onMemberRemoved={handleMemberRemoved}
               />
             )}
 
@@ -157,7 +178,6 @@ function SettingsHousehold() {
           </div>
         </div>
       )}
-
     </section>
   );
 }

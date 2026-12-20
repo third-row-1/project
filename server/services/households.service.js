@@ -67,9 +67,9 @@ async function inviteUserToHousehold(householdId, email, invitingId) {
 }
 
 async function getAllHouseholdsById(userId) {
-  const conect = User.findById(userId).select('userName householdList');
+  const connect = User.findById(userId).select('userName householdList');
   const invite = householdInvitationSchema.find({ userId });
-  const [user, invitations] = await Promise.all([conect, invite]);
+  const [user, invitations] = await Promise.all([connect, invite]);
 
   const households = user
     ? await Promise.all(
