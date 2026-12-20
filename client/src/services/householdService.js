@@ -48,3 +48,12 @@ export function removeMember(householdId, userId, userToken) {
         }
     });
 }
+
+
+export function deleteHousehold(householdId, userToken) {
+    return deleteRequest(
+        `/households/${householdId}`,
+        userToken
+    );
+}
+
