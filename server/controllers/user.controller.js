@@ -1,6 +1,5 @@
 const authService = require('../services/user.service.js');
 const asyncHandler = require('../middleware/asyncHandler.js');
-const { getById } = require('../services/users.service.js');
 
 exports.getMe = (req, res) => {
   res.json({ user: req.user });

@@ -42,6 +42,12 @@ async function request(endpoint, method, data = null, token = null) {
 
         throw error;
     }
+
+    if (response.status === 204) {
+        return null;
+    }
+
+    return response.json();
 }
 
 export function get(endpoint, token) {
