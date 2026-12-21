@@ -237,4 +237,5 @@ module.exports = {
   approveShoppingListItem,
   patchShoppingListItem,
   removeShoppingListItem,
+  patchShoppingListItemCart,
 };
