@@ -85,7 +85,8 @@ async function updateShoppingListItem({
   listId,
   itemId,
   userId,
-  householdList = [],
+  householdId,
+  membership,
   changes,
 }) {
   if (!mongoose.isObjectIdOrHexString(listId)) {
@@ -96,50 +97,25 @@ async function updateShoppingListItem({
     throw new AppError('Invalid item ID.', 400, 'INVALID_ITEM_ID');
   }
 
-  const list = await ShoppingList.findById(listId).select('householdId').lean();
+ const isAdmin = membership.role === 'admin';
 
-  if (!list) {
-    throw new AppError('Shopping list not found.', 404, 'LIST_NOT_FOUND');
-  }
+const itemFilter = {
+  _id: itemId,
+  $or: [
+    { viewProduct: null },
+    { viewProduct: { $size: 0 } },
+    { viewProduct: userId },
+    { suggester: userId },
+  ],
+};
 
-  const membership = await Household.exists({
-    _id: list.householdId,
-    users: userId,
-  });
+if (!isAdmin) {
+  itemFilter.suggester = userId;
+  itemFilter.status = 'user_suggested';
+}
 
-  if (!membership) {
-    throw new AppError(
-      'Access to this shopping list is forbidden.',
-      403,
-      'LIST_ACCESS_DENIED'
-    );
-  }
-
-  const isAdmin = householdList.some(
-    (entry) =>
-      String(entry.householdId) === String(list.householdId) &&
-      entry.role === 'admin'
-  );
-
-  const itemFilter = {
-    _id: itemId,
-    $or: [
-      { viewProduct: null },
-      { viewProduct: { $size: 0 } },
-      { viewProduct: userId },
-      { suggester: userId },
-    ],
-  };
-
-  // חברה רגילה יכולה לערוך רק הצעה שלה שעדיין ממתינה לאישור.
-  if (!isAdmin) {
-    itemFilter.suggester = userId;
-    itemFilter.status = 'user_suggested';
-  }
-
-  const listFilter = { _id: list._id, householdId: list.householdId };
-  const editFilter = { ...listFilter, items: { $elemMatch: itemFilter } };
-
+const listFilter = { _id: listId, householdId };
+const editFilter = { ...listFilter, items: { $elemMatch: itemFilter } };
   const editableList = await ShoppingList.findOne(editFilter)
     .select({ items: { $elemMatch: itemFilter } })
     .lean();
