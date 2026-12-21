@@ -3,6 +3,7 @@ const {
   addItemToList,
   updateShoppingListItem,
   deleteShoppingListItem,
+  setShoppingListItemInCart,
 } = require('../services/shoppingListItems.service.js');
 const mongoose = require('mongoose');
 const ShoppingList = require('../models/shoppingList.model.js');
@@ -208,6 +209,29 @@ async function patchShoppingListItem(req, res, next) {
   }
 }
 
+
+async function patchShoppingListItemCart(req, res, next) {
+  try {
+    const { listId, itemId } = req.params;
+    const { inCart } = req.body ?? {};
+
+    if (typeof inCart !== 'boolean') {
+      throw new AppError('inCart must be a boolean.', 400, 'INVALID_CART_STATE');
+    }
+
+    const item = await setShoppingListItemInCart({
+      listId,
+      itemId,
+      householdId: req.householdId,
+      userId: req.user._id,
+      inCart,
+    });
+
+    return res.status(200).json(item);
+  } catch (error) {
+    return next(error);
+  }
+}
 module.exports = {
   postShoppingListItem,
   approveShoppingListItem,

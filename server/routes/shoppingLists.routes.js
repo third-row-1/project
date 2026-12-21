@@ -14,6 +14,7 @@ const {
   patchShoppingListItem,
   approveShoppingListItem,
   removeShoppingListItem,
+  patchShoppingListItemCart,
 } = require('../controllers/shoppingListItems.controller.js');
 const {
   postShoppingList,
@@ -61,5 +62,10 @@ router.delete('/lists/:listId/items/:itemId', listMember, removeShoppingListItem
 router.post('/lists/:listId/items', auth, listMember, postShoppingListItem);
 router.patch('/lists/:listId/items/:itemId', listMember, patchShoppingListItem);
 router.patch('/lists/:listId/items/:itemId/approve', auth, listAdmin, approveShoppingListItem);
+router.patch(
+  '/lists/:listId/items/:itemId/cart',
+  listMember,
+  patchShoppingListItemCart
+);
 
 module.exports = router;
