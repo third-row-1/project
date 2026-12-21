@@ -1,4 +1,5 @@
 import { createContext, useContext, useState } from "react";
+import { logout as logoutFromServer } from '../services/authService';
 
 const AuthContext = createContext(null);
 
@@ -38,14 +39,23 @@ export function AuthProvider({ children }) {
     login(userData, tokenData);
   }
 
-  function logout() {
-    localStorage.removeItem("user");
-    localStorage.removeItem("token");
+  async function logout() {
+    try {
+      await logoutFromServer();
+    } catch (err) {
+      if (err.status !== 401) {
+        console.error("Server logout failed:", err);
+      }
+    } finally {
+      localStorage.removeItem("user");
+      localStorage.removeItem("token");
 
-    setUser(null);
-    setToken(null);
+      setUser(null);
+      setToken(null);
+    }
   }
 
+  
   function updateUser(userData) {
     setUser((prevUser) => {
       const updatedUser = {
