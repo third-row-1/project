@@ -1,7 +1,7 @@
 import { get, post } from './api';
 
-export function getAllProducts() {
-    return get('/products');
+export function getAllProducts(token) {
+    return get('/products',token);
 }
 
 export function createProduct(product) {

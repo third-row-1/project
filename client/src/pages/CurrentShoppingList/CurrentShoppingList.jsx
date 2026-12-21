@@ -3,6 +3,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useHousehold } from "../../context/HouseholdContext";
 import { getCurrentHouseholdLists } from "../../services/shoppingListService";
 import ShoppingList from "../../components/ShoppingList/ShoppingList";
+import AddProductAndSearch from "../AddProductAndSearch/AddProductAndSearch";
 
 const CurrentShoppingList = () => {
   const { token } = useAuth();
@@ -46,7 +47,14 @@ const CurrentShoppingList = () => {
     return <p>לא נמצאה רשימת קניות</p>;
   }
 
-  return <ShoppingList list={shoppingList} />;
+  return (
+      <>
+        <AddProductAndSearch/>
+        <ShoppingList list={shoppingList} />
+      
+    </>
+  )
+  
 };
 
 export default CurrentShoppingList;

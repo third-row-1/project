@@ -87,7 +87,7 @@ const getUserName=async(_id)=>{
           return item;
         }
 
-        const updatedStatus = [...item.status];
+        const updatedStatus = [...item.statuses];
 
         if (updatedStatus[updatedStatus.length - 1] === "in_cart") {
           updatedStatus.pop();
@@ -97,7 +97,7 @@ const getUserName=async(_id)=>{
 
         return {
           ...item,
-          status: updatedStatus,
+          statuses: updatedStatus,
         };
       })
     );
@@ -109,7 +109,7 @@ const getUserName=async(_id)=>{
       prevItems.map((item) => {
         if (item._id !== _id) return item;
 
-        const lastStatus = item.status[item.status.length - 1];
+        const lastStatus = item.statuses[item.statuses.length - 1];
 
         if (
           lastStatus === "system_suggested" ||
@@ -117,7 +117,7 @@ const getUserName=async(_id)=>{
         ) {
           return {
             ...item,
-            status: [...item.status, "approved"],
+            statuses: [...item.statuses, "approved"],
           };
         }
 
@@ -132,8 +132,8 @@ const getUserName=async(_id)=>{
       prevItems.map((item) => {
         if (item._id !== _id) return item;
 
-        const lastStatus = item.status[item.status.length - 1];
-        const previousStatus = item.status[item.status.length - 2];
+        const lastStatus = item.statuses[item.statuses.length - 1];
+        const previousStatus = item.statuses[item.statuses.length - 2];
 
         if (
           lastStatus === "approved" &&
@@ -142,7 +142,7 @@ const getUserName=async(_id)=>{
         ) {
           return {
             ...item,
-            status: item.status.slice(0, -1),
+            statuses: item.statuses.slice(0, -1),
           };
         }
 
