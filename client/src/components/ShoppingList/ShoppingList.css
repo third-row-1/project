@@ -1,0 +1,150 @@
+
+.shopping-list {
+    direction: rtl;
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+    color: #263238;
+  }
+  
+  .shopping-list h1 {
+    margin-bottom: 24px;
+    font-size: 28px;
+  }
+  
+  /* אזור חיפוש והוספת מוצר */
+  .shopping-list-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  
+  .shopping-list input,
+  .shopping-list select,
+  .shopping-list textarea {
+    padding: 10px 12px;
+    border: 1px solid #cfd8dc;
+    border-radius: 8px;
+    font-size: 15px;
+    box-sizing: border-box;
+  }
+  
+  .shopping-list input:focus,
+  .shopping-list select:focus,
+  .shopping-list textarea:focus {
+    outline: none;
+    border-color: #388e3c;
+  }
+  
+  /* רשימת המוצרים */
+  .shopping-list-items {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  /* כרטיס מוצר */
+  .item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    background: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  }
+  
+  .item h3 {
+    margin: 0;
+    font-size: 18px;
+  }
+  
+  .item p {
+    margin: 4px 0;
+    color: #607d8b;
+  }
+  
+  /* כפתורים */
+  .shopping-list button {
+    padding: 9px 14px;
+    border: none;
+    border-radius: 8px;
+    background: #388e3c;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  
+  .shopping-list button:hover {
+    background: #2e7032;
+  }
+  
+  .shopping-list button:disabled {
+    background: #bdbdbd;
+    cursor: not-allowed;
+  }
+  
+  .item button {
+    min-width: 38px;
+  }
+  
+  /* כפתור מחיקה */
+  .item .delete-button {
+    background: #d9534f;
+  }
+  
+  .item .delete-button:hover {
+    background: #b52b27;
+  }
+  
+  /* חלונית הוספת מוצר */
+  .add-product {
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    background: #fafafa;
+  }
+  
+  .add-product form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  /* כפתור סיום קנייה */
+  .checkout-button {
+    display: block;
+    margin-top: 24px;
+    margin-right: auto;
+  }
+  
+  /* מסכים קטנים */
+  @media (max-width: 600px) {
+    .shopping-list {
+      padding: 12px;
+    }
+  
+    .shopping-list-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  
+    .item {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  
+    .item button {
+      width: 100%;
+    }
+  }
+  

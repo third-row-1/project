@@ -4,12 +4,12 @@ import Login from '../pages/Login/Login';
 import Register from '../pages/Register/Register';
 import ForgotPassword from '../pages/ForgotPassword/ForgotPassword';
 import ResetPassword from '../pages/ResetPassword/ResetPassword';
-import ShoppingList from '../pages/ShoppingList/ShoppingList';
 
 import ProtectedLayout from '../layouts/ProtectedLayout';
 import Settings from '../pages/Settings/Settings';
 import UpdatePersonalDetails from '../pages/Settings/components/UpdatePersonalDetails/UpdatePersonalDetails.jsx'
 import SettingsHousehold from '../pages/Settings/components/SettingsHousehold/SettingsHousehold.jsx'
+import CurrentShoppingList from '../pages/CurrentShoppingList/CurrentShoppingList.jsx';
 
 function AppRoutes() {
 
@@ -24,8 +24,8 @@ function AppRoutes() {
 
             {/* מסכים פרטיים */}
             <Route element={<ProtectedLayout />}>
-                <Route path="/" element={<ShoppingList />} />
-                <Route path="/shopping-list" element={<ShoppingList />} />
+                <Route path="/" element={<CurrentShoppingList />} />
+                <Route path="/current-shopping-list" element={<CurrentShoppingList />} />
                 <Route path="/households" element={<h1>משקי בית</h1>} />
                 <Route path="/saved-lists" element={<h1>רשימות שמורות</h1>} />
                 <Route path="/settings" element={<Settings/>} />
