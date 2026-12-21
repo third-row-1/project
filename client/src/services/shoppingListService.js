@@ -4,6 +4,10 @@ export function getHouseholdLists(householdId) {
     return get(`/households/${householdId}/lists`);
 }
 
+export function getHouseholdListsByType(householdId, type) {
+    return get(`/households/${householdId}/lists/by-type/${type}`);
+}
+
 export function getListById(listId) {
     return getById('/lists', listId);
 }
