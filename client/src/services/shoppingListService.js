@@ -21,7 +21,7 @@ export function updateList(listId, data) {
 }
 
 export function deleteList(listId) {
-    return deleteRequest('/lists', listId);
+    return deleteRequest(`/lists/${listId}`);
 }
 export function refreshSmartList(householdId) {
     return post(`/households/${householdId}/smart-list/refresh`);
