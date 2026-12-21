@@ -115,8 +115,22 @@ const HouseholdDropdown = () => {
                 onClick={handleToggleDropdown}
                 aria-expanded={isOpen}
             >
-                {selectedHousehold ? selectedHousehold.name : "משקי בית"}
-                {isOpen ? "▴" : "▾"}            </button>
+                <span className="dropdown-label">
+                    {selectedHousehold ? selectedHousehold.name : "משקי בית"}
+                </span>
+
+                {invitations.length > 0 && (
+                    <span
+                        className="invitation-indicator"
+                        role="img"
+                        aria-label="יש הזמנות ממתינות"
+                    >
+                        !
+                    </span>
+                )}
+
+                <span>{isOpen ? "▴" : "▾"}</span>
+            </button>
 
             {isOpen && (
                 <div className="dropdown-menu">
