@@ -42,8 +42,7 @@ const role = user?.householdList?.find(
 //   };
 const getUserName=async(_id)=>{
   try{
-   await getUserByID(_id,token);
-   return user.userName;
+   return await getUserByID(_id,token).name;
   }catch(error){
     console.log(error)
   }

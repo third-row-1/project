@@ -23,8 +23,10 @@ const Item = ({
   };
 
   // הסטטוס הנוכחי והקודם
-  const currentStatus = item.status[item.status.length - 1];
-  const previousStatus = item.status[item.status.length - 2];
+  const statuses = item.statuses || [];
+
+const currentStatus = statuses[statuses.length - 1];
+const previousStatus = statuses[statuses.length - 2];
   const [suggesterName, setSuggesterName] = useState("");
   const [approverName, setApproverName] = useState("");
   const hasPreviousSuggestion =
