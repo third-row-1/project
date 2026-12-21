@@ -15,6 +15,7 @@ function SettingsHousehold() {
 
   const [activeAction, setActiveAction] = useState(null);
   const [members, setMembers] = useState([]);
+  const [invitations, setInvitations] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -29,6 +30,7 @@ function SettingsHousehold() {
       setIsLoading(true);
       setError("");
       setMembers([]);
+      setInvitations([]);
       setActiveAction(null);
 
       try {
@@ -39,6 +41,8 @@ function SettingsHousehold() {
 
         if (!ignore) {
           setMembers(data.members);
+          setInvitations(data.invitations ?? []);
+
         }
 
       } catch (error) {
@@ -177,6 +181,32 @@ function SettingsHousehold() {
           );
         })}
       </ul>
+
+      {isAdmin && (
+        <>
+          <hr className="household-divider" />
+
+          <h3>מוזמנים למשק הבית</h3>
+
+          {invitations.length === 0 ? (
+            <p>אין הזמנות ממתינות</p>
+          ) : (
+            <ul className="household-members">
+              {invitations.map(invitation => (
+                <li
+                  className="household-member"
+                  key={invitation.userId}
+                >
+                  <div className="household-member-info">
+                    <strong>{invitation.userName}</strong>
+                    <span>ממתין לאישור</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
 
       {isAdmin && (
         <button

@@ -3,6 +3,7 @@ import "./HouseholdDropdown.css";
 import { useHousehold } from "../../../../../context/HouseholdContext";
 import { useAuth } from "../../../../../context/AuthContext";
 import { getAllHouseholds } from "../../../../../services/householdService";
+import ApproveInvitation from "../ApproveInvitation/ApproveInvitation";
 
 
 import CreateHousehold from "../CreateHousehold/CreateHousehold";
@@ -157,6 +158,14 @@ const HouseholdDropdown = () => {
                 <CreateHousehold
                     onClose={() => setIsCreateHouseholdOpen(false)}
                     onCreated={handleHouseholdCreated}
+                />
+            )}
+
+            {selectedInvitation && (
+                <ApproveInvitation
+                    invitation={selectedInvitation}
+                    onClose={() => setSelectedInvitation(null)}
+                    onResponded={loadHouseholds}
                 />
             )}
 

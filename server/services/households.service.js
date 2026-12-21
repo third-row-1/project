@@ -187,7 +187,7 @@ async function leave(householdId, userId) {
 }
 
 async function leaveAndDelete(householdId, userId) {
-   return mongoose.connection.transaction(async (session) => {
+  return mongoose.connection.transaction(async (session) => {
 
     const userData = await User.findById(userId)
       .session(session);
@@ -469,14 +469,35 @@ async function getHouseholdById(householdId, userId) {
     };
   });
 
+  const isAdmin = members.some(
+    member =>
+      member.userId.toString() === userId.toString() &&
+      member.role === 'admin'
+  );
+
+  let invitations = [];
+
+  if (isAdmin) {
+    const pendingInvitations = await householdInvitationSchema
+      .find({ householdId })
+      .populate('userId', 'userName');
+
+    invitations = pendingInvitations
+      .filter(invitation => invitation.userId)
+      .map(invitation => ({
+        userId: invitation.userId._id,
+        userName: invitation.userId.userName
+      }));
+  }
+
   return {
     householdId: household._id,
     name: household.name,
-    members
+    members,
+    invitations
   };
 }
 
-module.exports = { createHousehold, getAllHouseholdsById, leave, inviteUserToHousehold, getHouseholdById };
 async function removeMember(householdId, adminId, memberId) {
   return mongoose.connection.transaction(async (session) => {
 
@@ -547,4 +568,4 @@ async function removeMember(householdId, adminId, memberId) {
     }
   });
 }
-module.exports = { createHousehold, getAllHouseholdsById, getHouseholdById,  leave, inviteUserToHousehold, leaveAndDelete, acceptInvite, deleteInvite, updatePermissions, removeMember };
+module.exports = { createHousehold, getAllHouseholdsById, getHouseholdById, leave, inviteUserToHousehold, leaveAndDelete, acceptInvite, deleteInvite, updatePermissions, removeMember };
