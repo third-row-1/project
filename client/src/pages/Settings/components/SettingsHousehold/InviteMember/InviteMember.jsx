@@ -5,7 +5,7 @@ import { inviteToHousehold } from "../../../../../services/householdInvitationSe
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-function InviteMember({ onClose }) {
+function InviteMember({ onClose, onInvited }) {
     const { token } = useAuth();
     const { selectedHousehold } = useHousehold();
 
@@ -50,6 +50,7 @@ function InviteMember({ onClose }) {
                 token
             );
 
+            onInvited();
             onClose();
         } catch (error) {
             console.error("Error inviting member:", error);

@@ -16,6 +16,7 @@ function SettingsHousehold() {
   const [activeAction, setActiveAction] = useState(null);
   const [members, setMembers] = useState([]);
   const [invitations, setInvitations] = useState([]);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -64,7 +65,7 @@ function SettingsHousehold() {
       ignore = true;
     };
 
-  }, [householdId, token]);
+  }, [householdId, token, refreshKey]);
 
   if (!user || !householdId || !token) {
     return (
@@ -254,6 +255,7 @@ function SettingsHousehold() {
               {activeAction.type === "inviteMember" && (
                 <InviteMember
                   onClose={handleCloseAction}
+                  onInvited={() => setRefreshKey(prev => prev + 1)}
                 />
               )}
 
