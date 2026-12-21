@@ -3,6 +3,7 @@ const {
   addItemToList,
   updateShoppingListItem,
   deleteShoppingListItem,
+  setShoppingListItemInCart,
 } = require('../services/shoppingListItems.service.js');
 const mongoose = require('mongoose');
 const ShoppingList = require('../models/shoppingList.model.js');
@@ -70,9 +71,10 @@ async function approveShoppingListItem(req, res, next) {
       throw new AppError('Invalid ID.', 400, 'INVALID_ID');
     }
 
+    const itemObjectId = new mongoose.Types.ObjectId(itemId);
     const listFilter = { _id: listId, householdId: req.householdId };
     const visibleItem = {
-      _id: itemId,
+      _id: itemObjectId,
       $or: [
         { viewProduct: null },
         { viewProduct: { $size: 0 } },
@@ -91,18 +93,56 @@ async function approveShoppingListItem(req, res, next) {
           },
         },
       },
-      {
-        $set: {
-          'items.$.status': 'approved',
-          'items.$.approver': userId,
+      [
+        {
+          $set: {
+            items: {
+              $map: {
+                input: '$items',
+                as: 'item',
+                in: {
+                  $cond: [
+                    { $eq: ['$$item._id', itemObjectId] },
+                    {
+                      $mergeObjects: [
+                        '$$item',
+                        {
+                          status: 'approved',
+                          approver: userId,
+                          statuses: {
+                            $concatArrays: [
+                              {
+                                $cond: [
+                                  {
+                                    $gt: [
+                                      { $size: { $ifNull: ['$$item.statuses', []] } },
+                                      0,
+                                    ],
+                                  },
+                                  '$$item.statuses',
+                                  ['$$item.status'],
+                                ],
+                              },
+                              ['approved'],
+                            ],
+                          },
+                        },
+                      ],
+                    },
+                    '$$item',
+                  ],
+                },
+              },
+            },
+          },
         },
-      },
-      { returnDocument: 'after', runValidators: true }
+      ],
+      { returnDocument: 'after', updatePipeline: true }
     ).lean();
 
     if (updatedList) {
       const item = updatedList.items.find(
-        (entry) => String(entry._id) === String(itemId)
+        (entry) => String(entry._id) === String(itemObjectId)
       );
       return res.status(200).json(item);
     }
@@ -169,9 +209,33 @@ async function patchShoppingListItem(req, res, next) {
   }
 }
 
+
+async function patchShoppingListItemCart(req, res, next) {
+  try {
+    const { listId, itemId } = req.params;
+    const { inCart } = req.body ?? {};
+
+    if (typeof inCart !== 'boolean') {
+      throw new AppError('inCart must be a boolean.', 400, 'INVALID_CART_STATE');
+    }
+
+    const item = await setShoppingListItemInCart({
+      listId,
+      itemId,
+      householdId: req.householdId,
+      userId: req.user._id,
+      inCart,
+    });
+
+    return res.status(200).json(item);
+  } catch (error) {
+    return next(error);
+  }
+}
 module.exports = {
   postShoppingListItem,
   approveShoppingListItem,
   patchShoppingListItem,
   removeShoppingListItem,
+  patchShoppingListItemCart,
 };

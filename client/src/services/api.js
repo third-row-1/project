@@ -10,10 +10,11 @@ async function request(endpoint, method, data = null, token = null) {
       }),
     },
   };
+  const isPublic = ['/auth/login', '/auth/register','/auth/forgot-password','/auth/verify-reset-code','/auth/reset-password', '/health'].includes(endpoint);
 
-  const isPublic = ["/auth/login", "/auth/register", "/health"].includes(
-    endpoint
-  );
+//   const isPublic = ["/auth/login", "/auth/register", "/health"].includes(
+//     endpoint
+//   );
 
   if (!isPublic && token) {
     options.headers.Authorization = `Bearer ${token}`;
@@ -23,6 +24,9 @@ async function request(endpoint, method, data = null, token = null) {
     options.body = JSON.stringify(data);
   }
   const response = await fetch(`${BASE_URL}${endpoint}`, options);
+
+
+
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => null);

@@ -7,9 +7,19 @@ export function getCurrentHouseholdLists(householdId, token) {
     return get(`/households/${householdId}/lists/by-type/current_week`,token);
 }
 
+
 // export function getListById(listId) {
 //     return getById('/lists', listId);
 // }
+
+export function getHouseholdListsByType(householdId, type) {
+    return get(`/households/${householdId}/lists/by-type/${type}`);
+}
+
+export function getListById(listId) {
+    return getById('/lists', listId);
+}
+
 
 
 // export function createList(householdId, data) {
