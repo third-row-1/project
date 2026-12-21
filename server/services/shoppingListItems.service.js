@@ -66,11 +66,14 @@ async function addItemToList({
     );
   }
 
+  const initialStatus = isAdmin ? 'approved' : 'user_suggested';
+
   const item = {
     _id: new mongoose.Types.ObjectId(),
     productId: product._id,
     productName: product.productName,
-    status: isAdmin ? 'approved' : 'user_suggested',
+   status: initialStatus,
+statuses: [initialStatus],
     suggester: userId,
     approver: isAdmin ? userId : null,
     quantity,
