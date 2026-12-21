@@ -9,6 +9,8 @@ import CreateHousehold from "../CreateHousehold/CreateHousehold";
 
 const HouseholdDropdown = () => {
 
+    const dropdownRef = useRef(null);
+
     const [isOpen, setIsOpen] = useState(false);
     const [households, setHouseholds] = useState([]);
     const [invitations, setInvitations] = useState([]);
@@ -43,6 +45,25 @@ const HouseholdDropdown = () => {
         lastFetchTime.current = 0;
         loadHouseholds();
     }, [loadHouseholds]);
+
+    useEffect(() => {
+        if (!isOpen) return;
+
+        function handleClickOutside(event) {
+            if (
+                dropdownRef.current &&
+                !dropdownRef.current.contains(event.target)
+            ) {
+                setIsOpen(false);
+            }
+        }
+
+        document.addEventListener('pointerdown', handleClickOutside);
+
+        return () => {
+            document.removeEventListener('pointerdown', handleClickOutside);
+        };
+    }, [isOpen]);
 
 
     const handleToggleDropdown = () => {
@@ -85,7 +106,7 @@ const HouseholdDropdown = () => {
     };
 
     return (
-        <div className="household-dropdown">
+        <div className="household-dropdown" ref={dropdownRef}>
 
             <button
                 type="button"

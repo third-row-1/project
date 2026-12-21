@@ -1,17 +1,15 @@
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
-// const User = require('../models/user.model.js');
 const User = require('../models/user.model');
 const PasswordReset = require('../models/passwordReset.model');
 const { AppError } = require('../middleware/error.middleware');
 const { sendMail } = require('./mail.service');
 
-const CODE_TTL_MS = 10 * 60 * 1000;      // תוקף הקוד: 10 דקות
-const RESEND_COOLDOWN_MS = 60 * 1000;    // שליחה חוזרת: פעם בדקה
-const MAX_ATTEMPTS = 5;                  // ניסיונות אימות לכל קוד
+const CODE_TTL_MS = 10 * 60 * 1000;
+const RESEND_COOLDOWN_MS = 60 * 1000
+const MAX_ATTEMPTS = 5;
 
-// סוד נפרד מה-access token, כדי ש-resetToken לא יתקבל כ-token התחברות
 const secret = () => `${process.env.JWT_SECRET}:password-reset`;
 
 const hashCode = (userId, code) =>
@@ -21,7 +19,6 @@ const normalizeEmail = (e) => (typeof e === 'string' ? e.trim().toLowerCase() : 
 const validEmail = (e) => typeof e === 'string' && /^\S+@\S+\.\S+$/.test(e);
 const validPassword = (p) => typeof p === 'string' && p.length >= 8;
 
-// 1. בקשת קוד. תמיד חוזר בהצלחה, גם אם המייל לא קיים
 async function requestReset({ email }) {
   const normalized = normalizeEmail(email);
   if (!validEmail(normalized)) throw new AppError('Valid email is required');
@@ -31,7 +28,7 @@ async function requestReset({ email }) {
 
   const existing = await PasswordReset.findOne({ userId: user._id });
   if (existing && Date.now() - existing.lastSentAt.getTime() < RESEND_COOLDOWN_MS) {
-    return; // שליחה חוזרת מוקדמת מדי, מתעלמים בשקט
+    return;
   }
 
   const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
@@ -59,7 +56,6 @@ async function requestReset({ email }) {
   }
 }
 
-// 2. אימות קוד. מחזיר resetToken
 async function verifyCode({ email, code }) {
   const invalid = () => new AppError('Invalid or expired code');
 
@@ -72,7 +68,6 @@ async function verifyCode({ email, code }) {
   const record = user && (await PasswordReset.findOne({ userId: user._id }));
   if (!record || record.verified || record.expiresAt < new Date()) throw invalid();
 
-  // הגדלת מונה הניסיונות באופן אטומי, עם חסימה אחרי MAX_ATTEMPTS
   const updated = await PasswordReset.findOneAndUpdate(
     { _id: record._id, attempts: { $lt: MAX_ATTEMPTS } },
     { $inc: { attempts: 1 } }
@@ -98,7 +93,6 @@ async function verifyCode({ email, code }) {
   return { resetToken };
 }
 
-// 3. הגדרת סיסמה חדשה. חד-פעמי
 async function resetPassword({ resetToken, newPassword }) {
   if (!validPassword(newPassword)) {
     throw new AppError('New password must be at least 8 characters');
@@ -114,7 +108,6 @@ async function resetPassword({ resetToken, newPassword }) {
     throw new AppError('Invalid or expired reset token', 401);
   }
 
-  // מחיקה אטומית: אי אפשר להשתמש באותו resetToken פעמיים
   const record = await PasswordReset.findOneAndDelete({
     _id: payload.rid,
     userId: payload.uid,

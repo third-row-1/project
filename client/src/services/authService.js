@@ -8,3 +8,18 @@ export function login(userData) {
   return post('/auth/login', userData);
 }
 
+export function forgotPassword(email) {
+  return post('/auth/forgot-password', { email });
+}
+
+export function verifyResetCode(email, code) {
+  return post('/auth/verify-reset-code', { email, code });
+}
+
+export function resetPassword(data) {
+  return post('/auth/reset-password', data); // { email, code, resetToken, newPassword }
+}
+
+export function logout() {
+  return post('/auth/logout');
+}

@@ -1,4 +1,4 @@
-const { createHousehold, getAllHouseholdsById, getHouseholdById, leave, inviteUserToHousehold } = require('../services/households.service.js');
+const { createHousehold, getAllHouseholdsById,getHouseholdById, leave, inviteUserToHousehold, leaveAndDelete, acceptInvite, updatePermissions, deleteInvite, removeMember } = require('../services/households.service.js');
 const { AppError } = require('../middleware/error.middleware.js');
 async function postHousehold(req, res, next) {
   try {
@@ -40,8 +40,8 @@ async function invaiteUser(req, res, next) {
 async function getAllHouseholds(req, res, next) {
   try {
     const userId = req.user?._id;
-    const Households = await getAllHouseholdsById(userId);
-    return res.status(200).json(Households);
+    const households = await getAllHouseholdsById(userId);
+    return res.status(200).json(households);
   } catch (error) {
     next(error);
   }
@@ -63,7 +63,7 @@ async function getHousehold(req, res, next) {
   }
 }
 
-async function leaveHoseold(req, res, next) {
+async function leaveHousehold(req, res, next) {
   try {
     const userId = req.user?._id;
     const householdId = req.params?.householdId;
@@ -74,4 +74,67 @@ async function leaveHoseold(req, res, next) {
     next(error);
   }
 }
-module.exports = { postHousehold, getAllHouseholds, getHousehold, invaiteUser, leaveHoseold };
+
+async function leaveAndDeleteHousehold(req, res, next) {
+  try {
+    const userId = req.user?._id;
+    const householdId = req.params?.householdId;
+    await leaveAndDelete(householdId, userId);
+    return res.status(200).json({ message: 'Successfully left and deleted the household.' });
+  }
+  catch (error) {
+    next(error);
+  }
+}
+
+async function accept(req, res, next) {
+  try {
+    const userId = req.user?._id;
+    const householdId = req.params?.householdId;
+    await acceptInvite(userId, householdId)
+    return res.status(200).json({ message: 'Successfully you join to the household.' });
+  }
+  catch (error) {
+    next(error);
+  }
+}
+
+async function deleteinvite(req, res, next) {
+  try {
+    const userId = req.user?._id;
+    const householdId = req.params?.householdId;
+    await deleteInvite(householdId, userId)
+    return res.status(200).json({ message: 'Successfully deleted the invaite' });
+  }
+  catch (error) {
+    next(error);
+  }
+}
+
+async function permissions(req, res, next) {
+  try {
+    const userId = req.user?._id;
+    const householdId = req.params?.householdId;
+    const updateUser = req.params?.updateUser;
+    const role = req.body?.role;
+    await updatePermissions(householdId, userId, updateUser, role)
+    return res.status(200).json({ message: 'Successfully updated the permissions' });
+  }
+  catch (error) {
+    next(error);
+  }
+}
+
+async function removeHouseholdMember(req, res, next) {
+  try {
+    const adminId = req.user._id;
+    const { householdId, memberId } = req.params;
+    await removeMember(householdId, adminId, memberId);
+    return res.status(200).json({
+      message: 'Member removed successfully'
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+module.exports = { postHousehold, getAllHouseholds, invaiteUser, leaveHousehold, leaveAndDeleteHousehold, accept, deleteinvite, permissions, removeHouseholdMember };
