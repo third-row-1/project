@@ -47,27 +47,7 @@ async function getAllHouseholds(req, res, next) {
   }
 }
 
-<<<<<<< HEAD
-async function getHousehold(req, res, next) {
-  try {
-    const householdId = req.params.householdId;
-    const userId = req.user._id;
-
-    const household = await getHouseholdById(
-      householdId,
-      userId
-    );
-
-    return res.status(200).json(household);
-  } catch (error) {
-    next(error);
-  }
-}
-
-async function leaveHoseold(req, res, next) {
-=======
 async function leaveHousehold(req, res, next) {
->>>>>>> origin/dev
   try {
     const userId = req.user?._id;
     const householdId = req.params?.householdId;
@@ -78,9 +58,6 @@ async function leaveHousehold(req, res, next) {
     next(error);
   }
 }
-<<<<<<< HEAD
-module.exports = { postHousehold, getAllHouseholds, getHousehold, invaiteUser, leaveHoseold };
-=======
 
 async function leaveAndDeleteHousehold(req, res, next) {
   try {
@@ -145,4 +122,3 @@ async function removeHouseholdMember(req, res, next) {
   }
 }
 module.exports = { postHousehold, getAllHouseholds, invaiteUser, leaveHousehold, leaveAndDeleteHousehold, accept, deleteinvite, permissions, removeHouseholdMember };
->>>>>>> origin/dev
