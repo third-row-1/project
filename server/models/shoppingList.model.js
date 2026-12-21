@@ -1,6 +1,14 @@
 const mongoose = require('mongoose');
 const { Schema } = mongoose;
 
+
+const ITEM_STATUSES = [
+  'system_suggested',
+  'user_suggested',
+  'approved',
+  'in_cart',
+];
+
 const selectedMeasureSchema = new Schema(
   {
     name: { type: String, required: true, trim: true },
@@ -12,11 +20,19 @@ const selectedMeasureSchema = new Schema(
 const shoppingListItemSchema = new Schema({
   productId: { type: Schema.Types.ObjectId, ref: 'Product', required: true },
   productName: { type: String, required: true, trim: true },
-  status: {
-    type: String,
-    enum: ['system_suggested', 'user_suggested', 'approved', 'in_cart'],
-    required: true,
+ status: {
+  type: String,
+  enum: ITEM_STATUSES,
+  required: true,
+},
+statuses: {
+  type: [{ type: String, enum: ITEM_STATUSES, required: true }],
+  default: undefined,
+  validate: {
+    validator: (value) => Array.isArray(value) && value.length > 0,
+    message: 'Status history must contain at least one status.',
   },
+},
   suggester: { type: Schema.Types.ObjectId, ref: 'User', default: null },
   approver: { type: Schema.Types.ObjectId, ref: 'User', default: null },
   quantity: { type: Number, min: 0, required: true },
