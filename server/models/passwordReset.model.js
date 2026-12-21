@@ -9,7 +9,7 @@ const passwordResetSchema = new mongoose.Schema({
   verified: { type: Boolean, default: false },
 });
 
-// Mongo מוחק אוטומטית מסמכים שפג תוקפם
+// Mongo automatically deletes expired documents
 passwordResetSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 module.exports = mongoose.model('PasswordReset', passwordResetSchema, 'passwordresets');
