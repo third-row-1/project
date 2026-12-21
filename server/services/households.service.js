@@ -45,23 +45,38 @@ async function inviteUserToHousehold(householdId, email, invitingId) {
 
   //בדיקה עם המשתמש קיים במערכת
   const user = await User.findOne({ email });
-  if (!user) throw new AppError('User not found', 404);
-
+  if (!user) {
+    throw new AppError(
+      'User not found',
+      404,
+      'INVITED_USER_NOT_FOUND'
+    );
+  }
   //בדיקה עם הוא לא הוזמן כבר
   const invitation = await householdInvitationSchema.findOne({
     householdId,
     userId: user._id
   });
-  if (invitation) throw new AppError('User already invited', 409);
-
+  if (invitation) {
+    throw new AppError(
+      'User already invited',
+      409,
+      'USER_ALREADY_INVITED'
+    );
+  }
   //בדיקה שהמשק ביית קיים
   const household = await Household.findById(householdId);
   if (!household) throw new AppError('Household not found', 404);
 
   //בדיקה שהוא לא מחובר למשק בית כבר
   const householdUser = household.users.some(userId => userId.equals(user._id));
-  if (householdUser) throw new AppError('User already belongs to this household', 409);
-
+  if (householdUser) {
+    throw new AppError(
+      'User already belongs to this household',
+      409,
+      'USER_ALREADY_MEMBER'
+    );
+  }
   return householdInvitationSchema.create({
     householdId,
     userId: user._id,
