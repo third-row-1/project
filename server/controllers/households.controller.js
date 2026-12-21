@@ -1,4 +1,4 @@
-const { createHousehold, getAllHouseholdsById, leave, inviteUserToHousehold, leaveAndDelete, acceptInvite, updatePermissions, deleteInvite } = require('../services/households.service.js');
+const { createHousehold, getAllHouseholdsById, leave, inviteUserToHousehold, leaveAndDelete, acceptInvite, updatePermissions, deleteInvite, removeMember } = require('../services/households.service.js');
 const { AppError } = require('../middleware/error.middleware.js');
 async function postHousehold(req, res, next) {
   try {
@@ -100,7 +100,7 @@ async function permissions(req, res, next) {
     const userId = req.user?._id;
     const householdId = req.params?.householdId;
     const updateUser = req.params?.updateUser;
-    const role  = req.body?.role;
+    const role = req.body?.role;
     await updatePermissions(householdId, userId, updateUser, role)
     return res.status(200).json({ message: 'Successfully updated the permissions' });
   }
@@ -108,4 +108,17 @@ async function permissions(req, res, next) {
     next(error);
   }
 }
-module.exports = { postHousehold, getAllHouseholds, invaiteUser, leaveHousehold, leaveAndDeleteHousehold, accept, deleteinvite, permissions };
+
+async function removeHouseholdMember(req, res, next) {
+  try {
+    const adminId = req.user._id;
+    const { householdId, memberId } = req.params;
+    await removeMember(householdId, adminId, memberId);
+    return res.status(200).json({
+      message: 'Member removed successfully'
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+module.exports = { postHousehold, getAllHouseholds, invaiteUser, leaveHousehold, leaveAndDeleteHousehold, accept, deleteinvite, permissions, removeHouseholdMember };

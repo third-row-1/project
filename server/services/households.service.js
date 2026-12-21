@@ -433,4 +433,75 @@ async function updatePermissions(householdId, userId, updateUser, role) {
     throw new AppError('Household membership not found', 409);
   }
 }
-module.exports = { createHousehold, getAllHouseholdsById, leave, inviteUserToHousehold, leaveAndDelete, acceptInvite, deleteInvite, updatePermissions };
+
+async function removeMember(householdId, adminId, memberId) {
+  return mongoose.connection.transaction(async (session) => {
+
+    const householdData = await Household.findById(householdId)
+      .session(session);
+
+    if (!householdData) {
+      throw new AppError('Household not found', 404);
+    }
+
+    const adminData = await User.findById(adminId)
+      .session(session);
+
+    if (!adminData) {
+      throw new AppError('User not found', 404);
+    }
+
+    const isMember = householdData.users.some(
+      id => id.equals(adminId)
+    );
+
+    if (!isMember) {
+      throw new AppError('User is not a member of this household', 403);
+    }
+
+    const isAdmin = adminData.householdList.some(
+      h => h.householdId.toString() === householdId.toString()
+        && h.role === 'admin'
+    );
+
+    if (!isAdmin) {
+      throw new AppError('Only admin can remove members', 403);
+    }
+
+    const memberData = await User.findById(memberId)
+      .session(session);
+
+    if (!memberData) {
+      throw new AppError('Target user not found', 404);
+    }
+
+    if (memberData._id.equals(adminId)) {
+      throw new AppError('Cannot remove yourself', 403);
+    }
+
+    const isTargetMember = householdData.users.some(
+      id => id.equals(memberId)
+    );
+
+    if (!isTargetMember) {
+      throw new AppError('Target user is not a member of this household', 403);
+    }
+
+    const household = await Household.updateOne(
+      { _id: householdId, users: memberId },
+      { $pull: { users: memberId } },
+      { session }
+    );
+
+    const user = await User.updateOne(
+      { _id: memberId, 'householdList.householdId': householdId },
+      { $pull: { householdList: { householdId } } },
+      { session }
+    );
+
+    if (household.matchedCount !== 1 || user.matchedCount !== 1) {
+      throw new AppError('Inconsistent household membership', 409);
+    }
+  });
+}
+module.exports = { createHousehold, getAllHouseholdsById, leave, inviteUserToHousehold, leaveAndDelete, acceptInvite, deleteInvite, updatePermissions, removeMember };
