@@ -27,6 +27,9 @@ function SettingsHousehold() {
 
   const isAdmin = selectedHousehold.role === "admin";
 
+  const getMemberById = (userId) => {
+  };
+
   const members = [
     {
       idUser: user.idUser,
