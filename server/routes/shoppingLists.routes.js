@@ -13,12 +13,12 @@ const {
   postShoppingListItem,
   patchShoppingListItem,
   approveShoppingListItem,
-  getListsByType,
 } = require('../controllers/shoppingListItems.controller.js');
 const {
   postShoppingList,
   getShoppingList,
   deleteShoppingList,
+  getListsByType,
 } = require('../controllers/shoppingLists.controller.js');
 
 const mongoose = require('mongoose');
