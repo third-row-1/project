@@ -79,45 +79,48 @@ function Login() {
     };
 
     return (
-        <div className="login-registration-form-container">
-            <form onSubmit={handleLogin} className="login-register-form" noValidate>
-                <h2>התחברות</h2>
-                <label htmlFor="email">אימייל</label>
-                <input
-                    id="email"
-                    type="email"
-                    placeholder="אימייל"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                />
-                {emailError && (<label className="error-label">{emailError}</label>)}
-                <label htmlFor="password">סיסמה</label>
-                <input
-                    id="password"
-                    type="password"
-                    placeholder="סיסמה"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                />
-                {passwordError && (<label className="error-label">{passwordError}</label>)}
+        <main className="auth-page">
+            <div className="login-registration-form-container">
+                <form onSubmit={handleLogin} className="login-register-form" noValidate>
+                    <h2>התחברות</h2>
+                    <label htmlFor="email">אימייל</label>
+                    <input
+                        id="email"
+                        type="email"
+                        placeholder="אימייל"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                    />
+                    {emailError && (<label className="error-label">{emailError}</label>)}
+                    <label htmlFor="password">סיסמה</label>
+                    <input
+                        id="password"
+                        type="password"
+                        placeholder="סיסמה"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                    />
+                    {passwordError && (<label className="error-label">{passwordError}</label>)}
 
-                <NavLink to="/forgot-password">שכחתי סיסמה</NavLink>
+                    <NavLink to="/forgot-password">שכחתי סיסמה</NavLink>
 
-                <button type="submit" className="full-button" disabled={isLoading}>
-                    {isLoading ? 'מתחבר...' : 'התחברות'}
-                </button>
+                    <button type="submit" className="full-button" disabled={isLoading}>
+                        {isLoading ? 'מתחבר...' : 'התחברות'}
+                    </button>
 
 
-            </form>
+                </form>
 
-            {formError && (
-                <label className="error-label">{formError}</label>
-            )}
+                {formError && (
+                    <label className="error-label">{formError}</label>
+                )}
 
-            <div>
-                <p>
-                    אין לך חשבון? <NavLink to="/register">הירשם עכשיו</NavLink>
-                </p>
+                <div>
+                    <p>
+                        אין לך חשבון? <NavLink to="/register">הירשם עכשיו</NavLink>
+                    </p>
+                </div>
+
             </div>
         </main>
     );
