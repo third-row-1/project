@@ -7,3 +7,4 @@ export function register(userData) {
 export function login(userData) {
   return post('/auth/login', userData);
 }
+

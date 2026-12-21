@@ -1,4 +1,4 @@
-const { createHousehold, getAllHouseholdsById, leave, inviteUserToHousehold } = require('../services/households.service.js');
+const { createHousehold, getAllHouseholdsById, getHouseholdById, leave, inviteUserToHousehold } = require('../services/households.service.js');
 const { AppError } = require('../middleware/error.middleware.js');
 async function postHousehold(req, res, next) {
   try {
@@ -27,8 +27,8 @@ async function postHousehold(req, res, next) {
 
 async function invaiteUser(req, res, next) {
   try {
-    const  householdId  = req.params.householdId;
-    const  email = req.body.email;
+    const householdId = req.params.householdId;
+    const email = req.body.email;
     const invitingId = req.user?._id;
     await inviteUserToHousehold(householdId, email, invitingId);
     res.json({ success: true });
@@ -47,8 +47,24 @@ async function getAllHouseholds(req, res, next) {
   }
 }
 
+async function getHousehold(req, res, next) {
+  try {
+    const householdId = req.params.householdId;
+    const userId = req.user._id;
+
+    const household = await getHouseholdById(
+      householdId,
+      userId
+    );
+
+    return res.status(200).json(household);
+  } catch (error) {
+    next(error);
+  }
+}
+
 async function leaveHoseold(req, res, next) {
-  try{
+  try {
     const userId = req.user?._id;
     const householdId = req.params?.householdId;
     await leave(householdId, userId);
@@ -58,4 +74,4 @@ async function leaveHoseold(req, res, next) {
     next(error);
   }
 }
-module.exports = { postHousehold, getAllHouseholds, invaiteUser, leaveHoseold };
+module.exports = { postHousehold, getAllHouseholds, getHousehold, invaiteUser, leaveHoseold };

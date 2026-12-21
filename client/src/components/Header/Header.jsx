@@ -2,7 +2,7 @@
 import { NavLink } from 'react-router-dom';
 import "./Header.css"
 
-import HouseholdDropdown from '../HouseholdDropdown/HouseholdDropdown';
+import HouseholdDropdown from './components/Households/HouseholdDropdown/HouseholdDropdown';
 
 const Header = () => {
     return (

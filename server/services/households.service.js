@@ -67,9 +67,9 @@ async function inviteUserToHousehold(householdId, email, invitingId) {
 }
 
 async function getAllHouseholdsById(userId) {
-  const conect = User.findById(userId).select('userName householdList');
+  const connect = User.findById(userId).select('userName householdList');
   const invite = householdInvitationSchema.find({ userId });
-  const [user, invitations] = await Promise.all([conect, invite]);
+  const [user, invitations] = await Promise.all([connect, invite]);
 
   const households = user
     ? await Promise.all(
@@ -156,4 +156,46 @@ async function leave(householdId, userId) {
   return { household, user };
 }
 
-module.exports = { createHousehold, getAllHouseholdsById, leave, inviteUserToHousehold };
+async function getHouseholdById(householdId, userId) {
+  const household = await Household.findById(householdId);
+
+  if (!household) {
+    throw new AppError('Household not found', 404);
+  }
+
+  const isMember = household.users.some(
+    id => id.equals(userId)
+  );
+
+  if (!isMember) {
+    throw new AppError('User is not a member of this household', 403);
+  }
+
+  const users = await User.find({
+    _id: { $in: household.users }
+  }).select('_id userName householdList');
+
+  const members = users.map(user => {
+    const membership = user.householdList.find(
+      h => h.householdId === householdId
+    );
+
+    if (!membership) {
+      throw new AppError('Inconsistent household membership', 500);
+    }
+
+    return {
+      userId: user._id,
+      userName: user.userName,
+      role: membership.role
+    };
+  });
+
+  return {
+    householdId: household._id,
+    name: household.name,
+    members
+  };
+}
+
+module.exports = { createHousehold, getAllHouseholdsById, leave, inviteUserToHousehold, getHouseholdById };

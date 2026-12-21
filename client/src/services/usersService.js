@@ -1,4 +1,4 @@
-import { get, patch, put } from "./api";
+import { get, getById,patch, put } from "./api";
 
 export function getCurrentUser(token) {
   return get("/me", token);
@@ -13,5 +13,5 @@ export function changePassword(passwordData, token) {
 }
 
 export function getUserByID(id, token) {
-  return getById("/users/id/", id), token;
+  return getById("/user", id, token);
 }

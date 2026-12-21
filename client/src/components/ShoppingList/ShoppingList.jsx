@@ -5,17 +5,20 @@ import React, { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
 import './ShoppingList.css'
 import {getPermissions} from "./components/getPermissions/getPermissions"
-
+import { useHousehold } from "../../context/HouseholdContext";
+import { getUserByID } from "../../services/usersService";
 
   
 const ShoppingList = ({ list }) => {
-  const { user } = useAuth();
-//   if (!list) {
-//     return <p>לא נמצאה רשימת קניות</p>;
-//   }
+const { token,user } = useAuth();
+const { selectedHousehold } = useHousehold();
+
+const role = user?.householdList?.find(
+  h => h.householdId === selectedHousehold?.householdId
+)?.role;
   const permissions = getPermissions(
     list.type,
-    user?.household?.role
+    role
   );
   const [items, setItems] = useState(list.items);
   
@@ -37,6 +40,15 @@ const ShoppingList = ({ list }) => {
 //       return user.name;
 //     } catch (error) {}
 //   };
+const getUserName=async(_id)=>{
+  try{
+   await getUserByID(_id,token);
+   return user.userName;
+  }catch(error){
+    console.log(error)
+  }
+}
+
   //מחיקת מוצר
   const deleteItem = async (_id) => {
     if (!permissions.canDeleteProduct) return;
@@ -138,6 +150,15 @@ const ShoppingList = ({ list }) => {
       })
     );
   };
+  const changeUnit = (id, selectedUnit) => {
+    setItems((prevItems) =>
+      prevItems.map((item) =>
+        item._id === id
+          ? { ...item, unit: selectedUnit }
+          : item
+      )
+    );
+  };
   //עדכון שרת בכל שינוי
 //   useEffect(() => {
 //     saveUpdateList(items);
@@ -158,6 +179,8 @@ const ShoppingList = ({ list }) => {
         onReturnToSuggestion={returnToSuggestion}
         onUpdateNotes={changeNotes}
         onDelete={deleteItem}
+        onGetName={getUserName}
+        // onChangeUnit={  changeUnit}
       />
       <button>סיימתי קניות</button>
     </div>

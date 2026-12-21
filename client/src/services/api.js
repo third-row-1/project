@@ -22,15 +22,16 @@ async function request(endpoint, method, data = null, token = null) {
   if (data !== null) {
     options.body = JSON.stringify(data);
   }
-
-  console.log("Request URL:", `${BASE_URL}${endpoint}`);
-  console.log("Request method:", method);
-  console.log("Authorization header:", options.headers.Authorization);
   const response = await fetch(`${BASE_URL}${endpoint}`, options);
 
   if (!response.ok) {
-    const error = new Error(`Error: ${response.status}`);
+    const errorData = await response.json().catch(() => null);
+
+    const error = new Error(errorData?.message || `Error: ${response.status}`);
+
     error.status = response.status;
+    error.code = errorData?.error;
+
     throw error;
   }
 

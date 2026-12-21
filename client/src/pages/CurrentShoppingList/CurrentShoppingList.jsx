@@ -4,28 +4,23 @@ import { useHousehold } from "../../context/HouseholdContext";
 import { getCurrentHouseholdLists } from "../../services/shoppingListService";
 import ShoppingList from "../../components/ShoppingList/ShoppingList";
 
-
-
 const CurrentShoppingList = () => {
-  const {token} = useAuth();
+  const { token } = useAuth();
 
   const { selectedHousehold } = useHousehold();
-  const householdId = selectedHousehold?._id;
+  const householdId = selectedHousehold?.householdId;
 
   const [shoppingList, setShoppingList] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-//   const [shoppingList] = useState(mockShoppingList);
   useEffect(() => {
-    console.log("77777777777777",householdId, token)
     const fetchCurrentList = async () => {
       try {
         setLoading(true);
         setError("");
 
         const response = await getCurrentHouseholdLists(householdId, token);
-  
-        setShoppingList(response.data);
+        setShoppingList(response[0] || null);
       } catch (error) {
         console.error("Failed to fetch current shopping list:", error);
         setError("לא ניתן לטעון את רשימת הקניות");
@@ -34,7 +29,7 @@ const CurrentShoppingList = () => {
       }
     };
 
-    if ( householdId) {
+    if (householdId) {
       fetchCurrentList();
     }
   }, [householdId]);
@@ -51,11 +46,7 @@ const CurrentShoppingList = () => {
     return <p>לא נמצאה רשימת קניות</p>;
   }
 
-  return (
-    <ShoppingList
-      list={shoppingList}
-    />
-  );
+  return <ShoppingList list={shoppingList} />;
 };
 
 export default CurrentShoppingList;
