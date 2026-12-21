@@ -1,3 +1,4 @@
+const { randomUUID } = require('node:crypto');
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/user.model.js");
@@ -6,7 +7,7 @@ const { AppError } = require("../middleware/error.middleware");
 
 const signToken = (user) =>
   jwt.sign({ sub: user._id.toString(), idUser: user.idUser }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN || "7d",
+    expiresIn: process.env.JWT_EXPIRES_IN || "7d", jwtid: randomUUID(),
   });
 
 const validPassword = (p) => typeof p === "string" && p.length >= 8;

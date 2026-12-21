@@ -1,7 +1,7 @@
 const authService = require('../services/user.service.js');
 const asyncHandler = require('../middleware/asyncHandler.js');
 const resetService = require('../services/passwordReset.service.js');
-
+const { revokeToken } = require('../services/tokenRevocation.service.js');
 exports.register = asyncHandler(async (req, res) => {
   const { user, token } = await authService.register(req.body ?? {});
   res.status(201).json({ user, token });
@@ -25,4 +25,9 @@ exports.verifyResetCode = asyncHandler(async (req, res) => {
 exports.resetPassword = asyncHandler(async (req, res) => {
   await resetService.resetPassword(req.body ?? {});
   res.json({ success: true });
+});
+
+exports.logout = asyncHandler(async (req, res) => {
+  await revokeToken(req.authToken, req.authTokenExpiresAt);
+  return res.status(204).send();
 });
