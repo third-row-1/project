@@ -137,4 +137,4 @@ async function removeHouseholdMember(req, res, next) {
     next(error);
   }
 }
-module.exports = { postHousehold, getAllHouseholds, invaiteUser, leaveHousehold, leaveAndDeleteHousehold, accept, deleteinvite, permissions, removeHouseholdMember };
+module.exports = { postHousehold, getAllHouseholds,getHousehold, invaiteUser, leaveHousehold, leaveAndDeleteHousehold, accept, deleteinvite, permissions, removeHouseholdMember };
