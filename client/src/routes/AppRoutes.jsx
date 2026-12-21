@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-
+import SavedLists from '../pages/SavedLists/SavedLists';
 import Login from '../pages/Login/Login';
 import Register from '../pages/Register/Register';
 import ForgotPassword from '../pages/ForgotPassword/ForgotPassword';
@@ -27,7 +27,7 @@ function AppRoutes() {
                 <Route path="/" element={<ShoppingList />} />
                 <Route path="/shopping-list" element={<ShoppingList />} />
                 <Route path="/households" element={<h1>משקי בית</h1>} />
-                <Route path="/saved-lists" element={<h1>רשימות שמורות</h1>} />
+                <Route path="/saved-lists" element={<SavedLists />} />
                 <Route path="/settings" element={<Settings/>} />
                 <Route path="/update-personal-details" element={<UpdatePersonalDetails/>} />
                 <Route path="/settings-household" element={<SettingsHousehold/>} />
