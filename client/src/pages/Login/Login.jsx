@@ -100,7 +100,7 @@ function Login() {
                 />
                 {passwordError && (<label className="error-label">{passwordError}</label>)}
 
-                <NavLink to="/forgotPassword">שכחתי סיסמה</NavLink>
+                <NavLink to="/forgot-password">שכחתי סיסמה</NavLink>
 
                 <button type="submit" className="full-button" disabled={isLoading}>
                     {isLoading ? 'מתחבר...' : 'התחברות'}
