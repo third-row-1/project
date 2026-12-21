@@ -191,4 +191,116 @@ async function leaveAndDelete(householdId, userId) {
   return { household, user };
 }
 
-module.exports = { createHousehold, getAllHouseholdsById, leave, inviteUserToHousehold, leaveAndDelete };
+async function acceptInvite(userId, householdId) {
+  const household = await Household.findById(householdId);
+  if (!household) {
+    throw new AppError('Household not found', 404);
+  }
+
+  const user = await User.findById(userId);
+  if (!user) {
+    throw new AppError('User not found', 404);
+  }
+
+  const invitation = await householdInvitationSchema.findOne({
+    householdId,
+    userId
+  });
+
+  if (!invitation) {
+    throw new AppError('User is not invited to this household', 403);
+  }
+  const isMember = household.users.some(
+  id => id.equals(userId)
+);
+
+if (isMember) {
+  throw new AppError('User already belongs to this household', 409);
+}
+
+  household.users.push(userId);
+  await household.save();
+
+  await householdInvitationSchema.deleteOne({ householdId: householdId, userId: userId });
+
+  user.householdList.push({ householdId, role: 'member' });
+  await user.save();
+  return { household, user };
+
+}
+
+async function deleteInvite(householdId, userId) {
+  const household = await Household.findById(householdId);
+  if (!household) {
+    throw new AppError('Household not found', 404);
+  }
+
+
+  const user = await User.findById(userId);
+  if (!user) {
+    throw new AppError('User not found', 404);
+  }
+
+  const invitation = await householdInvitationSchema.findOne({
+  householdId,
+  userId
+});
+
+if (!invitation) {
+  throw new AppError('User is not invited to this household', 403);
+}
+await householdInvitationSchema.deleteOne({
+  householdId,
+  userId
+});
+  return { household, user };
+}
+
+async function updatePermissions(householdId, userId, updateUser, role) {
+
+  const userData = await User.findById(userId);
+  if (!userData) {
+    throw new AppError('User not found', 404);
+  }
+
+  const userUpdateData = await User.findById(updateUser);
+  if (!userUpdateData) {
+    throw new AppError('User not found', 404);
+  }
+
+  const householdData = await Household.findById(householdId);
+  if (!householdData) {
+    throw new AppError('Household not found', 404);
+  }
+
+  const isMember = householdData.users.some(
+    id => id.equals(userId)
+  );
+  if (!isMember) {
+    throw new AppError('User is not a member of this household', 403);
+  }
+
+  const isMemberUpdate = householdData.users.some(
+    id => id.equals(updateUser)
+  );
+  if (!isMemberUpdate) {
+    throw new AppError('User is not a member of this household', 403);
+  }
+
+  const isAdmin = userData.householdList.some(
+    h => h.householdId.toString() === householdId.toString() && h.role === 'admin'
+  );
+
+  if (!isAdmin) {
+    throw new AppError('Only admin can change Permissions', 403);
+  }
+
+  if (!['admin', 'member'].includes(role)) {
+  throw new AppError('Invalid role', 400);
+}
+  await User.updateOne(
+    { _id: updateUser, 'householdList.householdId': householdId },
+    { $set: { 'householdList.$.role': role } }
+  );
+}
+module.exports = { createHousehold, getAllHouseholdsById, leave, inviteUserToHousehold, leaveAndDelete, acceptInvite, deleteInvite, updatePermissions };
