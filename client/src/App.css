@@ -1,1 +1,73 @@
+/* Shared colors and basic styles for the entire application */
+:root {
+    --color-bg: #F7F4FB;
+    --color-surface: #FFFFFF;
+    --color-text: #342A49;
+    --color-muted: #6C647B;
+    --color-primary: #70539A;
+    --color-primary-hover: #5E4386;
+    --color-accent: #F6D78B;
+    --color-soft: #EDE5F7;
+    --color-border: #E5DDEF;
+    --color-error: #A33D4B;
+    --color-success: #3D6C48;
+    --color-success-bg: #EAF3E9;
+    --color-warning: #835513;
+    --color-warning-bg: #FFF2DE;
 
+    --radius-small: 10px;
+    --radius-card: 20px;
+    --shadow-card: 0 8px 24px rgba(112, 83, 154, 0.07);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    direction: rtl;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--color-text);
+    background-color: var(--color-bg);
+}
+
+#root {
+    min-height: 100vh;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+a {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}

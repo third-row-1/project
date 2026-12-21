@@ -2,9 +2,29 @@ const { AppError } = require('../middleware/error.middleware.js');
 const {
   addItemToList,
   updateShoppingListItem,
+  deleteShoppingListItem,
+  setShoppingListItemInCart,
 } = require('../services/shoppingListItems.service.js');
 const mongoose = require('mongoose');
 const ShoppingList = require('../models/shoppingList.model.js');
+
+async function removeShoppingListItem(req, res, next) {
+  try {
+    const { listId, itemId } = req.params;
+
+    await deleteShoppingListItem({
+      listId,
+      itemId,
+      householdId: req.householdId,
+      userId: req.user._id,
+      membership: req.membership,
+    });
+
+    return res.status(204).send();
+  } catch (error) {
+    return next(error);
+  }
+}
 async function postShoppingListItem(req, res, next) {
   try {
     const { listId } = req.params;
@@ -42,26 +62,101 @@ async function postShoppingListItem(req, res, next) {
 async function approveShoppingListItem(req, res, next) {
   try {
     const { listId, itemId } = req.params;
+    const userId = req.user._id;
 
-    if (!mongoose.isObjectIdOrHexString(listId) || !mongoose.isObjectIdOrHexString(itemId)) {
+    if (
+      !mongoose.isObjectIdOrHexString(listId) ||
+      !mongoose.isObjectIdOrHexString(itemId)
+    ) {
       throw new AppError('Invalid ID.', 400, 'INVALID_ID');
     }
 
-    const list = await ShoppingList.findOne({ _id: listId, householdId: req.householdId });
-    if (!list) throw new AppError('Shopping list not found.', 404, 'LIST_NOT_FOUND');
+    const itemObjectId = new mongoose.Types.ObjectId(itemId);
+    const listFilter = { _id: listId, householdId: req.householdId };
+    const visibleItem = {
+      _id: itemObjectId,
+      $or: [
+        { viewProduct: null },
+        { viewProduct: { $size: 0 } },
+        { viewProduct: userId },
+        { suggester: userId },
+      ],
+    };
 
-    const item = list.items.id(itemId);
-    if (!item) throw new AppError('Item not found.', 404, 'ITEM_NOT_FOUND');
+    const updatedList = await ShoppingList.findOneAndUpdate(
+      {
+        ...listFilter,
+        items: {
+          $elemMatch: {
+            ...visibleItem,
+            status: { $in: ['user_suggested', 'system_suggested'] },
+          },
+        },
+      },
+      [
+        {
+          $set: {
+            items: {
+              $map: {
+                input: '$items',
+                as: 'item',
+                in: {
+                  $cond: [
+                    { $eq: ['$$item._id', itemObjectId] },
+                    {
+                      $mergeObjects: [
+                        '$$item',
+                        {
+                          status: 'approved',
+                          approver: userId,
+                          statuses: {
+                            $concatArrays: [
+                              {
+                                $cond: [
+                                  {
+                                    $gt: [
+                                      { $size: { $ifNull: ['$$item.statuses', []] } },
+                                      0,
+                                    ],
+                                  },
+                                  '$$item.statuses',
+                                  ['$$item.status'],
+                                ],
+                              },
+                              ['approved'],
+                            ],
+                          },
+                        },
+                      ],
+                    },
+                    '$$item',
+                  ],
+                },
+              },
+            },
+          },
+        },
+      ],
+      { returnDocument: 'after', updatePipeline: true }
+    ).lean();
 
-    if (!['user_suggested', 'system_suggested'].includes(item.status)) {
+    if (updatedList) {
+      const item = updatedList.items.find(
+        (entry) => String(entry._id) === String(itemObjectId)
+      );
+      return res.status(200).json(item);
+    }
+
+    const itemIsVisible = await ShoppingList.exists({
+      ...listFilter,
+      items: { $elemMatch: visibleItem },
+    });
+
+    if (itemIsVisible) {
       throw new AppError('Item is not pending approval.', 409, 'NOT_PENDING');
     }
 
-    item.status = 'approved';
-    item.approver = req.user._id;
-    await list.save();
-
-    return res.json(item);
+    throw new AppError('Item not found.', 404, 'ITEM_NOT_FOUND');
   } catch (error) {
     return next(error);
   }
@@ -99,12 +194,13 @@ async function patchShoppingListItem(req, res, next) {
     }
 
     const item = await updateShoppingListItem({
-      listId,
-      itemId,
-      userId: req.user._id,
-      householdList: req.user.householdList,
-      changes,
-    });
+  listId,
+  itemId,
+  userId: req.user._id,
+  householdId: req.householdId,
+  membership: req.membership,
+  changes,
+});
 
     return res.status(200).json(item);
 
@@ -113,8 +209,33 @@ async function patchShoppingListItem(req, res, next) {
   }
 }
 
+
+async function patchShoppingListItemCart(req, res, next) {
+  try {
+    const { listId, itemId } = req.params;
+    const { inCart } = req.body ?? {};
+
+    if (typeof inCart !== 'boolean') {
+      throw new AppError('inCart must be a boolean.', 400, 'INVALID_CART_STATE');
+    }
+
+    const item = await setShoppingListItemInCart({
+      listId,
+      itemId,
+      householdId: req.householdId,
+      userId: req.user._id,
+      inCart,
+    });
+
+    return res.status(200).json(item);
+  } catch (error) {
+    return next(error);
+  }
+}
 module.exports = {
   postShoppingListItem,
   approveShoppingListItem,
   patchShoppingListItem,
+  removeShoppingListItem,
+  patchShoppingListItemCart,
 };

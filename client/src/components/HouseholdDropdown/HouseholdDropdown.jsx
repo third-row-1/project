@@ -1,0 +1,145 @@
+import { useState, useEffect, useRef, useCallback } from "react";
+import "./HouseholdDropdown.css";
+import { useHousehold } from "../../context/HouseholdContext";
+import { useAuth } from "../../context/AuthContext";
+import { getAllHouseholds } from "../../services/householdService";
+
+import CreateHousehold from "../CreateHousehold/CreateHousehold";
+
+const HouseholdDropdown = () => {
+
+    const [isOpen, setIsOpen] = useState(false);
+    const [households, setHouseholds] = useState([]);
+    const [invitations, setInvitations] = useState([]);
+    const [isCreateHouseholdOpen, setIsCreateHouseholdOpen] = useState(false);
+    const [selectedInvitation, setSelectedInvitation] = useState(null);
+
+    const { selectedHousehold, setSelectedHousehold } = useHousehold();
+    const { user, token } = useAuth();
+
+    const lastFetchTime = useRef(0);
+
+    const FETCH_INTERVAL = 30 * 1000;
+
+    const loadHouseholds = useCallback(async () => {
+        try {
+            if (!token) return;
+
+            const data = await getAllHouseholds(token);
+
+            setHouseholds(data.households);
+            setInvitations(data.invitations);
+
+            lastFetchTime.current = Date.now();
+
+        } catch (error) {
+            console.error('Error loading households:', error);
+        }
+    }, [token]);
+
+
+    useEffect(() => {
+        lastFetchTime.current = 0;
+        loadHouseholds();
+    }, [loadHouseholds]);
+
+
+    const handleToggleDropdown = () => {
+        if (!isOpen) {
+            const timePassed = Date.now() - lastFetchTime.current;
+
+            if (timePassed >= FETCH_INTERVAL) {
+                loadHouseholds();
+            }
+        }
+
+        setIsOpen(prev => !prev);
+    };
+
+    const handleSelectHousehold = (household) => {
+        setSelectedHousehold(household);
+        setIsOpen(false);
+    };
+
+    const handleOpenCreateHousehold = () => {
+        setIsOpen(false);
+        setIsCreateHouseholdOpen(true);
+    };
+
+    const handleHouseholdCreated = (household) => {
+        setSelectedHousehold({
+            householdId: household._id,
+            name: household.name,
+            role: "admin"
+        });
+
+        setIsCreateHouseholdOpen(false);
+
+        loadHouseholds();
+    };
+
+    const handleSelectInvitation = (invitation) => {
+        setSelectedInvitation(invitation);
+        setIsOpen(false);
+    };
+
+    return (
+        <div className="household-dropdown">
+
+            <button
+                type="button"
+                className="dropdown-toggle"
+                onClick={handleToggleDropdown}
+                aria-expanded={isOpen}
+            >
+                {selectedHousehold ? selectedHousehold.name : "משקי בית"}
+                {isOpen ? "▴" : "▾"}            </button>
+
+            {isOpen && (
+                <div className="dropdown-menu">
+
+                    {households.map(household => (
+                        <button
+                            type="button"
+                            className="dropdown-item"
+                            key={household.householdId}
+                            onClick={() => handleSelectHousehold(household)}
+                        >
+                            {household.name}
+                        </button>
+                    ))}
+
+                    {invitations.map(invitation => (
+                        <button
+                            type="button"
+                            className="dropdown-item invitation"
+                            key={invitation.householdId}
+                            onClick={() => handleSelectInvitation(invitation)}
+                        >
+                            {invitation.name} ❗
+                        </button>
+                    ))}
+
+                    <button
+                        type="button"
+                        className="create-household-button"
+                        onClick={handleOpenCreateHousehold}
+                    >
+                        + יצירת משק בית
+                    </button>
+
+                </div>
+            )}
+
+            {isCreateHouseholdOpen && (
+                <CreateHousehold
+                    onClose={() => setIsCreateHouseholdOpen(false)}
+                    onCreated={handleHouseholdCreated}
+                />
+            )}
+
+        </div>
+    );
+};
+
+export default HouseholdDropdown;

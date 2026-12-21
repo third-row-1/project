@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { login } from '../../services/authService.js';
 import { useAuth } from '../../context/AuthContext';
+import '../../styles/AuthForm.css';
+import logo from '../../assets/nerd-cart-logo.png';
 
 
 function Login() {
@@ -61,7 +63,6 @@ function Login() {
 
             loginToContext(user, token);
             navigate('/shopping-list');
-
         }
         catch (err) {
             console.error('Login error:', err);
@@ -118,7 +119,7 @@ function Login() {
                     אין לך חשבון? <NavLink to="/register">הירשם עכשיו</NavLink>
                 </p>
             </div>
-        </div>
+        </main>
     );
 }
 
