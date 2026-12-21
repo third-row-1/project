@@ -100,22 +100,51 @@ function Login() {
             <label className="error-label">{passwordError}</label>
           )}
 
-          <NavLink to="/forgot-password">שכחתי סיסמה</NavLink>
+    return (
+        <main className="auth-page">
+            <div className="login-registration-form-container">
+                <form onSubmit={handleLogin} className="login-register-form" noValidate>
+                    <img className="auth-logo" src={logo} alt="Nerd Cart" />
+                    <h2>טוב שחזרת!</h2>
+                    <p className="auth-subtitle">התחברות לרשימת הקניות שלך</p>
+                    <label htmlFor="email">כתובת מייל</label>
+                    <input
+                        id="email"
+                        type="email"
+                        dir="ltr"
+                        placeholder="name@example.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                    />
+                    {emailError && (<label className="error-label">{emailError}</label>)}
+                    <label htmlFor="password">סיסמה</label>
+                    <input
+                        id="password"
+                        type="password"
+                        placeholder="סיסמה"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                    />
+                    {passwordError && (<label className="error-label">{passwordError}</label>)}
 
-          <button type="submit" className="full-button" disabled={isLoading}>
-            {isLoading ? "מתחבר..." : "התחברות"}
-          </button>
-        </form>
+                    <NavLink to="/forgotPassword">שכחתי סיסמה</NavLink>
 
-        {formError && <label className="error-label">{formError}</label>}
+                    <button type="submit" className="full-button" disabled={isLoading}>
+                        {isLoading ? 'מתחבר...' : 'התחברות'}
+                    </button>
 
-        <div>
-          <p>
-            אין לך חשבון? <NavLink to="/register">הירשם עכשיו</NavLink>
-          </p>
-        </div>
-      </div>
-    </main>
-  );
+
+                </form>
+
+                {formError && (
+                    <label className="error-label">{formError}</label>
+                )}
+
+                <p className="auth-footer">
+                    עוד לא נרשמת? <NavLink to="/register">הרשמה כאן</NavLink>
+                </p>
+            </div>
+        </main>
+    );
 }
 export default Login;
