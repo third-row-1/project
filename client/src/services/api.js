@@ -14,7 +14,7 @@ async function request(endpoint, method, data = null, token = null) {
         }
     };
 
-    const isPublic = ['/auth/login', '/auth/register', '/health'].includes(endpoint);
+    const isPublic = ['/auth/login', '/auth/register','/auth/forgot-password','/auth/verify-reset-code','/auth/reset-password', '/health'].includes(endpoint);
 
     if (!isPublic) {
         const token = localStorage.getItem('token');
