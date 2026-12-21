@@ -33,7 +33,11 @@ async function addItemToList({
   });
 
   if (!membership) {
-    throw new AppError('Access to this shopping list is forbidden.', 403, 'LIST_ACCESS_DENIED');
+    throw new AppError(
+      'Access to this shopping list is forbidden.',
+      403,
+      'LIST_ACCESS_DENIED'
+    );
   }
 
   const isAdmin = householdList.some(
@@ -42,18 +46,24 @@ async function addItemToList({
       entry.role === 'admin'
   );
 
-  const product = await Product.findById(productId).select('productName unit').lean();
+  const product = await Product.findById(productId)
+    .select('productName unit')
+    .lean();
 
   if (!product) {
     throw new AppError('Product not found.', 404, 'PRODUCT_NOT_FOUND');
   }
 
   const selectedUnit = Array.isArray(product.unit)
-  ? product.unit.find((option) => option?.name === unit)
-  : undefined;
+    ? product.unit.find((option) => option?.name === unit)
+    : undefined;
 
   if (!selectedUnit) {
-    throw new AppError('Unit is not available for this product.', 400, 'INVALID_UNIT');
+    throw new AppError(
+      'Unit is not available for this product.',
+      400,
+      'INVALID_UNIT'
+    );
   }
 
   const item = {
@@ -81,6 +91,25 @@ async function addItemToList({
   return item;
 }
 
+function getEditableItemFilter({ itemId, userId, membership }) {
+  const filter = {
+    _id: itemId,
+    $or: [
+      { viewProduct: null },
+      { viewProduct: { $size: 0 } },
+      { viewProduct: userId },
+      { suggester: userId },
+    ],
+  };
+
+  if (membership.role !== 'admin') {
+    filter.suggester = userId;
+    filter.status = 'user_suggested';
+  }
+
+  return filter;
+}
+
 async function updateShoppingListItem({
   listId,
   itemId,
@@ -97,25 +126,13 @@ async function updateShoppingListItem({
     throw new AppError('Invalid item ID.', 400, 'INVALID_ITEM_ID');
   }
 
- const isAdmin = membership.role === 'admin';
+  const itemFilter = getEditableItemFilter({ itemId, userId, membership });
+  const editFilter = {
+    _id: listId,
+    householdId,
+    items: { $elemMatch: itemFilter },
+  };
 
-const itemFilter = {
-  _id: itemId,
-  $or: [
-    { viewProduct: null },
-    { viewProduct: { $size: 0 } },
-    { viewProduct: userId },
-    { suggester: userId },
-  ],
-};
-
-if (!isAdmin) {
-  itemFilter.suggester = userId;
-  itemFilter.status = 'user_suggested';
-}
-
-const listFilter = { _id: listId, householdId };
-const editFilter = { ...listFilter, items: { $elemMatch: itemFilter } };
   const editableList = await ShoppingList.findOne(editFilter)
     .select({ items: { $elemMatch: itemFilter } })
     .lean();
@@ -173,4 +190,39 @@ const editFilter = { ...listFilter, items: { $elemMatch: itemFilter } };
   return updatedList.items.find((entry) => String(entry._id) === String(itemId));
 }
 
-module.exports = { addItemToList, updateShoppingListItem };
+async function deleteShoppingListItem({
+  listId,
+  itemId,
+  householdId,
+  userId,
+  membership,
+}) {
+  if (!mongoose.isObjectIdOrHexString(listId)) {
+    throw new AppError('Invalid list ID.', 400, 'INVALID_LIST_ID');
+  }
+
+  if (!mongoose.isObjectIdOrHexString(itemId)) {
+    throw new AppError('Invalid item ID.', 400, 'INVALID_ITEM_ID');
+  }
+
+  const itemFilter = getEditableItemFilter({ itemId, userId, membership });
+
+  const result = await ShoppingList.updateOne(
+    {
+      _id: listId,
+      householdId,
+      items: { $elemMatch: itemFilter },
+    },
+    { $pull: { items: itemFilter } }
+  );
+
+  if (result.modifiedCount !== 1) {
+    throw new AppError('Item not found.', 404, 'ITEM_NOT_FOUND');
+  }
+}
+
+module.exports = {
+  addItemToList,
+  updateShoppingListItem,
+  deleteShoppingListItem,
+};

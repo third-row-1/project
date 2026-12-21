@@ -2,9 +2,28 @@ const { AppError } = require('../middleware/error.middleware.js');
 const {
   addItemToList,
   updateShoppingListItem,
+  deleteShoppingListItem,
 } = require('../services/shoppingListItems.service.js');
 const mongoose = require('mongoose');
 const ShoppingList = require('../models/shoppingList.model.js');
+
+async function removeShoppingListItem(req, res, next) {
+  try {
+    const { listId, itemId } = req.params;
+
+    await deleteShoppingListItem({
+      listId,
+      itemId,
+      householdId: req.householdId,
+      userId: req.user._id,
+      membership: req.membership,
+    });
+
+    return res.status(204).send();
+  } catch (error) {
+    return next(error);
+  }
+}
 async function postShoppingListItem(req, res, next) {
   try {
     const { listId } = req.params;
@@ -154,4 +173,5 @@ module.exports = {
   postShoppingListItem,
   approveShoppingListItem,
   patchShoppingListItem,
+  removeShoppingListItem,
 };
