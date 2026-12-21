@@ -22,7 +22,7 @@ function SetPermission({ member, onClose, onPermissionChanged }) {
 
         const householdId = selectedHousehold?.householdId;
 
-        if (!householdId || !member.idUser || !token) {
+        if (!householdId || !member.userId || !token) {
             setFormError("לא ניתן לשנות את ההרשאה כרגע");
             return;
         }
@@ -32,12 +32,12 @@ function SetPermission({ member, onClose, onPermissionChanged }) {
         try {
             await setPermission(
                 householdId,
-                member.idUser,
+                member.userId,
                 newRole,
                 token
             );
 
-            onPermissionChanged(member.idUser, newRole);
+            onPermissionChanged(member.userId, newRole);
             setIsSuccess(true);
 
         } catch (error) {

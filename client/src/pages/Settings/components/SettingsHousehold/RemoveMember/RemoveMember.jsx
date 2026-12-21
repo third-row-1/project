@@ -17,7 +17,7 @@ function RemoveMember({ member, onClose, onMemberRemoved }) {
 
         const householdId = selectedHousehold?.householdId;
 
-        if (!householdId || !member.idUser || !token) {
+        if (!householdId || !member.userId || !token) {
             setFormError("לא ניתן להסיר את המשתמש כרגע");
             return;
         }
@@ -27,11 +27,11 @@ function RemoveMember({ member, onClose, onMemberRemoved }) {
         try {
             await removeMember(
                 householdId,
-                member.idUser,
+                member.userId,
                 token
             );
 
-            onMemberRemoved(member.idUser);
+            onMemberRemoved(member.userId);
             onClose();
 
         } catch (error) {
