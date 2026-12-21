@@ -62,7 +62,7 @@ function Login() {
             const { user, token } = data;
 
             loginToContext(user, token);
-            navigate('/shopping-list');
+            navigate('/current-shopping-list');
         }
         catch (err) {
             console.error('Login error:', err);

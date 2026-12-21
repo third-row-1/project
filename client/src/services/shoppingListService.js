@@ -1,20 +1,24 @@
 import { get, getById, post, patch, deleteRequest } from './api';
 
-export function getHouseholdLists(householdId) {
-    return get(`/households/${householdId}/lists`);
+// export function getHouseholdLists(householdId) {
+//     return get(`/households/${householdId}/lists`);
+// }
+export function getCurrentHouseholdLists(householdId, token) {
+    return get(`/households/${householdId}/lists/by-type/current_week`,token);
 }
 
-export function getListById(listId) {
-    return getById('/lists', listId);
-}
+// export function getListById(listId) {
+//     return getById('/lists', listId);
+// }
 
-export function createList(householdId, data) {
-    return post(`/households/${householdId}/lists`, data);
-}
 
-export function updateList(listId, data) {
-    return patch(`/shoppingLists/${listId}`, data);
-}
+// export function createList(householdId, data) {
+//     return post(`/households/${householdId}/lists`, data);
+// }
+
+// export function updateList(listId, data) {
+//     return patch(`/shoppingLists/${listId}`, data);
+// }
 
 export function deleteList(listId) {
     return deleteRequest('/lists', listId);
