@@ -82,12 +82,15 @@ function Login() {
         <main className="auth-page">
             <div className="login-registration-form-container">
                 <form onSubmit={handleLogin} className="login-register-form" noValidate>
-                    <h2>התחברות</h2>
-                    <label htmlFor="email">אימייל</label>
+                    <img className="auth-logo" src={logo} alt="Nerd Cart" />
+                    <h2>טוב שחזרת!</h2>
+                    <p className="auth-subtitle">התחברות לרשימת הקניות שלך</p>
+                    <label htmlFor="email">כתובת מייל</label>
                     <input
                         id="email"
                         type="email"
-                        placeholder="אימייל"
+                        dir="ltr"
+                        placeholder="name@example.com"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                     />
@@ -102,7 +105,7 @@ function Login() {
                     />
                     {passwordError && (<label className="error-label">{passwordError}</label>)}
 
-                    <NavLink to="/forgot-password">שכחתי סיסמה</NavLink>
+                    <NavLink to="/forgotPassword">שכחתי סיסמה</NavLink>
 
                     <button type="submit" className="full-button" disabled={isLoading}>
                         {isLoading ? 'מתחבר...' : 'התחברות'}
@@ -115,12 +118,9 @@ function Login() {
                     <label className="error-label">{formError}</label>
                 )}
 
-                <div>
-                    <p>
-                        אין לך חשבון? <NavLink to="/register">הירשם עכשיו</NavLink>
-                    </p>
-                </div>
-
+                <p className="auth-footer">
+                    עוד לא נרשמת? <NavLink to="/register">הרשמה כאן</NavLink>
+                </p>
             </div>
         </main>
     );
