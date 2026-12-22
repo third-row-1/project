@@ -1,4 +1,4 @@
-import { updateShoppingListItem } from "../../services/shoppingListService";
+import { updateShoppingListItem,  removeShoppingListItem } from "../../services/shoppingListService";
 import ShoppingListItems from "./components/ShoppingListItem/ShoppingListItems";
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
@@ -40,11 +40,20 @@ const ShoppingList = ({ list }) => {
   };
 
   //מחיקת מוצר
-  const deleteItem = async (_id) => {
-    if (!permissions.canDeleteProduct) return;
+// מחיקת מוצר
+const deleteItem = async (_id) => {
+  if (!permissions.canDeleteProduct) return;
 
-    setItems((prevItems) => prevItems.filter((item) => item._id !== _id));
-  };
+  try {
+    await removeShoppingListItem(listId, _id, token);
+
+    setItems((prevItems) =>
+      prevItems.filter((item) => item._id !== _id)
+    );
+  } catch (error) {
+    console.error("Failed to delete shopping list item:", error);
+  }
+};
 
   //עדכון הערות
   const changeNotes = (_id, newNotes) => {

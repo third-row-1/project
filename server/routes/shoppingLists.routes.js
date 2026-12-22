@@ -59,6 +59,7 @@ router.post('/households/:householdId/smart-list/refresh', auth, requireHousehol
 router.get('/lists/:listId', auth, listMember, notImplemented);
 router.patch('/lists/:listId', auth, listAdmin, notImplemented);
 router.delete('/lists/:listId', auth, listAdmin, deleteShoppingList);
+// מחיקת מוצר בודד
 router.delete('/lists/:listId/items/:itemId', listMember, removeShoppingListItem);
 
 router.post('/lists/:listId/items', auth, listMember, postShoppingListItem);
