@@ -15,9 +15,8 @@ function median(array) {
 }
 
 // חישוב קצב צריכה חדש: previousQuantity/(currentDate-previousDate) והוספה למערך consumptionRate.
-function CalculationOfANewConsumptionRate(product) {
+function CalculationOfANewConsumptionRate(product, currentDate) {
     const previousQuantity = product.previousQuantity;
-    const currentDate = new Date();
     const previousDate = product.previousDate;
     const day = (currentDate - previousDate) / (1000 * 60 * 60 * 24);
     if (day <= 0) {
@@ -28,8 +27,7 @@ function CalculationOfANewConsumptionRate(product) {
 }
 
 // חישוב מרווח זמן חדש: currentDate-previousDate והוספה למערך timeIntervals.
-function CalculatingANewTimeInterval(product) {
-    const currentDate = new Date();
+function CalculatingANewTimeInterval(product, currentDate) {
     const previousDate = product.previousDate;
     const timeInterval = (currentDate - previousDate) / (1000 * 60 * 60 * 24);
     return timeInterval;
@@ -46,17 +44,15 @@ function CalculationAndUpdateOfQuantityToPropose(product) {
 }
 
 // חישוב ועדכון dateToPropose: חציון של המערך timeIntervals + currentDate.
-function CalculationAndUpdateOfDateToPropose(product) {
+function CalculationAndUpdateOfDateToPropose(product, currentDate) {
     const timeIntervals = product.timeIntervals;
     const medianTimeIntervals = median(timeIntervals);
-    const currentDate = new Date();
     const dateToPropose = new Date(currentDate.getTime() + medianTimeIntervals * 1000 * 60 * 60 * 24);
     return dateToPropose;
 }
 
 // עדכון השדות previousQuantity, previousDate.
-async function UpdateOfPreviousQuantityAndPreviousDate(product) {
-    const currentDate = new Date();
+async function UpdateOfPreviousQuantityAndPreviousDate(product, currentDate) {
     const shoppingList = await ShoppingList.findOne({
         householdId: product._id.householdId,
         type: 'current_week',
@@ -80,18 +76,19 @@ async function UpdateOfPreviousQuantityAndPreviousDate(product) {
 
 // הפעלת הפונקציות
 async function updatePurchaseHistory(productId, householdId) {
+    const currentDate = new Date();
     const product = await purchaseHistory.findOne({
         '_id.productId': productId,
         '_id.householdId': householdId
     });
-    if (!product) { throw new Error('Product not found') }
+    if (!product) { UpdateOfPreviousQuantityAndPreviousDate(product) }
 
     // חישוב קצב צריכה חדש:
-    const consumptionRate = CalculationOfANewConsumptionRate(product)
+    const consumptionRate = CalculationOfANewConsumptionRate(product, currentDate)
     product.consumptionRate.push(consumptionRate);
 
     // חישוב מרווח זמן חדש:
-    const timeInterval = CalculatingANewTimeInterval(product)
+    const timeInterval = CalculatingANewTimeInterval(product, currentDate)
     product.timeIntervals.push(timeInterval);
 
     // חישוב ועדכון quantityToPropose:
@@ -99,11 +96,11 @@ async function updatePurchaseHistory(productId, householdId) {
     product.quantityToPropose = quantityToPropose;
 
     // חישוב ועדכון dateToPropose:
-    const dateToPropose = CalculationAndUpdateOfDateToPropose(product)
+    const dateToPropose = CalculationAndUpdateOfDateToPropose(product, currentDate)
     product.dateToPropose = dateToPropose;
 
     // עדכון השדות previousQuantity, previousDate.
-    await UpdateOfPreviousQuantityAndPreviousDate(product)
+    await UpdateOfPreviousQuantityAndPreviousDate(product, currentDate)
 
     await product.save()
     return product;
