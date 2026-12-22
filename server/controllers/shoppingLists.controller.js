@@ -90,4 +90,31 @@ async function getListsByType(req, res, next) {
     return next(error);
   }
 }
-module.exports = { postShoppingList, getShoppingList, deleteShoppingList, getListsByType };
+
+async function postSpecialShoppingList(req, res, next) {
+  try {
+    const { name } = req.body ?? {};
+
+    if (typeof name !== 'string' || !name.trim()) {
+      throw new AppError('List name is required.', 400, 'INVALID_LIST_NAME');
+    }
+
+    const list = await ShoppingList.create({
+      householdId: req.householdId,
+      name: name.trim(),
+      type: 'special',
+      items: [],
+    });
+
+    return res.status(201).json(list);
+  } catch (error) {
+    return next(error);
+  }
+}
+module.exports = {
+  postShoppingList,
+  getShoppingList,
+  deleteShoppingList,
+  getListsByType,
+  postSpecialShoppingList,
+};

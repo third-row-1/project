@@ -108,4 +108,5 @@ async function getActiveWeeklyList({ householdId, userId }) {
   return filterVisibleItems(list, userId);
 }
 
+
 module.exports = { createWeeklyList, getActiveWeeklyList, getShoppingListsByType };
