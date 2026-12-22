@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import ShoppingList from '../../components/ShoppingList/ShoppingList';
 import { useHousehold } from '../../context/HouseholdContext';
 import {
+    createSpecialList,
     deleteList,
     getHouseholdListsByType,
 } from '../../services/shoppingListService';
@@ -13,11 +14,18 @@ const listSections = [
     { type: 'special', title: 'רשימות מיוחדות' },
 ];
 
-function HouseholdLists({ householdId, canDelete }) {
-  const { token } = useAuth();
+function HouseholdLists({ householdId, isAdmin }) {
+    const { token } = useAuth();
+
     const [sections, setSections] = useState(null);
     const [loadError, setLoadError] = useState('');
     const [selectedListId, setSelectedListId] = useState(null);
+
+    const [newListName, setNewListName] = useState('');
+    const [createError, setCreateError] = useState('');
+    const [isCreating, setIsCreating] = useState(false);
+    const createDialogRef = useRef(null);
+
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [deleteError, setDeleteError] = useState('');
     const [isDeleting, setIsDeleting] = useState(false);
@@ -29,7 +37,11 @@ function HouseholdLists({ householdId, canDelete }) {
         Promise.all(
             listSections.map(async (section) => ({
                 ...section,
-                lists: await getHouseholdListsByType(householdId, section.type, token),
+                lists: await getHouseholdListsByType(
+                    householdId,
+                    section.type,
+                    token
+                ),
             }))
         )
             .then((results) => {
@@ -43,6 +55,45 @@ function HouseholdLists({ householdId, canDelete }) {
             active = false;
         };
     }, [householdId, token]);
+
+    function openCreateDialog() {
+        setNewListName('');
+        setCreateError('');
+        createDialogRef.current.showModal();
+    }
+
+    async function handleCreateList(event) {
+        event.preventDefault();
+        if (isCreating) return;
+
+        const name = newListName.trim();
+
+        if (!name) {
+            setCreateError('יש להזין שם לרשימה.');
+            return;
+        }
+
+        setIsCreating(true);
+        setCreateError('');
+
+        try {
+            const newList = await createSpecialList(householdId, name, token);
+
+            setSections((previousSections) =>
+                previousSections.map((section) =>
+                    section.type === 'special'
+                        ? { ...section, lists: [newList, ...section.lists] }
+                        : section
+                )
+            );
+
+            createDialogRef.current?.close();
+        } catch {
+            setCreateError('לא הצלחנו ליצור את הרשימה. נסי שוב.');
+        } finally {
+            setIsCreating(false);
+        }
+    }
 
     function openDeleteDialog(list) {
         setDeleteTarget(list);
@@ -106,7 +157,7 @@ function HouseholdLists({ householdId, canDelete }) {
                                         {list.name}
                                     </button>
 
-                                    {type === 'special' && canDelete && (
+                                    {type === 'special' && isAdmin && (
                                         <button
                                             type="button"
                                             aria-label={`מחיקת הרשימה ${list.name}`}
@@ -119,6 +170,12 @@ function HouseholdLists({ householdId, canDelete }) {
                             ))}
                         </ul>
                     )}
+
+                    {type === 'special' && isAdmin && (
+                        <button type="button" onClick={openCreateDialog}>
+                            הוספת רשימה חדשה
+                        </button>
+                    )}
                 </section>
             ))}
 
@@ -130,13 +187,45 @@ function HouseholdLists({ householdId, canDelete }) {
                     >
                         סגירת רשימה
                     </button>
-
-                    <ShoppingList
-                        key={selectedList._id}
-                        list={selectedList}
-                    />
+                    <ShoppingList key={selectedList._id} list={selectedList} />
                 </section>
             )}
+
+            <dialog
+                ref={createDialogRef}
+                aria-labelledby="create-list-title"
+                onCancel={(event) => {
+                    if (isCreating) event.preventDefault();
+                }}
+            >
+                <form onSubmit={handleCreateList}>
+                    <h2 id="create-list-title">הוספת רשימה חדשה</h2>
+
+                    <label htmlFor="new-list-name">שם הרשימה</label>
+                    <input
+                        id="new-list-name"
+                        value={newListName}
+                        onChange={(event) => setNewListName(event.target.value)}
+                        disabled={isCreating}
+                        autoFocus
+                        required
+                    />
+
+                    {createError && <p role="alert">{createError}</p>}
+
+                    <button
+                        type="button"
+                        disabled={isCreating}
+                        onClick={() => createDialogRef.current.close()}
+                    >
+                        ביטול
+                    </button>
+
+                    <button type="submit" disabled={isCreating}>
+                        {isCreating ? 'מוסיפה…' : 'הוספה'}
+                    </button>
+                </form>
+            </dialog>
 
             <dialog
                 ref={deleteDialogRef}
@@ -183,7 +272,7 @@ export default function SavedLists() {
                 <HouseholdLists
                     key={householdId}
                     householdId={householdId}
-                    canDelete={selectedHousehold?.role === 'admin'}
+                    isAdmin={selectedHousehold?.role === 'admin'}
                 />
             ) : (
                 <p>בחרי משק בית מהתפריט כדי לראות את הרשימות שלו.</p>
