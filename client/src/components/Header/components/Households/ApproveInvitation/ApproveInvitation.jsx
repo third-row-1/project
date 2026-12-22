@@ -1,33 +1,27 @@
 import { useState } from "react";
 import "./ApproveInvitation.css";
-import {
-    acceptInvitation,
-    declineInvitation
-} from "../../services/invitationService";
+import { useAuth } from "../../../../../context/AuthContext";
+import { acceptInvitation, declineInvitation } from "../../../../../services/householdInvitationService";
 
 const ApproveInvitation = ({ invitation, onClose, onResponded }) => {
 
+    const { token } = useAuth();
     const [status, setStatus] = useState("pending");
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState("");
 
     const handleResponse = async (isAccepted) => {
-
         if (isLoading) return;
 
         setIsLoading(true);
         setError("");
 
         try {
-            const invitationData = {
-                householdId: invitation.householdId
-            };
-
             if (isAccepted) {
-                await acceptInvitation(invitationData);
+                await acceptInvitation(invitation.householdId, token);
                 setStatus("accepted");
             } else {
-                await declineInvitation(invitationData);
+                await declineInvitation(invitation.householdId, token);
                 setStatus("declined");
             }
 

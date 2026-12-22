@@ -1,32 +1,44 @@
 import { get, getById, post, patch, deleteRequest } from './api';
 
-export function getHouseholdLists(householdId) {
-    return get(`/households/${householdId}/lists`);
+// export function getHouseholdLists(householdId) {
+//     return get(`/households/${householdId}/lists`);
+// }
+export function getCurrentHouseholdLists(householdId, token) {
+    return get(`/households/${householdId}/lists/by-type/current_week`,token);
 }
 
-export function getHouseholdListsByType(householdId, type) {
-    return get(`/households/${householdId}/lists/by-type/${type}`);
+
+// export function getListById(listId) {
+//     return getById('/lists', listId);
+// }
+
+export function getHouseholdListsByType(householdId, type, token) {
+    return get(`/households/${householdId}/lists/by-type/${type}`, token);
 }
+
 
 export function getListById(listId) {
     return getById('/lists', listId);
 }
 
-export function createList(householdId, data) {
-    return post(`/households/${householdId}/lists`, data);
-}
 
-export function updateList(listId, data) {
-    return patch('/lists', listId, data);
-}
 
-export function deleteList(listId) {
-    return deleteRequest('/lists', listId);
-}
-export function refreshSmartList(householdId) {
-    return post(`/households/${householdId}/smart-list/refresh`);
-}
+// export function createList(householdId, data) {
+//     return post(`/households/${householdId}/lists`, data);
+// }
 
-export function checkoutList(listId) {
-    return post(`/lists/${listId}/checkout`);
+// export function updateList(listId, data) {
+//     return patch(`/shoppingLists/${listId}`, data);
+// }
+
+
+export function deleteList(listId, token) {
+    return deleteRequest(`/lists/${listId}`, token);
 }
+// export function refreshSmartList(householdId) {
+//     return post(`/households/${householdId}/smart-list/refresh`);
+// }
+
+// export function checkoutList(listId) {
+//     return post(`/lists/${listId}/checkout`);
+// }

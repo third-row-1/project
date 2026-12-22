@@ -20,11 +20,12 @@ const selectedMeasureSchema = new Schema(
 const shoppingListItemSchema = new Schema({
   productId: { type: Schema.Types.ObjectId, ref: 'Product', required: true },
   productName: { type: String, required: true, trim: true },
- status: {
-  type: String,
-  enum: ITEM_STATUSES,
-  required: true,
-},
+  checkedOutAt: { type: Date, default: null },
+//  status: {
+//   type: String,
+//   enum: ITEM_STATUSES,
+//   required: true,
+// },
 statuses: {
   type: [{ type: String, enum: ITEM_STATUSES, required: true }],
   default: undefined,

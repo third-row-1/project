@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import "./HouseholdDropdown.css";
-import { useHousehold } from "../../context/HouseholdContext";
-import { useAuth } from "../../context/AuthContext";
-import { getAllHouseholds } from "../../services/householdService";
+import { useHousehold } from "../../../../../context/HouseholdContext";
+import { useAuth } from "../../../../../context/AuthContext";
+import { getAllHouseholds } from "../../../../../services/householdService";
+import ApproveInvitation from "../ApproveInvitation/ApproveInvitation";
+
 
 import CreateHousehold from "../CreateHousehold/CreateHousehold";
 
@@ -113,8 +115,22 @@ const HouseholdDropdown = () => {
                 onClick={handleToggleDropdown}
                 aria-expanded={isOpen}
             >
-                {selectedHousehold ? selectedHousehold.name : "משקי בית"}
-                {isOpen ? "▴" : "▾"}            </button>
+                <span className="dropdown-label">
+                    {selectedHousehold ? selectedHousehold.name : "משקי בית"}
+                </span>
+
+                {invitations.length > 0 && (
+                    <span
+                        className="invitation-indicator"
+                        role="img"
+                        aria-label="יש הזמנות ממתינות"
+                    >
+                        !
+                    </span>
+                )}
+
+                <span>{isOpen ? "▴" : "▾"}</span>
+            </button>
 
             {isOpen && (
                 <div className="dropdown-menu">
@@ -156,6 +172,14 @@ const HouseholdDropdown = () => {
                 <CreateHousehold
                     onClose={() => setIsCreateHouseholdOpen(false)}
                     onCreated={handleHouseholdCreated}
+                />
+            )}
+
+            {selectedInvitation && (
+                <ApproveInvitation
+                    invitation={selectedInvitation}
+                    onClose={() => setSelectedInvitation(null)}
+                    onResponded={loadHouseholds}
                 />
             )}
 
