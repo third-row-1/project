@@ -53,11 +53,8 @@ async function addItemToList({
   if (!product) {
     throw new AppError("Product not found.", 404, "PRODUCT_NOT_FOUND");
   }
-
   const selectedUnit = product.unit.find(
-    (option) =>
-        option.name.trim() === changes.unit.name.trim() &&
-        Number(option.value) === Number(changes.unit.value)
+    (option) => option.name === unit
 );
 
   if (!selectedUnit) {
