@@ -72,10 +72,11 @@ router.post('/lists/:listId/items', auth, listMember, postShoppingListItem);
 router.patch('/lists/:listId/items/:itemId', listMember, patchShoppingListItem);
 
 router.patch('/lists/:listId/items/:itemId/approve', auth, listAdmin, approveShoppingListItem);
-router.patch(
-  '/lists/:listId/items/:itemId/cart',
-  listMember,
-  patchShoppingListItemCart
-);
+//הוספה לעגלה-סימון
+// router.patch(
+//   '/lists/:listId/items/:itemId/cart',
+//   listAdmin,
+//   patchShoppingListItemCart
+// );
 
 module.exports = router;

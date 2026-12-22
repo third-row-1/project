@@ -109,7 +109,7 @@ function getEditableItemFilter({ itemId, userId, membership }) {
 
   if (membership.role !== "admin") {
     filter.suggester = userId;
-    filter.statuses = ['user_suggested'];
+    filter.statuses = ["user_suggested"];
   }
 
   return filter;
@@ -136,8 +136,9 @@ async function updateShoppingListItem({
   const editFilter = {
     _id: listId,
     householdId,
+    type: { $in: ['current_week', 'special'] },
     items: { $elemMatch: itemFilter },
-  };
+};
 
   const editableList = await ShoppingList.findOne(editFilter)
     .select({ items: { $elemMatch: itemFilter } })
@@ -221,8 +222,83 @@ async function updateShoppingListItem({
 
   // עדכון היסטוריית סטטוסים
   if (changes.statuses !== undefined) {
-    fieldsToSet["items.$.statuses"] = changes.statuses;
-  }
+    if (membership.role !== 'admin') {
+        throw new AppError(
+            'Only admins can change item statuses.',
+            403,
+            'INSUFFICIENT_ROLE'
+        );
+    }
+
+
+    const statuses = item.statuses;
+    const currentStatus = statuses.at(-1);
+    const previousStatus = statuses.at(-2);
+    const requestedStatus = changes.statuses.at(-1);
+
+
+    let expectedStatuses = null;
+
+
+    // אישור הצעה
+    if (
+        ['user_suggested', 'system_suggested'].includes(currentStatus) &&
+        requestedStatus === 'approved'
+    ) {
+        expectedStatuses = [...statuses, 'approved'];
+        fieldsToSet['items.$.approver'] = userId;
+    }
+
+
+    // הוספה לעגלה
+    else if (
+        currentStatus === 'approved' &&
+        requestedStatus === 'in_cart'
+    ) {
+        expectedStatuses = [...statuses, 'in_cart'];
+    }
+
+
+    // הוצאה מהעגלה
+    else if (
+        currentStatus === 'in_cart' &&
+        previousStatus === 'approved' &&
+        requestedStatus === 'approved'
+    ) {
+        expectedStatuses = statuses.slice(0, -1);
+    }
+
+
+    // החזרה למצב הצעה
+    else if (
+        currentStatus === 'approved' &&
+        ['user_suggested', 'system_suggested'].includes(previousStatus) &&
+        requestedStatus === previousStatus
+    ) {
+        expectedStatuses = statuses.slice(0, -1);
+        fieldsToSet['items.$.approver'] = null;
+    }
+
+
+    // בדיקה שהמערך שנשלח מהלקוח אכן תקין
+    if (
+        !expectedStatuses ||
+        expectedStatuses.length !== changes.statuses.length ||
+        !expectedStatuses.every(
+            (status, index) => status === changes.statuses[index]
+        )
+    ) {
+        throw new AppError(
+            'Invalid status transition.',
+            409,
+            'INVALID_STATUS_TRANSITION'
+        );
+    }
+
+
+    editFilter.items.$elemMatch.statuses = statuses;
+    fieldsToSet['items.$.statuses'] = expectedStatuses;
+}
 
   if (Object.keys(fieldsToSet).length === 0) {
     throw new AppError("No fields to update.", 400, "EMPTY_ITEM_UPDATE");
@@ -258,12 +334,24 @@ async function deleteShoppingListItem({
     throw new AppError("Invalid item ID.", 400, "INVALID_ITEM_ID");
   }
 
-  const itemFilter = getEditableItemFilter({ itemId, userId, membership });
+  const itemFilter = {
+    _id: itemId,
+    $or: [
+      { viewProduct: null },
+      { viewProduct: { $size: 0 } },
+      { viewProduct: userId },
+      { suggester: userId },
+    ],
+  };
+  if (membership.role !== "admin") {
+    itemFilter.suggester = userId;
+  }
 
   const result = await ShoppingList.updateOne(
     {
       _id: listId,
       householdId,
+      type: { $in: ["current_week", "special"] },
       items: { $elemMatch: itemFilter },
     },
     { $pull: { items: itemFilter } }
@@ -295,7 +383,11 @@ async function setShoppingListItemInCart({
     ],
   };
 
-  const listFilter = { _id: listId, householdId };
+  const listFilter = {
+    _id: listId,
+    householdId,
+    type: { $in: ['current_week', 'special'] },
+};
   const list = await ShoppingList.findOne({
     ...listFilter,
     items: { $elemMatch: visibleItem },
@@ -327,9 +419,7 @@ async function setShoppingListItemInCart({
     return item;
   }
 
-  const nextStatus = inCart
-    ? [...statuses, "in_cart"]
-    : statuses.slice(0, -1);
+  const nextStatus = inCart ? [...statuses, "in_cart"] : statuses.slice(0, -1);
 
   const updatedList = await ShoppingList.findOneAndUpdate(
     {

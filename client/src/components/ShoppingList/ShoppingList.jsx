@@ -1,4 +1,7 @@
-import { updateShoppingListItem,  removeShoppingListItem } from "../../services/shoppingListService";
+import {
+  updateShoppingListItem,
+  removeShoppingListItem,
+} from "../../services/shoppingListService";
 import ShoppingListItems from "./components/ShoppingListItem/ShoppingListItems";
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
@@ -15,15 +18,43 @@ const ShoppingList = ({ list }) => {
   const role = user?.householdList?.find(
     (h) => h.householdId === selectedHousehold?.householdId
   )?.role;
-  const permissions = getPermissions(list.type, role);
-  const [items, setItems] = useState(list.items);
 
+  const permissions = getPermissions(list.type, role);
+  const getItemPermissions = (item) => {
+    return getPermissions(list.type, role, item, user?._id);
+  };
+  const [items, setItems] = useState(list.items);
+  const [updateError, setUpdateError] = useState("");
   // עדכון במסד נתונים
   const saveUpdateItem = async (itemId, data) => {
     try {
-      await updateShoppingListItem(listId, itemId, data, token);
+      setUpdateError("");
+
+      const updatedItem = await updateShoppingListItem(
+        listId,
+        itemId,
+        data,
+        token
+      );
+
+      setItems((prevItems) =>
+        prevItems.map((item) =>
+          item._id === itemId
+            ? {
+                ...item,
+                ...updatedItem,
+                productId: item.productId,
+              }
+            : item
+        )
+      );
+
+      return true;
     } catch (error) {
       console.error("Failed to update shopping list item:", error);
+      setUpdateError("לא ניתן לעדכן את המוצר");
+
+      return false;
     }
   };
 
@@ -39,62 +70,49 @@ const ShoppingList = ({ list }) => {
     }
   };
 
-  //מחיקת מוצר
-// מחיקת מוצר
-const deleteItem = async (_id) => {
-  if (!permissions.canDeleteProduct) return;
+  // מחיקת מוצר
+  const deleteItem = async (_id) => {
+    const item = items.find((item) => item._id === _id);
+    if (!item || !getItemPermissions(item).canDeleteProduct) return;
 
-  try {
-    await removeShoppingListItem(listId, _id, token);
+    try {
+      await removeShoppingListItem(listId, _id, token);
 
-    setItems((prevItems) =>
-      prevItems.filter((item) => item._id !== _id)
-    );
-  } catch (error) {
-    console.error("Failed to delete shopping list item:", error);
-  }
-};
+      setItems((prevItems) => prevItems.filter((item) => item._id !== _id));
+    } catch (error) {
+      console.error("Failed to delete shopping list item:", error);
+    }
+  };
 
   //עדכון הערות
-  const changeNotes = (_id, newNotes) => {
-    if (!permissions.canEditNotes) return;
+  const changeNotes = async (_id, newNotes) => {
+    const item = items.find((item) => item._id === _id);
 
-    setItems((prevItems) =>
-      prevItems.map((item) =>
-        item._id === _id ? { ...item, notes: newNotes } : item
-      )
-    );
+    if (!item || !getItemPermissions(item).canEditNotes) {
+      return false;
+    }
 
-    saveUpdateItem(_id, {
+    return await saveUpdateItem(_id, {
       notes: newNotes,
     });
   };
-
   //עדכון כמות למוצר
-  const changeQuantity = (_id, change) => {
-    if (!permissions.canChangeQuantity) return;
-
+  const changeQuantity = async (_id, change) => {
     const item = items.find((item) => item._id === _id);
-    if (!item) return;
+
+    if (!item || !getItemPermissions(item).canChangeQuantity) return;
 
     const newQuantity = item.quantity + change;
 
     if (newQuantity < 1) return;
 
-    setItems((prevItems) =>
-      prevItems.map((item) =>
-        item._id === _id ? { ...item, quantity: newQuantity } : item
-      )
-    );
-
-    saveUpdateItem(_id, {
+    await saveUpdateItem(_id, {
       quantity: newQuantity,
     });
   };
 
-
   //סימון למוצר - הוכנס לעגלה
-  const toggleInCart = (_id) => {
+  const toggleInCart = async (_id) => {
     if (!permissions.canMarkInCart) return;
 
     const item = items.find((item) => item._id === _id);
@@ -102,31 +120,27 @@ const deleteItem = async (_id) => {
 
     const updatedStatuses = [...item.statuses];
 
-    if (updatedStatuses[updatedStatuses.length - 1] === "in_cart") {
+    if (updatedStatuses.at(-1) === "in_cart") {
       updatedStatuses.pop();
-    } else {
+    } else if (updatedStatuses.at(-1) === "approved") {
       updatedStatuses.push("in_cart");
+    } else {
+      return;
     }
 
-    setItems((prevItems) =>
-      prevItems.map((item) =>
-        item._id === _id ? { ...item, statuses: updatedStatuses } : item
-      )
-    );
-
-    saveUpdateItem(_id, {
+    await saveUpdateItem(_id, {
       statuses: updatedStatuses,
     });
   };
 
   //אישור הצעות והכנסה לרשימת קניות
-  const approveSuggestion = (_id) => {
+  const approveSuggestion = async (_id) => {
     if (!permissions.canApproveProduct) return;
 
     const item = items.find((item) => item._id === _id);
     if (!item) return;
 
-    const lastStatus = item.statuses[item.statuses.length - 1];
+    const lastStatus = item.statuses.at(-1);
 
     if (lastStatus !== "system_suggested" && lastStatus !== "user_suggested") {
       return;
@@ -134,26 +148,20 @@ const deleteItem = async (_id) => {
 
     const updatedStatuses = [...item.statuses, "approved"];
 
-    setItems((prevItems) =>
-      prevItems.map((item) =>
-        item._id === _id ? { ...item, statuses: updatedStatuses } : item
-      )
-    );
-
-    saveUpdateItem(_id, {
+    await saveUpdateItem(_id, {
       statuses: updatedStatuses,
     });
   };
 
   //חזרה למצב הצעה מרשימת הקניות
-  const returnToSuggestion = (_id) => {
+  const returnToSuggestion = async (_id) => {
     if (!permissions.canApproveProduct) return;
 
     const item = items.find((item) => item._id === _id);
     if (!item) return;
 
-    const lastStatus = item.statuses[item.statuses.length - 1];
-    const previousStatus = item.statuses[item.statuses.length - 2];
+    const lastStatus = item.statuses.at(-1);
+    const previousStatus = item.statuses.at(-2);
 
     if (
       lastStatus !== "approved" ||
@@ -165,54 +173,38 @@ const deleteItem = async (_id) => {
 
     const updatedStatuses = item.statuses.slice(0, -1);
 
-    setItems((prevItems) =>
-      prevItems.map((item) =>
-        item._id === _id ? { ...item, statuses: updatedStatuses } : item
-      )
-    );
-
-    saveUpdateItem(_id, {
+    await saveUpdateItem(_id, {
       statuses: updatedStatuses,
     });
   };
 
   //עדכון unit
-  const changeUnit = (_id, selectedUnit) => {
-    if (!permissions.canChangeQuantity) return;
+  const changeUnit = async (_id, selectedUnit) => {
+    const item = items.find((item) => item._id === _id);
 
-    setItems((prevItems) =>
-      prevItems.map((item) =>
-        item._id === _id ? { ...item, unit: selectedUnit } : item
-      )
-    );
-    console.log("Selected unit:", selectedUnit);
-    console.log("Product units:", 
-      items.find(item => item._id === _id)?.productId?.unit
-    );
-    saveUpdateItem(_id, {
+    if (!item || !getItemPermissions(item).canChangeQuantity) return;
+
+    await saveUpdateItem(_id, {
       unit: selectedUnit,
     });
   };
-  const changePackageSize = (_id, selectedPackageSize) => {
-    if (!permissions.canChangeQuantity) return;
-  
-    setItems((prevItems) =>
-      prevItems.map((item) =>
-        item._id === _id
-          ? { ...item, packageSize: selectedPackageSize }
-          : item
-      )
-    );
-  
-    saveUpdateItem(_id, { packageSize: selectedPackageSize });
+  const changePackageSize = async (_id, selectedPackageSize) => {
+    const item = items.find((item) => item._id === _id);
+
+    if (!item || !getItemPermissions(item).canChangeQuantity) return;
+
+    await saveUpdateItem(_id, {
+      packageSize: selectedPackageSize,
+    });
   };
- 
+
   return (
     <div className="shoopping-list">
       <h1>רשימת הקניות</h1>
 
       <ShoppingListItems
         items={items}
+        getItemPermissions={getItemPermissions}
         permissions={permissions}
         onIncrease={(_id) => changeQuantity(_id, 1)}
         onDecrease={(_id) => changeQuantity(_id, -1)}
@@ -225,6 +217,7 @@ const deleteItem = async (_id) => {
         onChangeUnit={changeUnit}
         onChangePackageSize={changePackageSize}
       />
+      {updateError && <p role="alert">{updateError}</p>}
     </div>
   );
 };

@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import "./Item.css";
 
@@ -8,13 +7,14 @@ const Item = ({
   onDecrease,
   onMarkAsInCart,
   onApprove,
+  getItemPermissions,
   onReturnToSuggestion,
   onUpdateNotes,
   onDelete,
   permissions,
   onGetName,
   onChangeUnit,
-  onChangePackageSize
+  onChangePackageSize,
 }) => {
   const statusLabels = {
     system_suggested: "הצעת מערכת",
@@ -26,42 +26,45 @@ const Item = ({
   // הסטטוס הנוכחי והקודם
   const statuses = item.statuses || [];
 
-const currentStatus = statuses[statuses.length - 1];
-const previousStatus = statuses[statuses.length - 2];
+  const currentStatus = statuses[statuses.length - 1];
+  const previousStatus = statuses[statuses.length - 2];
   const [suggesterName, setSuggesterName] = useState("");
   const [approverName, setApproverName] = useState("");
+  const [draftNotes, setDraftNotes] = useState(item.notes || "");
   const hasPreviousSuggestion =
     previousStatus === "system_suggested" ||
     previousStatus === "user_suggested";
+  useEffect(() => {
+    setDraftNotes(item.notes || "");
+  }, [item.notes]);
+  useEffect(() => {
+    let isMounted = true;
 
-    useEffect(() => {
-      let isMounted = true;
-    
-      const fetchNames = async () => {
-        try {
-          setSuggesterName("");
-          setApproverName("");
-    
-          if (item.suggester) {
-            const name = await onGetName(item.suggester);
-            if (isMounted) setSuggesterName(name || "");
-          }
-    
-          if (item.approver) {
-            const name = await onGetName(item.approver);
-            if (isMounted) setApproverName(name || "");
-          }
-        } catch (error) {
-          console.error("Failed to fetch names:", error);
+    const fetchNames = async () => {
+      try {
+        setSuggesterName("");
+        setApproverName("");
+
+        if (item.suggester) {
+          const name = await onGetName(item.suggester);
+          if (isMounted) setSuggesterName(name || "");
         }
-      };
-    
-      fetchNames();
-    
-      return () => {
-        isMounted = false;
-      };
-    }, [item.suggester, item.approver, onGetName]);
+
+        if (item.approver) {
+          const name = await onGetName(item.approver);
+          if (isMounted) setApproverName(name || "");
+        }
+      } catch (error) {
+        console.error("Failed to fetch names:", error);
+      }
+    };
+
+    fetchNames();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [item.suggester, item.approver, onGetName]);
   return (
     <div className="item">
       <h3>{item.productName}</h3>
@@ -70,9 +73,7 @@ const previousStatus = statuses[statuses.length - 2];
       {permissions.canApproveProduct &&
         (currentStatus === "system_suggested" ||
           currentStatus === "user_suggested") && (
-          <button onClick={() => onApprove(item._id)}>
-            הוספה לרשימה
-          </button>
+          <button onClick={() => onApprove(item._id)}>הוספה לרשימה</button>
         )}
 
       {/* החזרה למצב הצעה */}
@@ -108,86 +109,101 @@ const previousStatus = statuses[statuses.length - 2];
 
       {/* מחיקה */}
       {permissions.canDeleteProduct && (
-        <button onClick={() => onDelete(item._id)}>
-          מחיקה
-        </button>
+        <button onClick={() => onDelete(item._id)}>מחיקה</button>
       )}
 
-      <h3>
-        {statusLabels[currentStatus] || "סטטוס לא ידוע"}
-      </h3>
+      <h3>{statusLabels[currentStatus] || "סטטוס לא ידוע"}</h3>
 
       <p>כמות: {item.quantity}</p>
 
       {item.productId?.packageSizes?.length > 0 && (
-  <div>
-    <label>גודל אריזה:</label>
+        <div>
+          <label>גודל אריזה:</label>
 
-    <select
-      value={item.packageSize?.name || ""}
-      onChange={(e) => {
-        const selectedPackageSize = item.productId.packageSizes.find(
-          (packageSize) => packageSize.name === e.target.value
-        );
+          <select
+            value={item.packageSize?.name || ""}
+            onChange={(e) => {
+              const selectedPackageSize = item.productId.packageSizes.find(
+                (packageSize) => packageSize.name === e.target.value
+              );
 
-        if (selectedPackageSize) {
-          onChangePackageSize(item._id, selectedPackageSize);
-        }
-      }}
-      disabled={!permissions.canChangeQuantity}
-    >
-      {item.productId.packageSizes.map((packageSize) => (
-        <option key={packageSize.name} value={packageSize.name}>
-          {packageSize.name}
-        </option>
-      ))}
-    </select>
-  </div>
-)}
+              if (selectedPackageSize) {
+                onChangePackageSize(item._id, selectedPackageSize);
+              }
+            }}
+            disabled={!permissions.canChangeQuantity}
+          >
+            {item.productId.packageSizes.map((packageSize) => (
+              <option key={packageSize.name} value={packageSize.name}>
+                {packageSize.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
-{item.productId?.unit?.length > 0 && (
-  <div>
-    <label>יחידת מידה:</label>
+      {item.productId?.unit?.length > 0 && (
+        <div>
+          <label>יחידת מידה:</label>
 
-    <select
-      value={item.unit?.name || ""}
-      onChange={(e) => {
-        const selectedUnit = item.productId.unit.find(
-          (unit) => unit.name === e.target.value
-        );
+          <select
+            value={item.unit?.name || ""}
+            onChange={(e) => {
+              const selectedUnit = item.productId.unit.find(
+                (unit) => unit.name === e.target.value
+              );
 
-        if (selectedUnit) {
-          onChangeUnit(item._id, selectedUnit);
-        }
-      }}
-      disabled={!permissions.canChangeQuantity}
-    >
-      {item.productId.unit.map((unit) => (
-        <option key={unit.name} value={unit.name}>
-          {unit.name}
-        </option>
-      ))}
-    </select>
-  </div>
-)}
-  
+              if (selectedUnit) {
+                onChangeUnit(item._id, selectedUnit);
+              }
+            }}
+            disabled={!permissions.canChangeQuantity}
+          >
+            {item.productId.unit.map((unit) => (
+              <option key={unit.name} value={unit.name}>
+                {unit.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       {/* הערות */}
       <label>הערות:</label>
 
       {permissions.canEditNotes ? (
         <textarea
-          value={item.notes || ""}
-          onChange={(e) => onUpdateNotes(item._id, e.target.value)}
+          value={draftNotes}
+          onChange={(e) => setDraftNotes(e.target.value)}
+          onBlur={async () => {
+            const notesToSave = draftNotes.trim();
+        
+        
+            if (notesToSave === (item.notes || "")) {
+                setDraftNotes(notesToSave);
+                return;
+            }
+        
+        
+            const success = await onUpdateNotes(
+                item._id,
+                notesToSave
+            );
+        
+        
+            if (!success) {
+                setDraftNotes(item.notes || "");
+            }
+        }}
           placeholder="הוספת הערה..."
         />
       ) : (
         <p>{item.notes || "אין הערות"}</p>
       )}
 
-{suggesterName && <h3>מציע: {suggesterName}</h3>}
+      {suggesterName && <h3>מציע: {suggesterName}</h3>}
 
-{approverName && <h3>אישר: {approverName}</h3>}
+      {approverName && <h3>אישר: {approverName}</h3>}
     </div>
   );
 };

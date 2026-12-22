@@ -9,6 +9,7 @@ const ShoppingListItems = ({
     onApprove,
     onReturnToSuggestion,
     permissions,
+    getItemPermissions,
     onUpdateNotes,
     onDelete,
     onGetName,
@@ -30,7 +31,8 @@ const ShoppingListItems = ({
                 <Item
                     key={item._id}
                     item={item}
-                    permissions={permissions}
+                    permissions={getItemPermissions(item)}
+                    getItemPermissions={getItemPermissions}
                     onIncrease={onIncrease}
                     onDecrease={onDecrease}
                     onMarkAsInCart={onMarkAsInCart}

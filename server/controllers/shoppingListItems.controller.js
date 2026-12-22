@@ -72,7 +72,11 @@ async function approveShoppingListItem(req, res, next) {
     }
 
     const itemObjectId = new mongoose.Types.ObjectId(itemId);
-    const listFilter = { _id: listId, householdId: req.householdId };
+    const listFilter = {
+      _id: listId,
+      householdId: req.householdId,
+      type: { $in: ['current_week', 'special'] },
+  };
     const visibleItem = {
       _id: itemObjectId,
       $or: [
