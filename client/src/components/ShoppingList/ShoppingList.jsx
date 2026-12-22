@@ -1,8 +1,10 @@
 import {
   updateShoppingListItem,
   removeShoppingListItem,
+  addShoppingListItem,
 } from "../../services/shoppingListService";
 import ShoppingListItems from "./components/ShoppingListItem/ShoppingListItems";
+import AddProductAndSearch from "./components/AddProductAndSearch/AddProductAndSearch";
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
 import "./ShoppingList.css";
@@ -15,9 +17,7 @@ const ShoppingList = ({ list }) => {
   const { selectedHousehold } = useHousehold();
   const listId = list._id;
 
-  const role = user?.householdList?.find(
-    (h) => h.householdId === selectedHousehold?.householdId
-  )?.role;
+  const role = selectedHousehold?.role;
 
   const permissions = getPermissions(list.type, role);
   const getItemPermissions = (item) => {
@@ -41,10 +41,10 @@ const ShoppingList = ({ list }) => {
         prevItems.map((item) =>
           item._id === itemId
             ? {
-                ...item,
-                ...updatedItem,
-                productId: item.productId,
-              }
+              ...item,
+              ...updatedItem,
+              productId: item.productId,
+            }
             : item
         )
       );
@@ -56,6 +56,31 @@ const ShoppingList = ({ list }) => {
 
       return false;
     }
+  };
+
+  const addItem = async (product, draftItem) => {
+    if (!permissions.canRequestProduct) {
+      throw new Error("אין הרשאה להוסיף מוצר לרשימה");
+    }
+
+    const newItem = await addShoppingListItem(
+      listId,
+      {
+        productId: product._id,
+        quantity: draftItem.quantity,
+        unit: draftItem.unit.name,
+        notes: draftItem.notes
+      },
+      token
+    );
+
+    setItems(prevItems => [
+      ...prevItems,
+      {
+        ...newItem,
+        productId: product
+      }
+    ]);
   };
 
   //קבלת שם משתמש
@@ -202,6 +227,10 @@ const ShoppingList = ({ list }) => {
     <div className="shoopping-list">
       <h1>רשימת הקניות</h1>
 
+      {permissions.canRequestProduct && (
+        <AddProductAndSearch onAddProduct={addItem} />
+      )}
+
       <ShoppingListItems
         items={items}
         getItemPermissions={getItemPermissions}
@@ -217,6 +246,13 @@ const ShoppingList = ({ list }) => {
         onChangeUnit={changeUnit}
         onChangePackageSize={changePackageSize}
       />
+
+      {permissions.canFinishCheckout && (
+        <button type="button">
+          סיימתי קניות
+        </button>
+      )}
+
       {updateError && <p role="alert">{updateError}</p>}
     </div>
   );

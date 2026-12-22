@@ -3,7 +3,6 @@ import { useAuth } from "../../context/AuthContext";
 import { useHousehold } from "../../context/HouseholdContext";
 import { getCurrentHouseholdLists } from "../../services/shoppingListService";
 import ShoppingList from "../../components/ShoppingList/ShoppingList";
-import AddProductAndSearch from "../../components/ShoppingList/components/AddProductAndSearch/AddProductAndSearch";
 
 const CurrentShoppingList = () => {
   const { token } = useAuth();
@@ -21,7 +20,7 @@ const CurrentShoppingList = () => {
         setError("");
 
         const response = await getCurrentHouseholdLists(householdId, token);
-              console.log(response)
+        console.log(response)
         setShoppingList(response[0] || null);
       } catch (error) {
         console.error("Failed to fetch current shopping list:", error);
@@ -54,9 +53,7 @@ const CurrentShoppingList = () => {
 
   return (
     <>
-      <AddProductAndSearch />
       <ShoppingList list={shoppingList} />
-      <button>סיימתי קניות</button>
     </>
   );
 };

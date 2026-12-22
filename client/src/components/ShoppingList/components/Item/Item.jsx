@@ -3,6 +3,7 @@ import "./Item.css";
 
 const Item = ({
   item,
+  mode = "edit",
   onIncrease,
   onDecrease,
   onMarkAsInCart,
@@ -16,6 +17,16 @@ const Item = ({
   onChangeUnit,
   onChangePackageSize,
 }) => {
+
+  const isAddMode = mode === "add";
+
+  const canChangeQuantity =
+    isAddMode || permissions?.canChangeQuantity;
+
+  const canEditNotes =
+    isAddMode || permissions?.canEditNotes;
+
+
   const statusLabels = {
     system_suggested: "הצעת מערכת",
     user_suggested: "הצעת משתמש",
@@ -38,6 +49,9 @@ const Item = ({
     setDraftNotes(item.notes || "");
   }, [item.notes]);
   useEffect(() => {
+
+    if (isAddMode) return;
+
     let isMounted = true;
 
     const fetchNames = async () => {
@@ -64,20 +78,20 @@ const Item = ({
     return () => {
       isMounted = false;
     };
-  }, [item.suggester, item.approver, onGetName]);
+  }, [isAddMode, item.suggester, item.approver, onGetName]);
   return (
     <div className="item">
       <h3>{item.productName}</h3>
 
       {/* אישור הצעה */}
-      {permissions.canApproveProduct &&
+      {!isAddMode && permissions.canApproveProduct &&
         (currentStatus === "system_suggested" ||
           currentStatus === "user_suggested") && (
           <button onClick={() => onApprove(item._id)}>הוספה לרשימה</button>
         )}
 
       {/* החזרה למצב הצעה */}
-      {permissions.canApproveProduct &&
+      {!isAddMode && permissions.canApproveProduct &&
         currentStatus === "approved" &&
         hasPreviousSuggestion && (
           <button onClick={() => onReturnToSuggestion(item._id)}>
@@ -86,15 +100,19 @@ const Item = ({
         )}
 
       {/* הוספה לעגלה או ביטול */}
-      {permissions.canMarkInCart &&
-        (currentStatus === "approved" || currentStatus === "in_cart") && (
+      {!isAddMode &&
+        permissions.canMarkInCart &&
+        (currentStatus === "approved" ||
+          currentStatus === "in_cart") && (
           <button onClick={() => onMarkAsInCart(item._id)}>
-            {currentStatus === "in_cart" ? "ביטול מהעגלה" : "הוספה לעגלה"}
+            {currentStatus === "in_cart"
+              ? "ביטול מהעגלה"
+              : "הוספה לעגלה"}
           </button>
         )}
 
       {/* שינוי כמות */}
-      {permissions.canChangeQuantity && (
+      {canChangeQuantity && (
         <>
           <button onClick={() => onIncrease(item._id)}>+</button>
 
@@ -108,11 +126,13 @@ const Item = ({
       )}
 
       {/* מחיקה */}
-      {permissions.canDeleteProduct && (
+      {!isAddMode && permissions.canDeleteProduct && (
         <button onClick={() => onDelete(item._id)}>מחיקה</button>
       )}
 
-      <h3>{statusLabels[currentStatus] || "סטטוס לא ידוע"}</h3>
+      {!isAddMode && (
+        <h3>{statusLabels[currentStatus] || "סטטוס לא ידוע"}</h3>
+      )}
 
       <p>כמות: {item.quantity}</p>
 
@@ -131,7 +151,7 @@ const Item = ({
                 onChangePackageSize(item._id, selectedPackageSize);
               }
             }}
-            disabled={!permissions.canChangeQuantity}
+            disabled={!canChangeQuantity}
           >
             {item.productId.packageSizes.map((packageSize) => (
               <option key={packageSize.name} value={packageSize.name}>
@@ -157,7 +177,7 @@ const Item = ({
                 onChangeUnit(item._id, selectedUnit);
               }
             }}
-            disabled={!permissions.canChangeQuantity}
+            disabled={!canChangeQuantity}
           >
             {item.productId.unit.map((unit) => (
               <option key={unit.name} value={unit.name}>
@@ -171,39 +191,51 @@ const Item = ({
       {/* הערות */}
       <label>הערות:</label>
 
-      {permissions.canEditNotes ? (
+      {canEditNotes ? (
         <textarea
-          value={draftNotes}
-          onChange={(e) => setDraftNotes(e.target.value)}
+          value={isAddMode ? (item.notes || "") : draftNotes}
+
+          onChange={(e) => {
+            if (isAddMode) {
+              onUpdateNotes(item._id, e.target.value);
+            } else {
+              setDraftNotes(e.target.value);
+            }
+          }}
+
           onBlur={async () => {
+            if (isAddMode) return;
+
             const notesToSave = draftNotes.trim();
-        
-        
+
             if (notesToSave === (item.notes || "")) {
-                setDraftNotes(notesToSave);
-                return;
+              setDraftNotes(notesToSave);
+              return;
             }
-        
-        
+
             const success = await onUpdateNotes(
-                item._id,
-                notesToSave
+              item._id,
+              notesToSave
             );
-        
-        
+
             if (!success) {
-                setDraftNotes(item.notes || "");
+              setDraftNotes(item.notes || "");
             }
-        }}
+          }}
+
           placeholder="הוספת הערה..."
         />
       ) : (
         <p>{item.notes || "אין הערות"}</p>
       )}
 
-      {suggesterName && <h3>מציע: {suggesterName}</h3>}
+      {!isAddMode && suggesterName && (
+        <h3>מציע: {suggesterName}</h3>
+      )}
 
-      {approverName && <h3>אישר: {approverName}</h3>}
+      {!isAddMode && approverName && (
+        <h3>אישר: {approverName}</h3>
+      )}
     </div>
   );
 };

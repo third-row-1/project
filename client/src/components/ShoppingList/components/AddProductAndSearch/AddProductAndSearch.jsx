@@ -4,7 +4,7 @@ import { useAuth } from "../../../../context/AuthContext";
 import { getAllProducts } from "../../../../services/productsService";
 import AddProductPopup from "./AddProductPopup";
 
-const AddProductAndSearch = () => {
+const AddProductAndSearch = ({ onAddProduct }) => {
   const { token } = useAuth();
 
   const [productsDatabase, setProductsDatabase] = useState([]);
@@ -57,6 +57,13 @@ const AddProductAndSearch = () => {
     );
   });
 
+
+  const handleConfirm = async (draftItem) => {
+    await onAddProduct(selectedProduct, draftItem);
+
+    setSelectedProduct(null);
+  };
+
   return (
     <div className="search-container">
       <input
@@ -101,6 +108,7 @@ const AddProductAndSearch = () => {
         <AddProductPopup
           product={selectedProduct}
           onClose={() => setSelectedProduct(null)}
+          onConfirm={handleConfirm}
         />
       )}
     </div>
