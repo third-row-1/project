@@ -89,7 +89,7 @@ async function approveShoppingListItem(req, res, next) {
         items: {
           $elemMatch: {
             ...visibleItem,
-            status: { $in: ['user_suggested', 'system_suggested'] },
+            statuses: { $in: ['user_suggested', 'system_suggested'] },
           },
         },
       },
@@ -107,25 +107,13 @@ async function approveShoppingListItem(req, res, next) {
                       $mergeObjects: [
                         '$$item',
                         {
-                          status: 'approved',
                           approver: userId,
                           statuses: {
                             $concatArrays: [
-                              {
-                                $cond: [
-                                  {
-                                    $gt: [
-                                      { $size: { $ifNull: ['$$item.statuses', []] } },
-                                      0,
-                                    ],
-                                  },
-                                  '$$item.statuses',
-                                  ['$$item.status'],
-                                ],
-                              },
-                              ['approved'],
-                            ],
-                          },
+                                '$$item.statuses',
+                                ['approved']
+                            ]
+                        },
                         },
                       ],
                     },
