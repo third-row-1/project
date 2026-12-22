@@ -19,10 +19,24 @@ async function saveCheckoutHistory({ listId, householdId }) {
       throw new AppError('Shopping list not found.', 404, 'LIST_NOT_FOUND');
     }
 
-    const purchasedItems = list.items.filter((item) => {
-      const currentStatus = item.statuses?.at(-1) ?? item.status;
-      return currentStatus === 'in_cart';
-    });
+   const cartItems = list.items.filter((item) => {
+  const currentStatus = item.statuses?.at(-1) ?? item.status;
+  return currentStatus === 'in_cart';
+});
+
+if (cartItems.length === 0) {
+  throw new AppError('The cart is empty.', 400, 'EMPTY_CART');
+}
+
+const purchasedItems = cartItems.filter((item) => item.checkedOutAt == null);
+
+if (purchasedItems.length === 0) {
+  throw new AppError(
+    'These cart items were already checked out.',
+    409,
+    'CHECKOUT_ALREADY_PROCESSED'
+  );
+}
 
     if (purchasedItems.length === 0) {
       throw new AppError('The cart is empty.', 400, 'EMPTY_CART');
@@ -86,6 +100,21 @@ async function saveCheckoutHistory({ listId, householdId }) {
       },
     }));
 
+    const purchasedItemIds = purchasedItems.map((item) => item._id);
+
+await ShoppingList.updateOne(
+  { _id: listId, householdId },
+  { $set: { 'items.$[purchased].checkedOutAt': purchaseDate } },
+  {
+    arrayFilters: [
+      {
+        'purchased._id': { $in: purchasedItemIds },
+        'purchased.checkedOutAt': null,
+      },
+    ],
+    session,
+  }
+);
     await PurchaseHistory.bulkWrite(operations, { session });
 
     return {
