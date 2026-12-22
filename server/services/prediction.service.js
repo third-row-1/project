@@ -30,6 +30,9 @@ function CalculationOfANewConsumptionRate(product, currentDate) {
 function CalculatingANewTimeInterval(product, currentDate) {
     const previousDate = product.previousDate;
     const timeInterval = (currentDate - previousDate) / (1000 * 60 * 60 * 24);
+    if (timeInterval <= 0) {
+        throw new Error('Invalid time interval');
+    }
     return timeInterval;
 }
 
@@ -64,12 +67,11 @@ async function UpdateOfPreviousQuantityAndPreviousDate(product, currentDate) {
     }
 
     const item = shoppingList.items.find(
-        item => item.productId.equals(product._id.productId)
+        item =>
+            item.productId.equals(product._id.productId) &&
+            item.statuses?.at(-1) === 'in_cart'
     );
-
-    if (!item) {
-        throw new Error('Product not found in shopping list');
-    }
+    if (!item) { throw new Error('Product not found in cart') }
     product.previousQuantity = item.quantity;
     product.previousDate = currentDate;
 }
@@ -81,7 +83,20 @@ async function updatePurchaseHistory(productId, householdId) {
         '_id.productId': productId,
         '_id.householdId': householdId
     });
-    if (!product) { UpdateOfPreviousQuantityAndPreviousDate(product) }
+    if (!product) {
+        const newProduct = new purchaseHistory({
+            _id: {
+                productId: productId,
+                householdId: householdId
+            }
+        });
+        await UpdateOfPreviousQuantityAndPreviousDate(
+            newProduct,
+            currentDate
+        );
+        await newProduct.save();
+        return newProduct;
+    }
 
     // חישוב קצב צריכה חדש:
     const consumptionRate = CalculationOfANewConsumptionRate(product, currentDate)
