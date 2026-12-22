@@ -1,6 +1,6 @@
 const express = require('express');
 const notImplemented = require('../middleware/notImplemented.js');
-const { postHousehold, getAllHouseholds, invaiteUser, leaveAndDeleteHousehold, leaveHousehold, accept, deleteinvite, permissions, removeHouseholdMember } = require('../controllers/households.controller.js');
+const {postHousehold, getAllHouseholds, invaiteUser, leaveAndDeleteHousehold, leaveHousehold, accept, deleteinvite, permissions, removeHouseholdMember } = require('../controllers/households.controller.js');
 const auth = require('../middleware/auth.middleware.js');
 
 const router = express.Router();
