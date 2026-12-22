@@ -9,17 +9,17 @@ const UpdatePersonalDetails = () => {
 
   const [userName, setUserName] = useState(user?.userName || "");
 
-  const [currentPassword, setCurrentPassword] = useState("");
+  const [oldPassword, setoldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
   const [nameError, setNameError] = useState("");
-  const [currentPasswordError, setCurrentPasswordError] = useState("");
+  const [oldPasswordError, setoldPasswordError] = useState("");
   const [newPasswordError, setNewPasswordError] = useState("");
   const [confirmPasswordError, setConfirmPasswordError] = useState("");
   const [passwordError, setPasswordError] = useState("");
 
-  console.log(user,"88888888888888888888888")
+
   async function handleUpdateName(e) {
     e.preventDefault();
 
@@ -41,15 +41,15 @@ const UpdatePersonalDetails = () => {
   async function handleUpdatePassword(e) {
     e.preventDefault();
 
-    setCurrentPasswordError("");
+    setoldPasswordError("");
     setNewPasswordError("");
     setConfirmPasswordError("");
     setPasswordError("");
 
     let hasError = false;
 
-    if (!currentPassword) {
-        setCurrentPasswordError("שדה חובה");
+    if (!oldPassword) {
+        setoldPasswordError("שדה חובה");
         hasError = true;
       }
       if (!newPassword) {
@@ -70,15 +70,16 @@ const UpdatePersonalDetails = () => {
       }
     
     try {
+        console.log("Token from context exists:", !!token);
       await changePassword(
         {
-            currentPassword,
+            oldPassword,
             newPassword,
         },
         token
       );
 
-      setCurrentPassword("");
+      setoldPassword("");
       setNewPassword("");
       setConfirmPassword("");
 
@@ -90,7 +91,7 @@ const UpdatePersonalDetails = () => {
         error.message?.toLowerCase().includes("incorrect") ||
         error.message?.toLowerCase().includes("wrong")
       ) {
-        setCurrentPasswordError("הסיסמה הנוכחית אינה נכונה");
+        setoldPasswordError("הסיסמה הנוכחית אינה נכונה");
       } else {
         setPasswordError("אירעה שגיאה בעדכון הסיסמה");
       }
@@ -125,14 +126,14 @@ const UpdatePersonalDetails = () => {
             <label>סיסמה נוכחית</label>
             <input
               type="password"
-              value={currentPassword}
+              value={oldPassword}
               onChange={(e) => {
-                setCurrentPassword(e.target.value);
-                setCurrentPasswordError("");
+                setoldPassword(e.target.value);
+                setoldPasswordError("");
               }}
             />
-            {currentPasswordError && (
-              <p className="error-message">{currentPasswordError}</p>
+            {oldPasswordError && (
+              <p className="error-message">{oldPasswordError}</p>
             )}
           </div>
 

@@ -6,6 +6,8 @@ import '../../styles/AuthForm.css';
 import logo from '../../assets/nerd-cart-logo.png';
 
 
+
+
 function Login() {
     const navigate = useNavigate();
     const { login: loginToContext } = useAuth();
@@ -16,10 +18,13 @@ function Login() {
     const [formError, setFormError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
 
+
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 
     const validate = () => {
         let valid = true;
+
 
         if (!email.trim()) {
             setEmailError('יש להזין כתובת מייל');
@@ -31,6 +36,7 @@ function Login() {
             setEmailError('');
         }
 
+
         if (!password.trim()) {
             setPasswordError('יש להזין סיסמה');
             valid = false;
@@ -38,19 +44,26 @@ function Login() {
             setPasswordError('');
         }
 
+
         return valid;
     };
+
 
     const handleLogin = async (e) => {
         e.preventDefault();
 
+
         setFormError('');
+
 
         if (!validate()) {
             return;
         }
 
+
         setIsLoading(true);
+
+
 
 
         try {
@@ -59,13 +72,16 @@ function Login() {
                 password
             });
 
+
             const { user, token } = data;
 
+
             loginToContext(user, token);
-            navigate('/shopping-list');
+            navigate('/current-shopping-list');
         }
         catch (err) {
             console.error('Login error:', err);
+
 
             if (err.status === 401) {
                 setFormError('אימייל או סיסמה שגויים');
@@ -77,6 +93,7 @@ function Login() {
             setIsLoading(false);
         }
     };
+
 
     return (
         <main className="auth-page">
@@ -105,18 +122,24 @@ function Login() {
                     />
                     {passwordError && (<label className="error-label">{passwordError}</label>)}
 
+
                     <NavLink to="/forgotPassword">שכחתי סיסמה</NavLink>
+
 
                     <button type="submit" className="full-button" disabled={isLoading}>
                         {isLoading ? 'מתחבר...' : 'התחברות'}
                     </button>
 
 
+
+
                 </form>
+
 
                 {formError && (
                     <label className="error-label">{formError}</label>
                 )}
+
 
                 <p className="auth-footer">
                     עוד לא נרשמת? <NavLink to="/register">הרשמה כאן</NavLink>
@@ -125,5 +148,6 @@ function Login() {
         </main>
     );
 }
+
 
 export default Login;
