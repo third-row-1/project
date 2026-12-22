@@ -18,11 +18,10 @@ async function saveCheckoutHistory({ listId, householdId }) {
     if (!list) {
       throw new AppError('Shopping list not found.', 404, 'LIST_NOT_FOUND');
     }
-
-   const cartItems = list.items.filter((item) => {
-  const currentStatus = item.statuses?.at(-1) ?? item.status;
-  return currentStatus === 'in_cart';
-});
+    const cartItems = list.items.filter((item) => {
+      const currentStatus = item.statuses?.at(-1);
+      return currentStatus === 'in_cart';
+  });
 
 if (cartItems.length === 0) {
   throw new AppError('The cart is empty.', 400, 'EMPTY_CART');

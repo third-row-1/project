@@ -54,7 +54,9 @@ const typedListMember = requireHouseholdRole([], validatedHouseholdId);
 const specialListAdmin = requireHouseholdRole([ROLES.ADMIN], validatedHouseholdId);
 
 router.get('/households/:householdId/lists', auth, requireHouseholdMember, getShoppingList);
+// שליפת רשימת קניות לפי סוג.
 router.get('/households/:householdId/lists/by-type/:type', typedListMember, getListsByType);
+
 router.post('/households/:householdId/lists', auth, requireHouseholdAdmin, postShoppingList);
 router.post('/households/:householdId/lists/special', specialListAdmin, postSpecialShoppingList);
 router.post('/households/:householdId/smart-list/refresh', auth, requireHouseholdAdmin, notImplemented);
@@ -62,15 +64,19 @@ router.post('/households/:householdId/smart-list/refresh', auth, requireHousehol
 router.get('/lists/:listId', auth, listMember, notImplemented);
 router.patch('/lists/:listId', auth, listAdmin, notImplemented);
 router.delete('/lists/:listId', auth, listAdmin, deleteShoppingList);
+// מחיקת מוצר בודד
 router.delete('/lists/:listId/items/:itemId', listMember, removeShoppingListItem);
 
 router.post('/lists/:listId/items', auth, listMember, postShoppingListItem);
+// עדכון מוצר בודד
 router.patch('/lists/:listId/items/:itemId', listMember, patchShoppingListItem);
+
 router.patch('/lists/:listId/items/:itemId/approve', auth, listAdmin, approveShoppingListItem);
-router.patch(
-  '/lists/:listId/items/:itemId/cart',
-  listMember,
-  patchShoppingListItemCart
-);
+//הוספה לעגלה-סימון
+// router.patch(
+//   '/lists/:listId/items/:itemId/cart',
+//   listAdmin,
+//   patchShoppingListItemCart
+// );
 
 module.exports = router;

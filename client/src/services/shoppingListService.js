@@ -1,4 +1,4 @@
-import { get, getById, post, patch, deleteRequest } from './api';
+import { get, getById, post, patch, deleteRequest  } from './api';
 
 // export function getHouseholdLists(householdId) {
 //     return get(`/households/${householdId}/lists`);
@@ -32,6 +32,8 @@ export function getListById(listId) {
 // }
 
 
+
+
 export function deleteList(listId, token) {
     return deleteRequest(`/lists/${listId}`, token);
 }
@@ -46,3 +48,13 @@ export function createSpecialList(householdId, name, token) {
 // export function checkoutList(listId) {
 //     return post(`/lists/${listId}/checkout`);
 // }
+
+
+// עדכון מוצר בודד מתוך הרשימה
+export function updateShoppingListItem(listId, itemId, data, token) {
+    return patch(`/lists/${listId}/items/${itemId}`, data, token);
+}
+// מחיקת מוצר בודד מתוך רשימה
+  export const removeShoppingListItem = (listId, itemId, token) => {
+    return deleteRequest(`/lists/${listId}/items/${itemId}`, token);
+  };

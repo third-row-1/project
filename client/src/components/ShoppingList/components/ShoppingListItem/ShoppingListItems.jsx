@@ -9,10 +9,12 @@ const ShoppingListItems = ({
     onApprove,
     onReturnToSuggestion,
     permissions,
+    getItemPermissions,
     onUpdateNotes,
     onDelete,
     onGetName,
-    onChangeUnit
+    onChangeUnit,
+    onChangePackageSize
 }) => {
     if (!items || items.length === 0) {
         return (
@@ -29,7 +31,8 @@ const ShoppingListItems = ({
                 <Item
                     key={item._id}
                     item={item}
-                    permissions={permissions}
+                    permissions={getItemPermissions(item)}
+                    getItemPermissions={getItemPermissions}
                     onIncrease={onIncrease}
                     onDecrease={onDecrease}
                     onMarkAsInCart={onMarkAsInCart}
@@ -39,6 +42,7 @@ const ShoppingListItems = ({
                     onDelete={onDelete}
                     onGetName={onGetName}
                     onChangeUnit={onChangeUnit}
+                    onChangePackageSize={onChangePackageSize}
                 />
             ))}
         </div>

@@ -1,8 +1,8 @@
-const mongoose = require('mongoose');
-const Household = require('../models/household.model.js');
-const Product = require('../models/product.model.js');
-const ShoppingList = require('../models/shoppingList.model.js');
-const { AppError } = require('../middleware/error.middleware.js');
+const mongoose = require("mongoose");
+const Household = require("../models/household.model.js");
+const Product = require("../models/product.model.js");
+const ShoppingList = require("../models/shoppingList.model.js");
+const { AppError } = require("../middleware/error.middleware.js");
 
 async function addItemToList({
   listId,
@@ -14,17 +14,17 @@ async function addItemToList({
   notes,
 }) {
   if (!mongoose.isObjectIdOrHexString(listId)) {
-    throw new AppError('Invalid list ID.', 400, 'INVALID_LIST_ID');
+    throw new AppError("Invalid list ID.", 400, "INVALID_LIST_ID");
   }
 
   if (!mongoose.isObjectIdOrHexString(productId)) {
-    throw new AppError('Invalid product ID.', 400, 'INVALID_ID');
+    throw new AppError("Invalid product ID.", 400, "INVALID_ID");
   }
 
-  const list = await ShoppingList.findById(listId).select('householdId').lean();
+  const list = await ShoppingList.findById(listId).select("householdId").lean();
 
   if (!list) {
-    throw new AppError('Shopping list not found.', 404, 'LIST_NOT_FOUND');
+    throw new AppError("Shopping list not found.", 404, "LIST_NOT_FOUND");
   }
 
   const membership = await Household.exists({
@@ -34,46 +34,45 @@ async function addItemToList({
 
   if (!membership) {
     throw new AppError(
-      'Access to this shopping list is forbidden.',
+      "Access to this shopping list is forbidden.",
       403,
-      'LIST_ACCESS_DENIED'
+      "LIST_ACCESS_DENIED"
     );
   }
 
   const isAdmin = householdList.some(
     (entry) =>
       String(entry.householdId) === String(list.householdId) &&
-      entry.role === 'admin'
+      entry.role === "admin"
   );
 
   const product = await Product.findById(productId)
-    .select('productName unit')
+    .select("productName unit")
     .lean();
 
   if (!product) {
-    throw new AppError('Product not found.', 404, 'PRODUCT_NOT_FOUND');
+    throw new AppError("Product not found.", 404, "PRODUCT_NOT_FOUND");
   }
-
-  const selectedUnit = Array.isArray(product.unit)
-    ? product.unit.find((option) => option?.name === unit)
-    : undefined;
+  const selectedUnit = product.unit.find(
+    (option) => option.name === unit
+);
 
   if (!selectedUnit) {
     throw new AppError(
-      'Unit is not available for this product.',
+      "Unit is not available for this product.",
       400,
-      'INVALID_UNIT'
+      "INVALID_UNIT"
     );
   }
 
-  const initialStatus = isAdmin ? 'approved' : 'user_suggested';
+  const initialStatus = isAdmin ? "approved" : "user_suggested";
 
   const item = {
     _id: new mongoose.Types.ObjectId(),
     productId: product._id,
     productName: product.productName,
-   status: initialStatus,
-statuses: [initialStatus],
+
+    statuses: [initialStatus],
     suggester: userId,
     approver: isAdmin ? userId : null,
     quantity,
@@ -88,7 +87,7 @@ statuses: [initialStatus],
   );
 
   if (result.matchedCount === 0) {
-    throw new AppError('Shopping list not found.', 404, 'LIST_NOT_FOUND');
+    throw new AppError("Shopping list not found.", 404, "LIST_NOT_FOUND");
   }
 
   return item;
@@ -105,9 +104,9 @@ function getEditableItemFilter({ itemId, userId, membership }) {
     ],
   };
 
-  if (membership.role !== 'admin') {
+  if (membership.role !== "admin") {
     filter.suggester = userId;
-    filter.status = 'user_suggested';
+    filter.statuses = ["user_suggested"];
   }
 
   return filter;
@@ -122,75 +121,199 @@ async function updateShoppingListItem({
   changes,
 }) {
   if (!mongoose.isObjectIdOrHexString(listId)) {
-    throw new AppError('Invalid list ID.', 400, 'INVALID_LIST_ID');
+    throw new AppError("Invalid list ID.", 400, "INVALID_LIST_ID");
   }
 
   if (!mongoose.isObjectIdOrHexString(itemId)) {
-    throw new AppError('Invalid item ID.', 400, 'INVALID_ITEM_ID');
+    throw new AppError("Invalid item ID.", 400, "INVALID_ITEM_ID");
   }
 
   const itemFilter = getEditableItemFilter({ itemId, userId, membership });
+
   const editFilter = {
     _id: listId,
     householdId,
+    type: { $in: ['current_week', 'special'] },
     items: { $elemMatch: itemFilter },
-  };
+};
 
   const editableList = await ShoppingList.findOne(editFilter)
     .select({ items: { $elemMatch: itemFilter } })
     .lean();
 
   if (!editableList?.items?.length) {
-    throw new AppError('Item cannot be edited.', 403, 'ITEM_EDIT_DENIED');
+    throw new AppError("Item cannot be edited.", 403, "ITEM_EDIT_DENIED");
   }
 
   const item = editableList.items[0];
   const fieldsToSet = {};
 
+  // עדכון כמות
   if (changes.quantity !== undefined) {
-    fieldsToSet['items.$.quantity'] = changes.quantity;
+    fieldsToSet["items.$.quantity"] = changes.quantity;
   }
 
-  if (changes.notes !== undefined) {
-    fieldsToSet['items.$.notes'] = changes.notes;
-  }
-
+  // עדכון יחידת מידה
   if (changes.unit !== undefined) {
-    const product = await Product.findById(item.productId).select('unit').lean();
+    const product = await Product.findById(item.productId)
+      .select("unit")
+      .lean();
 
     if (!product) {
-      throw new AppError('Product not found.', 404, 'PRODUCT_NOT_FOUND');
+      throw new AppError("Product not found.", 404, "PRODUCT_NOT_FOUND");
     }
 
-    const selectedUnit = Array.isArray(product.unit)
-      ? product.unit.find((option) => option?.name === changes.unit)
-      : undefined;
+    const selectedUnit = product.unit.find(
+      (option) =>
+        option.name === changes.unit.name && option.value === changes.unit.value
+    );
 
     if (!selectedUnit) {
       throw new AppError(
-        'Unit is not available for this product.',
+        "Unit is not available for this product.",
         400,
-        'INVALID_UNIT'
+        "INVALID_UNIT"
       );
     }
 
-    fieldsToSet['items.$.unit'] = {
+    fieldsToSet["items.$.unit"] = {
       name: selectedUnit.name,
       value: selectedUnit.value,
     };
   }
 
+  // עדכון גודל אריזה
+  if (changes.packageSize !== undefined) {
+    const product = await Product.findById(item.productId)
+      .select("packageSizes")
+      .lean();
+
+    if (!product) {
+      throw new AppError("Product not found.", 404, "PRODUCT_NOT_FOUND");
+    }
+
+    const selectedPackageSize = product.packageSizes.find(
+      (option) =>
+        option.name === changes.packageSize.name &&
+        option.value === changes.packageSize.value
+    );
+
+    if (!selectedPackageSize) {
+      throw new AppError(
+        "Package size is not available for this product.",
+        400,
+        "INVALID_PACKAGE_SIZE"
+      );
+    }
+
+    fieldsToSet["items.$.packageSize"] = {
+      name: selectedPackageSize.name,
+      value: selectedPackageSize.value,
+    };
+  }
+
+  // עדכון הערות
+  if (changes.notes !== undefined) {
+    fieldsToSet["items.$.notes"] = changes.notes;
+  }
+
+  // עדכון היסטוריית סטטוסים
+  if (changes.statuses !== undefined) {
+    if (membership.role !== 'admin') {
+        throw new AppError(
+            'Only admins can change item statuses.',
+            403,
+            'INSUFFICIENT_ROLE'
+        );
+    }
+
+
+    const statuses = item.statuses;
+    const currentStatus = statuses.at(-1);
+    const previousStatus = statuses.at(-2);
+    const requestedStatus = changes.statuses.at(-1);
+
+
+    let expectedStatuses = null;
+
+
+    // אישור הצעה
+    if (
+        ['user_suggested', 'system_suggested'].includes(currentStatus) &&
+        requestedStatus === 'approved'
+    ) {
+        expectedStatuses = [...statuses, 'approved'];
+        fieldsToSet['items.$.approver'] = userId;
+    }
+
+
+    // הוספה לעגלה
+    else if (
+        currentStatus === 'approved' &&
+        requestedStatus === 'in_cart'
+    ) {
+        expectedStatuses = [...statuses, 'in_cart'];
+    }
+
+
+    // הוצאה מהעגלה
+    else if (
+        currentStatus === 'in_cart' &&
+        previousStatus === 'approved' &&
+        requestedStatus === 'approved'
+    ) {
+        expectedStatuses = statuses.slice(0, -1);
+    }
+
+
+    // החזרה למצב הצעה
+    else if (
+        currentStatus === 'approved' &&
+        ['user_suggested', 'system_suggested'].includes(previousStatus) &&
+        requestedStatus === previousStatus
+    ) {
+        expectedStatuses = statuses.slice(0, -1);
+        fieldsToSet['items.$.approver'] = null;
+    }
+
+
+    // בדיקה שהמערך שנשלח מהלקוח אכן תקין
+    if (
+        !expectedStatuses ||
+        expectedStatuses.length !== changes.statuses.length ||
+        !expectedStatuses.every(
+            (status, index) => status === changes.statuses[index]
+        )
+    ) {
+        throw new AppError(
+            'Invalid status transition.',
+            409,
+            'INVALID_STATUS_TRANSITION'
+        );
+    }
+
+
+    editFilter.items.$elemMatch.statuses = statuses;
+    fieldsToSet['items.$.statuses'] = expectedStatuses;
+}
+
+  if (Object.keys(fieldsToSet).length === 0) {
+    throw new AppError("No fields to update.", 400, "EMPTY_ITEM_UPDATE");
+  }
+
   const updatedList = await ShoppingList.findOneAndUpdate(
     editFilter,
     { $set: fieldsToSet },
-    { returnDocument: 'after', runValidators: true }
+    { returnDocument: "after", runValidators: true }
   ).lean();
 
   if (!updatedList) {
-    throw new AppError('Item cannot be edited.', 403, 'ITEM_EDIT_DENIED');
+    throw new AppError("Item cannot be edited.", 403, "ITEM_EDIT_DENIED");
   }
 
-  return updatedList.items.find((entry) => String(entry._id) === String(itemId));
+  return updatedList.items.find(
+    (entry) => String(entry._id) === String(itemId)
+  );
 }
 
 async function deleteShoppingListItem({
@@ -201,29 +324,40 @@ async function deleteShoppingListItem({
   membership,
 }) {
   if (!mongoose.isObjectIdOrHexString(listId)) {
-    throw new AppError('Invalid list ID.', 400, 'INVALID_LIST_ID');
+    throw new AppError("Invalid list ID.", 400, "INVALID_LIST_ID");
   }
 
   if (!mongoose.isObjectIdOrHexString(itemId)) {
-    throw new AppError('Invalid item ID.', 400, 'INVALID_ITEM_ID');
+    throw new AppError("Invalid item ID.", 400, "INVALID_ITEM_ID");
   }
 
-  const itemFilter = getEditableItemFilter({ itemId, userId, membership });
+  const itemFilter = {
+    _id: itemId,
+    $or: [
+      { viewProduct: null },
+      { viewProduct: { $size: 0 } },
+      { viewProduct: userId },
+      { suggester: userId },
+    ],
+  };
+  if (membership.role !== "admin") {
+    itemFilter.suggester = userId;
+  }
 
   const result = await ShoppingList.updateOne(
     {
       _id: listId,
       householdId,
+      type: { $in: ["current_week", "special"] },
       items: { $elemMatch: itemFilter },
     },
     { $pull: { items: itemFilter } }
   );
 
   if (result.modifiedCount !== 1) {
-    throw new AppError('Item not found.', 404, 'ITEM_NOT_FOUND');
+    throw new AppError("Item not found.", 404, "ITEM_NOT_FOUND");
   }
 }
-
 
 async function setShoppingListItemInCart({
   listId,
@@ -233,7 +367,7 @@ async function setShoppingListItemInCart({
   inCart,
 }) {
   if (!mongoose.isObjectIdOrHexString(itemId)) {
-    throw new AppError('Invalid item ID.', 400, 'INVALID_ITEM_ID');
+    throw new AppError("Invalid item ID.", 400, "INVALID_ITEM_ID");
   }
 
   const visibleItem = {
@@ -246,7 +380,11 @@ async function setShoppingListItemInCart({
     ],
   };
 
-  const listFilter = { _id: listId, householdId };
+  const listFilter = {
+    _id: listId,
+    householdId,
+    type: { $in: ['current_week', 'special'] },
+};
   const list = await ShoppingList.findOne({
     ...listFilter,
     items: { $elemMatch: visibleItem },
@@ -257,26 +395,28 @@ async function setShoppingListItemInCart({
   const item = list?.items?.[0];
 
   if (!item) {
-    throw new AppError('Item not found.', 404, 'ITEM_NOT_FOUND');
+    throw new AppError("Item not found.", 404, "ITEM_NOT_FOUND");
   }
-
-  const statuses = item.statuses?.length ? item.statuses : [item.status];
+  const statuses = item.statuses;
+  // const status= item.statuses?.length ? item.statuses : [item.statuses];
   const currentStatus = statuses.at(-1);
 
-  if (inCart && currentStatus !== 'approved' && currentStatus !== 'in_cart') {
-    throw new AppError('Item must be approved first.', 409, 'ITEM_NOT_APPROVED');
+  if (inCart && currentStatus !== "approved" && currentStatus !== "in_cart") {
+    throw new AppError(
+      "Item must be approved first.",
+      409,
+      "ITEM_NOT_APPROVED"
+    );
   }
 
   if (
-    (inCart && currentStatus === 'in_cart') ||
-    (!inCart && (currentStatus !== 'in_cart' || statuses.length === 1))
+    (inCart && currentStatus === "in_cart") ||
+    (!inCart && (currentStatus !== "in_cart" || statuses.length === 1))
   ) {
     return item;
   }
 
-  const nextStatuses = inCart
-    ? [...statuses, 'in_cart']
-    : statuses.slice(0, -1);
+  const nextStatus = inCart ? [...statuses, "in_cart"] : statuses.slice(0, -1);
 
   const updatedList = await ShoppingList.findOneAndUpdate(
     {
@@ -284,25 +424,23 @@ async function setShoppingListItemInCart({
       items: {
         $elemMatch: {
           ...visibleItem,
-          status: item.status,
           statuses: item.statuses ?? null,
         },
       },
     },
     {
       $set: {
-        'items.$.statuses': nextStatuses,
-        'items.$.status': nextStatuses.at(-1),
+        "items.$.statuses": nextStatus,
       },
     },
-    { returnDocument: 'after', runValidators: true }
+    { returnDocument: "after", runValidators: true }
   ).lean();
 
   if (!updatedList) {
     throw new AppError(
-      'Item changed. Reload the list and try again.',
+      "Item changed. Reload the list and try again.",
       409,
-      'ITEM_CHANGED'
+      "ITEM_CHANGED"
     );
   }
 

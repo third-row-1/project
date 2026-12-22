@@ -72,7 +72,11 @@ async function approveShoppingListItem(req, res, next) {
     }
 
     const itemObjectId = new mongoose.Types.ObjectId(itemId);
-    const listFilter = { _id: listId, householdId: req.householdId };
+    const listFilter = {
+      _id: listId,
+      householdId: req.householdId,
+      type: { $in: ['current_week', 'special'] },
+  };
     const visibleItem = {
       _id: itemObjectId,
       $or: [
@@ -89,7 +93,10 @@ async function approveShoppingListItem(req, res, next) {
         items: {
           $elemMatch: {
             ...visibleItem,
-            status: { $in: ['user_suggested', 'system_suggested'] },
+            statuses: {
+              $size: 1,
+              $in: ['user_suggested', 'system_suggested']
+          },
           },
         },
       },
@@ -107,25 +114,13 @@ async function approveShoppingListItem(req, res, next) {
                       $mergeObjects: [
                         '$$item',
                         {
-                          status: 'approved',
                           approver: userId,
                           statuses: {
                             $concatArrays: [
-                              {
-                                $cond: [
-                                  {
-                                    $gt: [
-                                      { $size: { $ifNull: ['$$item.statuses', []] } },
-                                      0,
-                                    ],
-                                  },
-                                  '$$item.statuses',
-                                  ['$$item.status'],
-                                ],
-                              },
-                              ['approved'],
-                            ],
-                          },
+                                '$$item.statuses',
+                                ['approved']
+                            ]
+                        },
                         },
                       ],
                     },
@@ -161,13 +156,12 @@ async function approveShoppingListItem(req, res, next) {
     return next(error);
   }
 }
-
+// עדכון מוצר בודד
 async function patchShoppingListItem(req, res, next) {
   try {
     const { listId, itemId } = req.params;
-    const { quantity, unit, notes } = req.body ?? {};
+    const { quantity, unit, notes, statuses, packageSize } = req.body ?? {};
     const changes = {};
-
     if (quantity !== undefined) {
       if (!Number.isFinite(quantity) || quantity <= 0) {
         throw new AppError('Quantity must be positive.', 400, 'INVALID_QUANTITY');
@@ -176,10 +170,34 @@ async function patchShoppingListItem(req, res, next) {
     }
 
     if (unit !== undefined) {
-      if (typeof unit !== 'string' || !unit.trim()) {
-        throw new AppError('Unit is required.', 400, 'INVALID_UNIT');
+      if (
+        !unit ||
+        typeof unit.name !== 'string' ||
+        !unit.name.trim() ||
+        !Number.isFinite(unit.value)
+      ) {
+        throw new AppError('Invalid unit.', 400, 'INVALID_UNIT');
       }
-      changes.unit = unit.trim();
+    
+      changes.unit = {
+        name: unit.name.trim(),
+        value: unit.value,
+      };
+    }
+    if (packageSize !== undefined) {
+      if (
+        !packageSize ||
+        typeof packageSize.name !== 'string' ||
+        !packageSize.name.trim() ||
+        !Number.isFinite(packageSize.value)
+      ) {
+        throw new AppError('Invalid package size.', 400, 'INVALID_PACKAGE_SIZE');
+      }
+    
+      changes.packageSize = {
+        name: packageSize.name.trim(),
+        value: packageSize.value,
+      };
     }
 
     if (notes !== undefined) {
@@ -187,6 +205,19 @@ async function patchShoppingListItem(req, res, next) {
         throw new AppError('Notes must be a string.', 400, 'INVALID_NOTES');
       }
       changes.notes = notes.trim();
+    }
+    if (statuses !== undefined) {
+      if (
+        !Array.isArray(statuses) ||
+        statuses.length === 0 ||
+        !statuses.every(status =>
+          ['system_suggested', 'user_suggested', 'approved', 'in_cart'].includes(status)
+        )
+      ) {
+        throw new AppError('Invalid statuses.', 400, 'INVALID_STATUSES');
+      }
+    
+      changes.statuses = statuses;
     }
 
     if (Object.keys(changes).length === 0) {
