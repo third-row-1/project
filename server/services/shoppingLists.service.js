@@ -102,5 +102,8 @@ export function createSpecialList(householdId, name, token) {
         token
     );
 }
+export function createSpecialList(householdId, name, token) {
+    return post(`/households/${householdId}/lists/special`, { name }, token);
+}
 
 module.exports = { createWeeklyList, getActiveWeeklyList, getShoppingListsByType };
