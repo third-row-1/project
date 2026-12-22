@@ -12,9 +12,10 @@ export function getCurrentHouseholdLists(householdId, token) {
 //     return getById('/lists', listId);
 // }
 
-export function getHouseholdListsByType(householdId, type) {
-    return get(`/households/${householdId}/lists/by-type/${type}`);
+export function getHouseholdListsByType(householdId, type, token) {
+    return get(`/households/${householdId}/lists/by-type/${type}`, token);
 }
+
 
 export function getListById(listId) {
     return getById('/lists', listId);
@@ -30,8 +31,12 @@ export function getListById(listId) {
 //     return patch(`/shoppingLists/${listId}`, data);
 // }
 
-export function deleteList(listId) {
-    return deleteRequest('/lists', listId);
+export function getHouseholdListsByType(householdId, type, token) {
+    return get(`/households/${householdId}/lists/by-type/${type}`, token);
+}
+
+export function deleteList(listId, token) {
+    return deleteRequest(`/lists/${listId}`, token);
 }
 // export function refreshSmartList(householdId) {
 //     return post(`/households/${householdId}/smart-list/refresh`);

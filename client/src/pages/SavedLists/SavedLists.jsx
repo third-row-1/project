@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useHousehold } from '../../context/HouseholdContext';
 import { getHouseholdListsByType } from '../../services/shoppingListService';
+import { useAuth } from '../../context/AuthContext';
 
 const listSections = [
     { type: 'current_week', title: 'הרשימה השבועית הנוכחית' },
@@ -9,6 +10,7 @@ const listSections = [
 ];
 
 function HouseholdLists({ householdId }) {
+    const { token } = useAuth();
     const [sections, setSections] = useState(null);
     const [error, setError] = useState('');
 
@@ -18,7 +20,7 @@ function HouseholdLists({ householdId }) {
         Promise.all(
             listSections.map(async (section) => ({
                 ...section,
-                lists: await getHouseholdListsByType(householdId, section.type),
+                lists: await getHouseholdListsByType(householdId, section.type, token),
             }))
         )
             .then((results) => {
@@ -31,7 +33,7 @@ function HouseholdLists({ householdId }) {
         return () => {
             active = false;
         };
-    }, [householdId]);
+    }, [householdId, token]);
 
     if (error) return <p role="alert">{error}</p>;
     if (!sections) return <p role="status">טוענת רשימות…</p>;
