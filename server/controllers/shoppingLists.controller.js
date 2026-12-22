@@ -111,4 +111,10 @@ async function postSpecialShoppingList(req, res, next) {
     return next(error);
   }
 }
-module.exports = { postShoppingList, getShoppingList, deleteShoppingList, getListsByType };
+module.exports = {
+  postShoppingList,
+  getShoppingList,
+  deleteShoppingList,
+  getListsByType,
+  postSpecialShoppingList,
+};
