@@ -56,9 +56,9 @@ async function addItemToList({
 
   const selectedUnit = product.unit.find(
     (option) =>
-      option.name.trim() === changes.unit.name.trim() &&
-      Number(option.value) === Number(changes.unit.value)
-  );
+        option.name.trim() === changes.unit.name.trim() &&
+        Number(option.value) === Number(changes.unit.value)
+);
 
   if (!selectedUnit) {
     throw new AppError(

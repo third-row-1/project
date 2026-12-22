@@ -93,7 +93,10 @@ async function approveShoppingListItem(req, res, next) {
         items: {
           $elemMatch: {
             ...visibleItem,
-            statuses: { $in: ['user_suggested', 'system_suggested'] },
+            statuses: {
+              $size: 1,
+              $in: ['user_suggested', 'system_suggested']
+          },
           },
         },
       },
