@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import ShoppingList from '../../components/ShoppingList/ShoppingList';
 import { useHousehold } from '../../context/HouseholdContext';
@@ -15,6 +16,7 @@ const listSections = [
 ];
 
 function HouseholdLists({ householdId, isAdmin }) {
+    const navigate = useNavigate();
     const { token } = useAuth();
 
     const [sections, setSections] = useState(null);
@@ -149,13 +151,20 @@ function HouseholdLists({ householdId, isAdmin }) {
                         <ul>
                             {lists.map((list) => (
                                 <li key={list._id}>
-                                    <button
-                                        type="button"
-                                        aria-pressed={selectedListId === list._id}
-                                        onClick={() => setSelectedListId(list._id)}
-                                    >
-                                        {list.name}
-                                    </button>
+                                   <button
+    type="button"
+    aria-pressed={type === 'current_week' ? undefined : selectedListId === list._id}
+    onClick={() => {
+        if (type === 'current_week') {
+            navigate('/current-shopping-list');
+            return;
+        }
+
+        setSelectedListId(list._id);
+    }}
+>
+    {list.name}
+</button>
 
                                     {type === 'special' && isAdmin && (
                                         <button
