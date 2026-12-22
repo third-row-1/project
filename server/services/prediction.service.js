@@ -1,6 +1,5 @@
 const purchaseHistory = require('../models/purchaseHistory.model.js');
 const ShoppingList = require('../models/shoppingList.model.js');
-const Product = require('../models/product.model.js');
 
 // חישוב חציון
 function median(array) {
@@ -78,10 +77,10 @@ async function UpdateOfPreviousQuantityAndPreviousDate(product, currentDate) {
 }
 
 // המרת כמויות
-async function QuantityConversion(item) {
+function QuantityConversion(item) {
     const quantity = item.quantity || 1
-    const unit = item.unit.value || 1
-    const packageSize = item.packageSize.value || 1
+    const unit = item.unit?.value || 1
+    const packageSize = item.packageSize?.value || 1
     return quantity*unit*packageSize
 }
 
