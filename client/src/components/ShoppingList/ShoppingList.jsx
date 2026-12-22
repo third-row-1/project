@@ -269,6 +269,19 @@ const ShoppingList = ({ list }) => {
       unit: selectedUnit,
     });
   };
+  const changePackageSize = (_id, selectedPackageSize) => {
+    if (!permissions.canChangeQuantity) return;
+  
+    setItems((prevItems) =>
+      prevItems.map((item) =>
+        item._id === _id
+          ? { ...item, packageSize: selectedPackageSize }
+          : item
+      )
+    );
+  
+    saveUpdateItem(_id, { packageSize: selectedPackageSize });
+  };
   // const changeUnit = (id, selectedUnit) => {
   //   setItems((prevItems) =>
   //     prevItems.map((item) =>
@@ -298,6 +311,7 @@ const ShoppingList = ({ list }) => {
         onDelete={deleteItem}
         onGetName={getUserName}
         onChangeUnit={changeUnit}
+        onChangePackageSize={changePackageSize}
       />
     </div>
   );

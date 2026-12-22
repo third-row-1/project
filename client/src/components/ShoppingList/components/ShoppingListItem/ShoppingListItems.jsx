@@ -12,7 +12,8 @@ const ShoppingListItems = ({
     onUpdateNotes,
     onDelete,
     onGetName,
-    onChangeUnit
+    onChangeUnit,
+    changePackageSize
 }) => {
     if (!items || items.length === 0) {
         return (
@@ -39,6 +40,7 @@ const ShoppingListItems = ({
                     onDelete={onDelete}
                     onGetName={onGetName}
                     onChangeUnit={onChangeUnit}
+                    changePackageSize={changePackageSize}
                 />
             ))}
         </div>

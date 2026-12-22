@@ -13,7 +13,8 @@ const Item = ({
   onDelete,
   permissions,
   onGetName,
-  onChangeUnit
+  onChangeUnit,
+  changePackageSize
 }) => {
   const statusLabels = {
     system_suggested: "הצעת מערכת",
