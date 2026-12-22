@@ -31,6 +31,16 @@ function createHousehold({ name, userId }) {
       throw new AppError('User no longer exists', 401);
     }
 
+    await ShoppingList.create(
+      [{
+        name: 'רשימה שבועית',
+        type: 'current_week',
+        householdId: household._id,
+        items: []
+      }],
+      { session }
+    );
+
     return household;
   });
 }
