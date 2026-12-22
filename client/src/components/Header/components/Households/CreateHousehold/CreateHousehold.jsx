@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./CreateHousehold.css";
-import { createHousehold } from "../../services/householdService";
-import { useAuth } from "../../context/AuthContext";
+import { createHousehold } from "../../../../../services/householdService";
+import { useAuth } from "../../../../../context/AuthContext";
 
 const CreateHousehold = ({ onClose, onCreated }) => {
 

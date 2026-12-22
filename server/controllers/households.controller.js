@@ -1,4 +1,4 @@
-const { createHousehold, getAllHouseholdsById, leave, inviteUserToHousehold, leaveAndDelete, acceptInvite, updatePermissions, deleteInvite, removeMember } = require('../services/households.service.js');
+const { createHousehold, getAllHouseholdsById,getHouseholdById, leave, inviteUserToHousehold, leaveAndDelete, acceptInvite, updatePermissions, deleteInvite, removeMember } = require('../services/households.service.js');
 const { AppError } = require('../middleware/error.middleware.js');
 async function postHousehold(req, res, next) {
   try {
@@ -42,6 +42,22 @@ async function getAllHouseholds(req, res, next) {
     const userId = req.user?._id;
     const households = await getAllHouseholdsById(userId);
     return res.status(200).json(households);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function getHousehold(req, res, next) {
+  try {
+    const householdId = req.params.householdId;
+    const userId = req.user._id;
+
+    const household = await getHouseholdById(
+      householdId,
+      userId
+    );
+
+    return res.status(200).json(household);
   } catch (error) {
     next(error);
   }
@@ -121,4 +137,4 @@ async function removeHouseholdMember(req, res, next) {
     next(error);
   }
 }
-module.exports = { postHousehold, getAllHouseholds, invaiteUser, leaveHousehold, leaveAndDeleteHousehold, accept, deleteinvite, permissions, removeHouseholdMember };
+module.exports = { postHousehold, getAllHouseholds,getHousehold, invaiteUser, leaveHousehold, leaveAndDeleteHousehold, accept, deleteinvite, permissions, removeHouseholdMember };

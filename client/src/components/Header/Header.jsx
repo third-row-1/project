@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import HouseholdDropdown from '../HouseholdDropdown/HouseholdDropdown';
+import HouseholdDropdown from './components/Households/HouseholdDropdown/HouseholdDropdown';
 import logo from '../../assets/nerd-cart-logo.png';
 import './Header.css';
 

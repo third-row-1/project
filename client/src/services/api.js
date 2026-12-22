@@ -31,8 +31,15 @@ async function request(endpoint, method, data = null, token = null) {
     const response = await fetch(`${BASE_URL}${endpoint}`, options);
 
     if (!response.ok) {
-        const error = new Error(`Error: ${response.status}`);
+        const errorData = await response.json().catch(() => null);
+
+        const error = new Error(
+            errorData?.message || `Error: ${response.status}`
+        );
+
         error.status = response.status;
+        error.code = errorData?.error;
+
         throw error;
     }
 
