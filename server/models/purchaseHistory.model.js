@@ -17,10 +17,23 @@ const purchaseHistoryIdSchema = new Schema(
   { _id: false }
 );
 
+const purchaseNoteSchema = new Schema(
+  {
+    text: { type: String, required: true, trim: true },
+    quantity: { type: Number, required: true, min: 0 },
+    unit: {
+  name: { type: String, required: true, trim: true },
+  value: { type: Number, required: true },
+},
+  },
+  { _id: false }
+);
+
 const purchaseHistorySchema = new Schema({
   _id: { type: purchaseHistoryIdSchema, required: true },
   previousQuantity: { type: Number, required: true },
   previousDate: { type: Date, required: true },
+  notes: { type: [purchaseNoteSchema], default: [] },
   consumptionRate: { type: [Number], default: [] },
   timeIntervals: { type: [Number], default: [] },
   quantityToPropose: Number,

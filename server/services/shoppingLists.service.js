@@ -2,8 +2,20 @@ const Household = require('../models/household.model.js');
 const ShoppingList = require('../models/shoppingList.model.js');
 const { AppError } = require('../middleware/error.middleware.js');
 
+// async function getShoppingListsByType({ householdId, type, userId }) {
+//   const lists = await ShoppingList.find({ householdId, type })
+//     .sort({ date: -1, _id: -1 })
+//     .lean();
+
+//   return lists.map((list) => filterVisibleItems(list, userId));
+// }
+
 async function getShoppingListsByType({ householdId, type, userId }) {
   const lists = await ShoppingList.find({ householdId, type })
+    .populate({
+      path: 'items.productId',
+      select: 'unit packageSizes'
+    })
     .sort({ date: -1, _id: -1 })
     .lean();
 
@@ -95,5 +107,6 @@ async function getActiveWeeklyList({ householdId, userId }) {
 
   return filterVisibleItems(list, userId);
 }
+
 
 module.exports = { createWeeklyList, getActiveWeeklyList, getShoppingListsByType };

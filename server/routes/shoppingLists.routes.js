@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const notImplemented = require('../middleware/notImplemented.js');
 const auth = require('../middleware/auth.middleware.js');
 const {
@@ -21,9 +22,9 @@ const {
   getShoppingList,
   deleteShoppingList,
   getListsByType,
+  postSpecialShoppingList,
 } = require('../controllers/shoppingLists.controller.js');
 
-const mongoose = require('mongoose');
 const router = express.Router();
 
 const householdOfList = async (req) => {
@@ -37,9 +38,7 @@ const householdOfList = async (req) => {
   return list.householdId;
 };
 
-const listMember = requireHouseholdRole([], householdOfList);
-const listAdmin = requireHouseholdRole([ROLES.ADMIN], householdOfList);
-const typedListMember = requireHouseholdRole([], (req) => {
+const validatedHouseholdId = (req) => {
   const { householdId } = req.params;
 
   if (!mongoose.isObjectIdOrHexString(householdId)) {
@@ -47,25 +46,37 @@ const typedListMember = requireHouseholdRole([], (req) => {
   }
 
   return householdId;
-});
+};
+
+const listMember = requireHouseholdRole([], householdOfList);
+const listAdmin = requireHouseholdRole([ROLES.ADMIN], householdOfList);
+const typedListMember = requireHouseholdRole([], validatedHouseholdId);
+const specialListAdmin = requireHouseholdRole([ROLES.ADMIN], validatedHouseholdId);
 
 router.get('/households/:householdId/lists', auth, requireHouseholdMember, getShoppingList);
+// שליפת רשימת קניות לפי סוג.
 router.get('/households/:householdId/lists/by-type/:type', typedListMember, getListsByType);
+
 router.post('/households/:householdId/lists', auth, requireHouseholdAdmin, postShoppingList);
+router.post('/households/:householdId/lists/special', specialListAdmin, postSpecialShoppingList);
 router.post('/households/:householdId/smart-list/refresh', auth, requireHouseholdAdmin, notImplemented);
 
 router.get('/lists/:listId', auth, listMember, notImplemented);
 router.patch('/lists/:listId', auth, listAdmin, notImplemented);
 router.delete('/lists/:listId', auth, listAdmin, deleteShoppingList);
+// מחיקת מוצר בודד
 router.delete('/lists/:listId/items/:itemId', listMember, removeShoppingListItem);
 
 router.post('/lists/:listId/items', auth, listMember, postShoppingListItem);
+// עדכון מוצר בודד
 router.patch('/lists/:listId/items/:itemId', listMember, patchShoppingListItem);
+
 router.patch('/lists/:listId/items/:itemId/approve', auth, listAdmin, approveShoppingListItem);
-router.patch(
-  '/lists/:listId/items/:itemId/cart',
-  listMember,
-  patchShoppingListItemCart
-);
+//הוספה לעגלה-סימון
+// router.patch(
+//   '/lists/:listId/items/:itemId/cart',
+//   listAdmin,
+//   patchShoppingListItemCart
+// );
 
 module.exports = router;

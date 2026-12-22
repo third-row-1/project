@@ -21,6 +21,7 @@ const CurrentShoppingList = () => {
         setError("");
 
         const response = await getCurrentHouseholdLists(householdId, token);
+              console.log(response)
         setShoppingList(response[0] || null);
       } catch (error) {
         console.error("Failed to fetch current shopping list:", error);
