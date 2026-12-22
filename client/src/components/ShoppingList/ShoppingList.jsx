@@ -163,14 +163,13 @@ const getUserName=async(_id)=>{
 //     saveUpdateList(items);
 //   }, [items]);
   return (
-    <div>
+    <div className="shoopping-list">
         
       <h1>רשימת הקניות</h1>
 
       <ShoppingListItems
         items={items}
         permissions={permissions}
-        // isAdmin={isAdmin}
         onIncrease={(_id) => changeQuantity(_id, 1)}
         onDecrease={(_id) => changeQuantity(_id, -1)}
         onMarkAsInCart={toggleInCart}
@@ -181,7 +180,7 @@ const getUserName=async(_id)=>{
         onGetName={getUserName}
         // onChangeUnit={  changeUnit}
       />
-      <button>סיימתי קניות</button>
+
     </div>
   );
 };

@@ -35,26 +35,29 @@ const CurrentShoppingList = () => {
     }
   }, [householdId]);
 
+  if (!householdId) {
+    return <p>כדי לצפות ברשימת הקניות, יש להיכנס למשק בית.</p>;
+  }
+  
   if (loading) {
     return <p>טוען את רשימת הקניות...</p>;
   }
-
+  
   if (error) {
     return <p>{error}</p>;
   }
-
+  
   if (!shoppingList) {
     return <p>לא נמצאה רשימת קניות</p>;
   }
 
   return (
-      <>
-        <AddProductAndSearch/>
-        <ShoppingList list={shoppingList} />
-      
+    <>
+      <AddProductAndSearch />
+      <ShoppingList list={shoppingList} />
+      <button>סיימתי קניות</button>
     </>
-  )
-  
+  );
 };
 
 export default CurrentShoppingList;
