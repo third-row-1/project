@@ -1,4 +1,6 @@
 const express = require('express');
+const uploadReceipt = require('../middleware/uploadReceipt.middleware.js');
+const { analyzeReceiptHandler, applyReceiptHandler } = require('../controllers/receipts.controller.js');
 const notImplemented = require('../middleware/notImplemented.js');
 const auth = require('../middleware/auth.middleware.js');
 const {
@@ -39,6 +41,8 @@ const listAdmin = requireHouseholdRole([ROLES.ADMIN], householdOfList);
 router.get('/households/:householdId/lists', auth, requireHouseholdMember, getShoppingList);
 router.post('/households/:householdId/lists', auth, requireHouseholdAdmin, postShoppingList);
 router.post('/households/:householdId/smart-list/refresh', auth, requireHouseholdAdmin, notImplemented);
+router.post('/households/:householdId/receipts/analyze', auth, requireHouseholdMember, uploadReceipt, analyzeReceiptHandler);
+router.post('/households/:householdId/receipts/apply', auth, requireHouseholdAdmin, applyReceiptHandler);
 
 router.get('/lists/:listId', auth, listMember, notImplemented);
 router.patch('/lists/:listId', auth, listAdmin, notImplemented);

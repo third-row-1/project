@@ -1,9 +1,17 @@
-import React from 'react'
+import ReceiptUpload from '../../components/ReceiptUpload/ReceiptUpload.jsx';
+import { useAuth } from '../../context/AuthContext';
 
 const ShoppingList = () => {
-  return (
-    <div>ShoppingList</div>
-  )
-}
+  const { user } = useAuth();
 
-export default ShoppingList
+  const householdId = user?.household;
+  
+  return (
+    <div>
+      ShoppingList
+      {householdId && <ReceiptUpload householdId={householdId} />}
+    </div>
+  );
+};
+
+export default ShoppingList;

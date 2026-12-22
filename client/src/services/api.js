@@ -7,7 +7,8 @@ async function request(endpoint, method, data = null, token = null) {
     const options = {
         method,
         headers: {
-            'Content-Type': 'application/json',
+            //'Content-Type': 'application/json',
+            ...(!(data instanceof FormData) && { 'Content-Type': 'application/json' }),
             ...(token && {
                 Authorization: `Bearer ${token}`
             })
@@ -25,7 +26,8 @@ async function request(endpoint, method, data = null, token = null) {
     }
 
     if (data !== null) {
-        options.body = JSON.stringify(data);
+        //options.body = JSON.stringify(data);
+        options.body = data instanceof FormData ? data : JSON.stringify(data);
     }
 
     const response = await fetch(`${BASE_URL}${endpoint}`, options);
