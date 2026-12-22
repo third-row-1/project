@@ -1,4 +1,4 @@
-import { post } from './api';
+import { post, deleteRequest } from './api';
 
 export function inviteToHousehold(householdId, invitationData, userToken) {
     return post(
@@ -8,10 +8,17 @@ export function inviteToHousehold(householdId, invitationData, userToken) {
     );
 }
 
-export function acceptInvitation(invitationData, userToken) {
-    return post('/invites/accept', invitationData, userToken);
+export function acceptInvitation(householdId, userToken) {
+    return post(
+        `/invites/${householdId}/accept`,
+        {},
+        userToken
+    );
 }
 
-export function declineInvitation(invitationData, userToken) {
-    return post('/invites/decline', invitationData, userToken);
+export function declineInvitation(householdId, userToken) {
+    return deleteRequest(
+        `/households/${householdId}/invitations`,
+        userToken
+    );
 }

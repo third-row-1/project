@@ -5,7 +5,7 @@ import { inviteToHousehold } from "../../../../../services/householdInvitationSe
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-function InviteMember({ onClose }) {
+function InviteMember({ onClose, onInvited }) {
     const { token } = useAuth();
     const { selectedHousehold } = useHousehold();
 
@@ -50,10 +50,28 @@ function InviteMember({ onClose }) {
                 token
             );
 
+            onInvited();
             onClose();
         } catch (error) {
             console.error("Error inviting member:", error);
-            setFormError("שליחת ההזמנה נכשלה. יש לנסות שוב.");
+
+            switch (error.code) {
+                case "INVITED_USER_NOT_FOUND":
+                    setEmailError("לא נמצא משתמש במערכת עם כתובת מייל זו.");
+                    break;
+
+                case "USER_ALREADY_INVITED":
+                case "DUPLICATE_KEY":
+                    setEmailError("למשתמש זה כבר נשלחה הזמנה למשק הבית.");
+                    break;
+
+                case "USER_ALREADY_MEMBER":
+                    setEmailError("משתמש זה כבר חבר במשק הבית.");
+                    break;
+
+                default:
+                    setFormError("שליחת ההזמנה נכשלה. יש לנסות שוב.");
+            }
         } finally {
             setIsLoading(false);
         }

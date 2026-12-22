@@ -16,11 +16,10 @@ export function leaveHousehold(householdId, userToken) {
     return post(`/households/${householdId}/leave`, {}, userToken);
 }
 
-// Proposed endpoint - not implemented on the server
 export function setPermission(householdId, userId, role, userToken) {
     return patch(
-        `/households/${householdId}/permissions`,
-        { userId, role },
+        `/households/${householdId}/permissions/${userId}`,
+        { role },
         userToken
     );
 }

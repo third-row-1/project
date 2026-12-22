@@ -45,23 +45,38 @@ async function inviteUserToHousehold(householdId, email, invitingId) {
 
   //בדיקה עם המשתמש קיים במערכת
   const user = await User.findOne({ email });
-  if (!user) throw new AppError('User not found', 404);
-
+  if (!user) {
+    throw new AppError(
+      'User not found',
+      404,
+      'INVITED_USER_NOT_FOUND'
+    );
+  }
   //בדיקה עם הוא לא הוזמן כבר
   const invitation = await householdInvitationSchema.findOne({
     householdId,
     userId: user._id
   });
-  if (invitation) throw new AppError('User already invited', 409);
-
+  if (invitation) {
+    throw new AppError(
+      'User already invited',
+      409,
+      'USER_ALREADY_INVITED'
+    );
+  }
   //בדיקה שהמשק ביית קיים
   const household = await Household.findById(householdId);
   if (!household) throw new AppError('Household not found', 404);
 
   //בדיקה שהוא לא מחובר למשק בית כבר
   const householdUser = household.users.some(userId => userId.equals(user._id));
-  if (householdUser) throw new AppError('User already belongs to this household', 409);
-
+  if (householdUser) {
+    throw new AppError(
+      'User already belongs to this household',
+      409,
+      'USER_ALREADY_MEMBER'
+    );
+  }
   return householdInvitationSchema.create({
     householdId,
     userId: user._id,
@@ -187,7 +202,7 @@ async function leave(householdId, userId) {
 }
 
 async function leaveAndDelete(householdId, userId) {
-   return mongoose.connection.transaction(async (session) => {
+  return mongoose.connection.transaction(async (session) => {
 
     const userData = await User.findById(userId)
       .session(session);
@@ -434,6 +449,70 @@ async function updatePermissions(householdId, userId, updateUser, role) {
   }
 }
 
+async function getHouseholdById(householdId, userId) {
+  const household = await Household.findById(householdId);
+
+  if (!household) {
+    throw new AppError('Household not found', 404);
+  }
+
+  const isMember = household.users.some(
+    id => id.equals(userId)
+  );
+
+  if (!isMember) {
+    throw new AppError('User is not a member of this household', 403);
+  }
+
+  const users = await User.find({
+    _id: { $in: household.users }
+  }).select('_id userName householdList');
+
+  const members = users.map(user => {
+    const membership = user.householdList.find(
+      h => h.householdId === householdId
+    );
+
+    if (!membership) {
+      throw new AppError('Inconsistent household membership', 500);
+    }
+
+    return {
+      userId: user._id,
+      userName: user.userName,
+      role: membership.role
+    };
+  });
+
+  const isAdmin = members.some(
+    member =>
+      member.userId.toString() === userId.toString() &&
+      member.role === 'admin'
+  );
+
+  let invitations = [];
+
+  if (isAdmin) {
+    const pendingInvitations = await householdInvitationSchema
+      .find({ householdId })
+      .populate('userId', 'userName');
+
+    invitations = pendingInvitations
+      .filter(invitation => invitation.userId)
+      .map(invitation => ({
+        userId: invitation.userId._id,
+        userName: invitation.userId.userName
+      }));
+  }
+
+  return {
+    householdId: household._id,
+    name: household.name,
+    members,
+    invitations
+  };
+}
+
 async function removeMember(householdId, adminId, memberId) {
   return mongoose.connection.transaction(async (session) => {
 
@@ -504,4 +583,4 @@ async function removeMember(householdId, adminId, memberId) {
     }
   });
 }
-module.exports = { createHousehold, getAllHouseholdsById, leave, inviteUserToHousehold, leaveAndDelete, acceptInvite, deleteInvite, updatePermissions, removeMember };
+module.exports = { createHousehold, getAllHouseholdsById, getHouseholdById, leave, inviteUserToHousehold, leaveAndDelete, acceptInvite, deleteInvite, updatePermissions, removeMember };

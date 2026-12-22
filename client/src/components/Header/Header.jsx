@@ -4,7 +4,6 @@ import HouseholdDropdown from './components/Households/HouseholdDropdown/Househo
 import logo from '../../assets/nerd-cart-logo.png';
 import './Header.css';
 
-
 const Header = () => {
     const { user, logout } = useAuth();
     const { pathname } = useLocation();
