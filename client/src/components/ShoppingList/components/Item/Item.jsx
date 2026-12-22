@@ -14,7 +14,7 @@ const Item = ({
   permissions,
   onGetName,
   onChangeUnit,
-  changePackageSize
+  onChangePackageSize
 }) => {
   const statusLabels = {
     system_suggested: "הצעת מערכת",
@@ -33,19 +33,23 @@ const previousStatus = statuses[statuses.length - 2];
   const hasPreviousSuggestion =
     previousStatus === "system_suggested" ||
     previousStatus === "user_suggested";
+
     useEffect(() => {
       let isMounted = true;
     
       const fetchNames = async () => {
         try {
+          setSuggesterName("");
+          setApproverName("");
+    
           if (item.suggester) {
             const name = await onGetName(item.suggester);
-            if (isMounted) setSuggesterName(name);
+            if (isMounted) setSuggesterName(name || "");
           }
     
           if (item.approver) {
             const name = await onGetName(item.approver);
-            if (isMounted) setApproverName(name);
+            if (isMounted) setApproverName(name || "");
           }
         } catch (error) {
           console.error("Failed to fetch names:", error);
@@ -57,7 +61,7 @@ const previousStatus = statuses[statuses.length - 2];
       return () => {
         isMounted = false;
       };
-    }, [item.suggester, item.approver]);
+    }, [item.suggester, item.approver, onGetName]);
   return (
     <div className="item">
       <h3>{item.productName}</h3>
@@ -181,8 +185,9 @@ const previousStatus = statuses[statuses.length - 2];
         <p>{item.notes || "אין הערות"}</p>
       )}
 
-      <h3>מציע: {suggesterName || "לא צוין"}</h3>
-      <h3>אישר: {approverName || "לא צוין"}</h3>
+{suggesterName && <h3>מציע: {suggesterName}</h3>}
+
+{approverName && <h3>אישר: {approverName}</h3>}
     </div>
   );
 };

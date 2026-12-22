@@ -54,9 +54,11 @@ async function addItemToList({
     throw new AppError('Product not found.', 404, 'PRODUCT_NOT_FOUND');
   }
 
-  const selectedUnit = Array.isArray(product.unit)
-    ? product.unit.find((option) => option?.name === unit)
-    : undefined;
+  const selectedUnit = product.unit.find(
+    (option) =>
+      option.name.trim() === changes.unit.name.trim() &&
+      Number(option.value) === Number(changes.unit.value)
+  );
 
   if (!selectedUnit) {
     throw new AppError(
@@ -130,6 +132,7 @@ async function updateShoppingListItem({
   }
 
   const itemFilter = getEditableItemFilter({ itemId, userId, membership });
+
   const editFilter = {
     _id: listId,
     householdId,
@@ -147,24 +150,26 @@ async function updateShoppingListItem({
   const item = editableList.items[0];
   const fieldsToSet = {};
 
+  // עדכון כמות
   if (changes.quantity !== undefined) {
     fieldsToSet['items.$.quantity'] = changes.quantity;
   }
 
-  if (changes.notes !== undefined) {
-    fieldsToSet['items.$.notes'] = changes.notes;
-  }
-
+  // עדכון יחידת מידה
   if (changes.unit !== undefined) {
-    const product = await Product.findById(item.productId).select('unit').lean();
+    const product = await Product.findById(item.productId)
+      .select('unit')
+      .lean();
 
     if (!product) {
       throw new AppError('Product not found.', 404, 'PRODUCT_NOT_FOUND');
     }
 
-    const selectedUnit = Array.isArray(product.unit)
-      ? product.unit.find((option) => option?.name === changes.unit)
-      : undefined;
+    const selectedUnit = product.unit.find(
+      (option) =>
+        option.name === changes.unit.name &&
+        option.value === changes.unit.value
+    );
 
     if (!selectedUnit) {
       throw new AppError(
@@ -180,6 +185,54 @@ async function updateShoppingListItem({
     };
   }
 
+  // עדכון גודל אריזה
+  if (changes.packageSize !== undefined) {
+    const product = await Product.findById(item.productId)
+      .select('packageSizes')
+      .lean();
+
+    if (!product) {
+      throw new AppError('Product not found.', 404, 'PRODUCT_NOT_FOUND');
+    }
+
+    const selectedPackageSize = product.packageSizes.find(
+      (option) =>
+        option.name === changes.packageSize.name &&
+        option.value === changes.packageSize.value
+    );
+
+    if (!selectedPackageSize) {
+      throw new AppError(
+        'Package size is not available for this product.',
+        400,
+        'INVALID_PACKAGE_SIZE'
+      );
+    }
+
+    fieldsToSet['items.$.packageSize'] = {
+      name: selectedPackageSize.name,
+      value: selectedPackageSize.value,
+    };
+  }
+
+  // עדכון הערות
+  if (changes.notes !== undefined) {
+    fieldsToSet['items.$.notes'] = changes.notes;
+  }
+
+  // עדכון היסטוריית סטטוסים
+  if (changes.statuses !== undefined) {
+    fieldsToSet['items.$.statuses'] = changes.statuses;
+  }
+
+  if (Object.keys(fieldsToSet).length === 0) {
+    throw new AppError(
+      'No fields to update.',
+      400,
+      'EMPTY_ITEM_UPDATE'
+    );
+  }
+
   const updatedList = await ShoppingList.findOneAndUpdate(
     editFilter,
     { $set: fieldsToSet },
@@ -190,7 +243,9 @@ async function updateShoppingListItem({
     throw new AppError('Item cannot be edited.', 403, 'ITEM_EDIT_DENIED');
   }
 
-  return updatedList.items.find((entry) => String(entry._id) === String(itemId));
+  return updatedList.items.find(
+    (entry) => String(entry._id) === String(itemId)
+  );
 }
 
 async function deleteShoppingListItem({

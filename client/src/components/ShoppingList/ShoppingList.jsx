@@ -26,22 +26,16 @@ const ShoppingList = ({ list }) => {
       console.error("Failed to update shopping list item:", error);
     }
   };
-  // const saveUpdateList = async (items) => {
-  //   try {
-  //     await updateShoppingListItem(listId, {
-  //       householdId,
-  //       products: items,
-  //     });
-  //   } catch (error) {
-  //     console.error("Failed to update shopping list:", error);
-  //   }
-  // };
+
   //קבלת שם משתמש
   const getUserName = async (_id) => {
     try {
-      return await getUserByID(_id, token).name;
+      const userData = await getUserByID(_id, token);
+      console.log("USER DATA:", userData);
+      return userData.userName;
     } catch (error) {
-      console.log(error);
+      console.log("Failed to get user name:", error);
+      return null;
     }
   };
 
@@ -66,14 +60,7 @@ const ShoppingList = ({ list }) => {
       notes: newNotes,
     });
   };
-  // const changeNotes = async (_id, newNotes) => {
-  //   if (!permissions.canEditNotes) return;
-  //   setItems((prevItems) =>
-  //     prevItems.map((item) =>
-  //       item._id === _id ? { ...item, notes: newNotes } : item
-  //     )
-  //   );
-  // };
+
   //עדכון כמות למוצר
   const changeQuantity = (_id, change) => {
     if (!permissions.canChangeQuantity) return;
@@ -95,16 +82,7 @@ const ShoppingList = ({ list }) => {
       quantity: newQuantity,
     });
   };
-  // const changeQuantity = async (_id, change) => {
-  //   if (!permissions.canChangeQuantity) return;
-  //   setItems((prevItems) =>
-  //     prevItems.map((item) =>
-  //       item._id === _id && item.quantity + change >= 1
-  //         ? { ...item, quantity: item.quantity + change }
-  //         : item
-  //     )
-  //   );
-  // };
+
 
   //סימון למוצר - הוכנס לעגלה
   const toggleInCart = (_id) => {
@@ -131,29 +109,7 @@ const ShoppingList = ({ list }) => {
       statuses: updatedStatuses,
     });
   };
-  // const toggleInCart = (_id) => {
-  //   if (!permissions.canMarkInCart) return;
-  //   setItems((prevItems) =>
-  //     prevItems.map((item) => {
-  //       if (item._id !== _id) {
-  //         return item;
-  //       }
 
-  //       const updatedStatus = [...item.statuses];
-
-  //       if (updatedStatus[updatedStatus.length - 1] === "in_cart") {
-  //         updatedStatus.pop();
-  //       } else {
-  //         updatedStatus.push("in_cart");
-  //       }
-
-  //       return {
-  //         ...item,
-  //         statuses: updatedStatus,
-  //       };
-  //     })
-  //   );
-  // };
   //אישור הצעות והכנסה לרשימת קניות
   const approveSuggestion = (_id) => {
     if (!permissions.canApproveProduct) return;
@@ -179,28 +135,7 @@ const ShoppingList = ({ list }) => {
       statuses: updatedStatuses,
     });
   };
-  // const approveSuggestion = (_id) => {
-  //   if (!permissions.canApproveProduct) return;
-  //   setItems((prevItems) =>
-  //     prevItems.map((item) => {
-  //       if (item._id !== _id) return item;
 
-  //       const lastStatus = item.statuses[item.statuses.length - 1];
-
-  //       if (
-  //         lastStatus === "system_suggested" ||
-  //         lastStatus === "user_suggested"
-  //       ) {
-  //         return {
-  //           ...item,
-  //           statuses: [...item.statuses, "approved"],
-  //         };
-  //       }
-
-  //       return item;
-  //     })
-  //   );
-  // };
   //חזרה למצב הצעה מרשימת הקניות
   const returnToSuggestion = (_id) => {
     if (!permissions.canApproveProduct) return;
@@ -231,30 +166,7 @@ const ShoppingList = ({ list }) => {
       statuses: updatedStatuses,
     });
   };
-  // const returnToSuggestion = (_id) => {
-  //   if (!permissions.canApproveProduct) return;
-  //   setItems((prevItems) =>
-  //     prevItems.map((item) => {
-  //       if (item._id !== _id) return item;
 
-  //       const lastStatus = item.statuses[item.statuses.length - 1];
-  //       const previousStatus = item.statuses[item.statuses.length - 2];
-
-  //       if (
-  //         lastStatus === "approved" &&
-  //         (previousStatus === "system_suggested" ||
-  //           previousStatus === "user_suggested")
-  //       ) {
-  //         return {
-  //           ...item,
-  //           statuses: item.statuses.slice(0, -1),
-  //         };
-  //       }
-
-  //       return item;
-  //     })
-  //   );
-  // };
   //עדכון unit
   const changeUnit = (_id, selectedUnit) => {
     if (!permissions.canChangeQuantity) return;
@@ -264,7 +176,10 @@ const ShoppingList = ({ list }) => {
         item._id === _id ? { ...item, unit: selectedUnit } : item
       )
     );
-
+    console.log("Selected unit:", selectedUnit);
+    console.log("Product units:", 
+      items.find(item => item._id === _id)?.productId?.unit
+    );
     saveUpdateItem(_id, {
       unit: selectedUnit,
     });
@@ -282,19 +197,7 @@ const ShoppingList = ({ list }) => {
   
     saveUpdateItem(_id, { packageSize: selectedPackageSize });
   };
-  // const changeUnit = (id, selectedUnit) => {
-  //   setItems((prevItems) =>
-  //     prevItems.map((item) =>
-  //       item._id === id
-  //         ? { ...item, unit: selectedUnit }
-  //         : item
-  //     )
-  //   );
-  // };
-  // עדכון שרת בכל שינוי
-  // useEffect(() => {
-  //   saveUpdateList(items);
-  // }, [items]);
+ 
   return (
     <div className="shoopping-list">
       <h1>רשימת הקניות</h1>
