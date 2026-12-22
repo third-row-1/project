@@ -50,7 +50,9 @@ const typedListMember = requireHouseholdRole([], (req) => {
 });
 
 router.get('/households/:householdId/lists', auth, requireHouseholdMember, getShoppingList);
+// שליפת רשימת קניות לפי סוג.
 router.get('/households/:householdId/lists/by-type/:type', typedListMember, getListsByType);
+
 router.post('/households/:householdId/lists', auth, requireHouseholdAdmin, postShoppingList);
 router.post('/households/:householdId/smart-list/refresh', auth, requireHouseholdAdmin, notImplemented);
 
@@ -60,7 +62,9 @@ router.delete('/lists/:listId', auth, listAdmin, deleteShoppingList);
 router.delete('/lists/:listId/items/:itemId', listMember, removeShoppingListItem);
 
 router.post('/lists/:listId/items', auth, listMember, postShoppingListItem);
+// עדכון מוצר בודד
 router.patch('/lists/:listId/items/:itemId', listMember, patchShoppingListItem);
+
 router.patch('/lists/:listId/items/:itemId/approve', auth, listAdmin, approveShoppingListItem);
 router.patch(
   '/lists/:listId/items/:itemId/cart',

@@ -114,17 +114,57 @@ const previousStatus = statuses[statuses.length - 2];
 
       <p>כמות: {item.quantity}</p>
 
-      {item.packageSize && (
-        <p>
-          גודל אריזה: {item.packageSize.name} ({item.packageSize.value})
-        </p>
-      )}
+      {item.productId?.packageSizes?.length > 0 && (
+  <div>
+    <label>גודל אריזה:</label>
 
-      {item.unit && (
-        <p>
-          יחידת מידה: {item.unit.name}
-        </p>
-      )}
+    <select
+      value={item.packageSize?.name || ""}
+      onChange={(e) => {
+        const selectedPackageSize = item.productId.packageSizes.find(
+          (packageSize) => packageSize.name === e.target.value
+        );
+
+        if (selectedPackageSize) {
+          onChangePackageSize(item._id, selectedPackageSize);
+        }
+      }}
+      disabled={!permissions.canChangeQuantity}
+    >
+      {item.productId.packageSizes.map((packageSize) => (
+        <option key={packageSize.name} value={packageSize.name}>
+          {packageSize.name}
+        </option>
+      ))}
+    </select>
+  </div>
+)}
+
+{item.productId?.unit?.length > 0 && (
+  <div>
+    <label>יחידת מידה:</label>
+
+    <select
+      value={item.unit?.name || ""}
+      onChange={(e) => {
+        const selectedUnit = item.productId.unit.find(
+          (unit) => unit.name === e.target.value
+        );
+
+        if (selectedUnit) {
+          onChangeUnit(item._id, selectedUnit);
+        }
+      }}
+      disabled={!permissions.canChangeQuantity}
+    >
+      {item.productId.unit.map((unit) => (
+        <option key={unit.name} value={unit.name}>
+          {unit.name}
+        </option>
+      ))}
+    </select>
+  </div>
+)}
   
 
       {/* הערות */}

@@ -40,3 +40,9 @@ export function deleteList(listId) {
 // export function checkoutList(listId) {
 //     return post(`/lists/${listId}/checkout`);
 // }
+
+
+// עדכון מוצר מתוך הרשימה
+export function updateShoppingListItem(listId, itemId, data, token) {
+    return patch(`/lists/${listId}/items/${itemId}`, data, token);
+}
