@@ -3,7 +3,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useHousehold } from "../../context/HouseholdContext";
 import { getCurrentHouseholdLists } from "../../services/shoppingListService";
 import ShoppingList from "../../components/ShoppingList/ShoppingList";
-import AddProductAndSearch from "../AddProductAndSearch/AddProductAndSearch";
+import AddProductAndSearch from "../../components/ShoppingList/components/AddProductAndSearch/AddProductAndSearch";
 
 const CurrentShoppingList = () => {
   const { token } = useAuth();
@@ -38,15 +38,15 @@ const CurrentShoppingList = () => {
   if (!householdId) {
     return <p>כדי לצפות ברשימת הקניות, יש להיכנס למשק בית.</p>;
   }
-  
+
   if (loading) {
     return <p>טוען את רשימת הקניות...</p>;
   }
-  
+
   if (error) {
     return <p>{error}</p>;
   }
-  
+
   if (!shoppingList) {
     return <p>לא נמצאה רשימת קניות</p>;
   }
