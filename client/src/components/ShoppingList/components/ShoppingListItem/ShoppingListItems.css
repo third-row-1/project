@@ -1,0 +1,23 @@
+
+.shopping-list-items {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 20px;
+    direction: rtl;
+}
+
+.empty-shopping-list {
+    background: #F1EAF9;
+    border: 2px dashed #D9C9EA;
+    border-radius: 22px;
+    padding: 45px;
+    text-align: center;
+    color: #766287;
+    font-size: 20px;
+}
+
+.empty-shopping-list p {
+    color: #A18DAD;
+    font-size: 15px;
+}

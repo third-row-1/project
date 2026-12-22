@@ -95,7 +95,7 @@ function Registration() {
             const { user, token } = data;
 
             registerToContext(user, token);
-            navigate('/shopping-list');
+            navigate('/current-shopping-list');
 
         }
         catch (error) {

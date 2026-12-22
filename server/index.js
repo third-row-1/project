@@ -1,4 +1,5 @@
-
+const dns = require('node:dns');
+dns.setServers(['1.1.1.1', '8.8.8.8']);
 require('dotenv').config();
 const connectDatabase = require('./config/database.js');
 const express = require('express');

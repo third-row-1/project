@@ -1,0 +1,101 @@
+
+import React, { useEffect, useState } from "react";
+import { useAuth } from "../../context/AuthContext";
+import { getAllProducts } from "../../services/productsService";
+
+const AddProductAndSearch = ({ onAddProduct }) => {
+  const { token } = useAuth();
+
+  const [productsDatabase, setProductsDatabase] = useState([]);
+  const [searchText, setSearchText] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  // שליפת מאגר המוצרים מהשרת
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await getAllProducts(token);
+
+        // תמיכה בתשובה שהיא מערך או אובייקט שמכיל products
+        const products = Array.isArray(response)
+          ? response
+          : response.products || response.data?.products || [];
+
+        setProductsDatabase(products);
+      } catch (err) {
+        console.error("Error fetching products:", err);
+        setError("לא ניתן לטעון את מאגר המוצרים");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (token) {
+      fetchProducts();
+    }
+  }, [token]);
+
+  // חיפוש במאגר המוצרים
+  const filteredProducts = productsDatabase.filter((product) => {
+    const search = searchText.trim();
+
+    if (!search) return false;
+
+    const productName = product.productName || product.Name || "";
+
+    const aliases = product.aliases || [];
+
+    return (
+      productName.includes(search) ||
+      aliases.some((alias) => alias.includes(search))
+    );
+  });
+
+  return (
+    <div className="search-container">
+      <input
+        type="text"
+        placeholder="הוספת מוצר..."
+        value={searchText}
+        onChange={(e) => setSearchText(e.target.value)}
+      />
+
+      {loading && <p>טוען מוצרים...</p>}
+
+      {error && <p>{error}</p>}
+
+      {searchText.trim() !== "" && filteredProducts.length > 0 && (
+        <div className="search-results">
+          {filteredProducts.map((product) => (
+            <button
+              key={product._id || product.idProduct || product.id}
+              className="search-result"
+              onClick={() => {
+                onAddProduct(product);
+                setSearchText("");
+              }}
+            >
+              <span>
+                {product.productName || product.Name}
+              </span>
+
+              <small>{product.category}</small>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {searchText.trim() !== "" &&
+        !loading &&
+        filteredProducts.length === 0 && (
+          <p>לא נמצאו מוצרים</p>
+        )}
+    </div>
+  );
+};
+
+export default AddProductAndSearch;
