@@ -1,47 +1,112 @@
 const purchaseHistory = require('../models/purchaseHistory.model.js');
 const ShoppingList = require('../models/shoppingList.model.js');
 
+// חישוב חציון
+function median(array) {
+    if (!array || array.length === 0) {
+        throw new Error('Cannot calculate median of an empty array');
+    }
+    const sorted = [...array].sort((a, b) => a - b);
+    const middle = Math.floor(sorted.length / 2);
+    if (sorted.length % 2 === 0) {
+        return (sorted[middle - 1] + sorted[middle]) / 2;
+    }
+    return sorted[middle];
+}
+
 // חישוב קצב צריכה חדש: previousQuantity/(currentDate-previousDate) והוספה למערך consumptionRate.
-function CalculationOfANewConsumptionRate() {
-    const previousQuantity = purchaseHistory.previousQuantity;
+function CalculationOfANewConsumptionRate(product) {
+    const previousQuantity = product.previousQuantity;
     const currentDate = new Date();
-    const previousDate = purchaseHistory.previousDate;
-    const consumptionRate = previousQuantity / (currentDate - previousDate);
-    purchaseHistory.consumptionRate.push(consumptionRate);
+    const previousDate = product.previousDate;
+    const day = (currentDate - previousDate) / (1000 * 60 * 60 * 24);
+    if (day <= 0) {
+        throw new Error('Invalid time interval');
+    }
+    const consumptionRate = previousQuantity / day;
     return consumptionRate;
 }
 
 // חישוב מרווח זמן חדש: currentDate-previousDate והוספה למערך timeIntervals.
-function CalculatingANewTimeInterval(){
+function CalculatingANewTimeInterval(product) {
     const currentDate = new Date();
-    const previousDate = purchaseHistory.previousDate;
-    const timeInterval = currentDate - previousDate;
-    purchaseHistory.timeIntervals.push(timeInterval);
+    const previousDate = product.previousDate;
+    const timeInterval = (currentDate - previousDate) / (1000 * 60 * 60 * 24);
     return timeInterval;
 }
 
 // חישוב ועדכון quantityToPropose: חציון של המערך consumptionRate כפול חציון של המערך timeIntervals.
-function CalculationAndUpdateOfQuantityToPropose() {
-    const consumptionRate = purchaseHistory.consumptionRate;
-    const timeIntervals = purchaseHistory.timeIntervals;
+function CalculationAndUpdateOfQuantityToPropose(product) {
+    const consumptionRate = product.consumptionRate;
+    const timeIntervals = product.timeIntervals;
     const medianConsumptionRate = median(consumptionRate);
     const medianTimeIntervals = median(timeIntervals);
     const quantityToPropose = medianConsumptionRate * medianTimeIntervals;
-    purchaseHistory.quantityToPropose = quantityToPropose;
+    return quantityToPropose;
 }
 
 // חישוב ועדכון dateToPropose: חציון של המערך timeIntervals + currentDate.
-function CalculationAndUpdateOfDateToPropose() {
-    const timeIntervals = purchaseHistory.timeIntervals;
+function CalculationAndUpdateOfDateToPropose(product) {
+    const timeIntervals = product.timeIntervals;
     const medianTimeIntervals = median(timeIntervals);
     const currentDate = new Date();
-    const dateToPropose = new Date(currentDate.getTime() + medianTimeIntervals);
-    purchaseHistory.dateToPropose = dateToPropose;
+    const dateToPropose = new Date(currentDate.getTime() + medianTimeIntervals * 1000 * 60 * 60 * 24);
+    return dateToPropose;
 }
 
 // עדכון השדות previousQuantity, previousDate.
-function UpdateOfPreviousQuantityAndPreviousDate() {
+async function UpdateOfPreviousQuantityAndPreviousDate(product) {
     const currentDate = new Date();
-    purchaseHistory.previousQuantity = ShoppingList.quantity;
-    purchaseHistory.previousDate = currentDate;
+    const shoppingList = await ShoppingList.findOne({
+        householdId: product._id.householdId,
+        type: 'current_week',
+        'items.productId': product._id.productId
+    });
+
+    if (!shoppingList) {
+        throw new Error('Shopping list not found');
+    }
+
+    const item = shoppingList.items.find(
+        item => item.productId.equals(product._id.productId)
+    );
+
+    if (!item) {
+        throw new Error('Product not found in shopping list');
+    }
+    product.previousQuantity = item.quantity;
+    product.previousDate = currentDate;
 }
+
+// הפעלת הפונקציות
+async function updatePurchaseHistory(productId, householdId) {
+    const product = await purchaseHistory.findOne({
+        '_id.productId': productId,
+        '_id.householdId': householdId
+    });
+    if (!product) { throw new Error('Product not found') }
+
+    // חישוב קצב צריכה חדש:
+    const consumptionRate = CalculationOfANewConsumptionRate(product)
+    product.consumptionRate.push(consumptionRate);
+
+    // חישוב מרווח זמן חדש:
+    const timeInterval = CalculatingANewTimeInterval(product)
+    product.timeIntervals.push(timeInterval);
+
+    // חישוב ועדכון quantityToPropose:
+    const quantityToPropose = CalculationAndUpdateOfQuantityToPropose(product)
+    product.quantityToPropose = quantityToPropose;
+
+    // חישוב ועדכון dateToPropose:
+    const dateToPropose = CalculationAndUpdateOfDateToPropose(product)
+    product.dateToPropose = dateToPropose;
+
+    // עדכון השדות previousQuantity, previousDate.
+    await UpdateOfPreviousQuantityAndPreviousDate(product)
+
+    await product.save()
+    return product;
+}
+
+module.exports = { updatePurchaseHistory };
