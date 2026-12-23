@@ -85,8 +85,8 @@ function QuantityConversion(item) {
 }
 
 // הפעלת הפונקציות
-async function updatePurchaseHistory(productId, householdId) {
-    const currentDate = new Date();
+async function updatePurchaseHistory(productId, householdId,currentDate = new Date()) {
+    // const currentDate = new Date();
     const product = await purchaseHistory.findOne({
         '_id.productId': productId,
         '_id.householdId': householdId
