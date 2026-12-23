@@ -22,9 +22,9 @@ const purchaseNoteSchema = new Schema(
     text: { type: String, required: true, trim: true },
     quantity: { type: Number, required: true, min: 0 },
     unit: {
-  name: { type: String, required: true, trim: true },
-  value: { type: Number, required: true },
-},
+      name: { type: String, required: true, trim: true },
+      value: { type: Number, required: true },
+    },
   },
   { _id: false }
 );
@@ -38,6 +38,10 @@ const purchaseHistorySchema = new Schema({
   timeIntervals: { type: [Number], default: [] },
   quantityToPropose: Number,
   dateToPropose: Date,
+  lastSuggestionProcessedAt: {
+    type: Date,
+    default: null,
+  },
 });
 
 module.exports = mongoose.model(

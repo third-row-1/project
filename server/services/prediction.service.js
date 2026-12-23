@@ -81,11 +81,11 @@ function QuantityConversion(item) {
     const quantity = item.quantity || 1
     const unit = item.unit?.value || 1
     const packageSize = item.packageSize?.value || 1
-    return quantity*unit*packageSize
+    return quantity * unit * packageSize
 }
 
 // הפעלת הפונקציות
-async function updatePurchaseHistory(productId, householdId,currentDate = new Date()) {
+async function updatePurchaseHistory(productId, householdId, currentDate = new Date()) {
     // const currentDate = new Date();
     const product = await purchaseHistory.findOne({
         '_id.productId': productId,
@@ -121,6 +121,8 @@ async function updatePurchaseHistory(productId, householdId,currentDate = new Da
     // חישוב ועדכון dateToPropose:
     const dateToPropose = CalculationAndUpdateOfDateToPropose(product, currentDate)
     product.dateToPropose = dateToPropose;
+    // איפוס סימון הטיפול בעקבות חישוב תחזית חדשה
+    product.lastSuggestionProcessedAt = null;
 
     // עדכון השדות previousQuantity, previousDate.
     await UpdateOfPreviousQuantityAndPreviousDate(product, currentDate)
