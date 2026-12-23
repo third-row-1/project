@@ -41,7 +41,7 @@ export function AuthProvider({ children }) {
 
   async function logout() {
     try {
-      await logoutFromServer();
+      await logoutFromServer(token);
     } catch (err) {
       if (err.status !== 401) {
         console.error("Server logout failed:", err);
@@ -55,7 +55,7 @@ export function AuthProvider({ children }) {
     }
   }
 
-  
+
   function updateUser(userData) {
     setUser((prevUser) => {
       const updatedUser = {
