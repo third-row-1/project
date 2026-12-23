@@ -1,138 +1,236 @@
 
 .item {
     direction: rtl;
-    width: 100%;
-    box-sizing: border-box;
-
+    padding: 12px 4px;
+    border-bottom: 1px solid #b9d5e5;
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 9px;
+    transition: background 0.2s;
+  }
+  
+  .item:hover {
+    background: rgba(255, 239, 239, 0.35);
+  }
+  
+  /* שורת המוצר */
+  .item-main-row {
+    display: flex;
     align-items: center;
-    gap: 13px;
-
-    padding: 23px;
-    background: #FFFFFF;
-    border: 2px solid #F3E8EF;
-    border-radius: 22px;
-
-    box-shadow: 0 5px 18px rgba(190, 155, 180, 0.10);
-
-    transition: all 0.25s ease;
-}
-
-.item:hover {
-    box-shadow: 0 9px 24px rgba(190, 155, 180, 0.18);
-    transform: translateY(-2px);
-    border-color: #EBD5E5;
-}
-
-/* שם המוצר */
-.item > h3:first-child {
-    width: 100%;
-    font-size: 27px;
-    font-weight: 800;
-    color: #70566F;
-    margin: 0 0 8px;
-    padding-bottom: 14px;
-    border-bottom: 2px solid #F8EAF0;
-}
-
-/* כל הכפתורים */
-.item button {
-    border: none;
-    border-radius: 13px;
-    padding: 11px 18px;
-    font-size: 14px;
-    font-weight: 700;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  
+  .item-product {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .item-product h3 {
+    margin: 0;
+    color: #51464a;
+    font-size: 19px;
+    font-weight: 600;
+  }
+  
+  .item-status {
+    font-size: 11px;
+    color: #a68c91;
+    background: #f8e9eb;
+    padding: 4px 9px;
+    border-radius: 12px;
+  }
+  
+  /* כפתורי פעולה */
+  .item-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  
+  .item button {
     cursor: pointer;
-    transition: all 0.2s ease;
-    background: #E9E0F7;
-    color: #705C88;
-}
-
-.item button:hover:not(:disabled) {
-    filter: brightness(0.96);
-    transform: scale(1.04);
-}
-
-.item button:disabled {
+    font-family: inherit;
+    transition: 0.2s;
+  }
+  
+  .approve-btn {
+    background: #df6680;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 7px 13px;
+  }
+  
+  .approve-btn:hover {
+    background: #c94e6a;
+  }
+  
+  .secondary-btn {
+    background: #f8e5e9;
+    color: #b95a70;
+    border: 1px solid #e9c2cb;
+    border-radius: 18px;
+    padding: 6px 11px;
+  }
+  
+  .cart-btn {
+    background: #d7eee3;
+    color: #54866e;
+    border: none;
+    border-radius: 18px;
+    padding: 6px 11px;
+  }
+  
+  .delete-btn {
+    background: transparent;
+    color: #a69a9a;
+    border: none;
+    font-size: 13px;
+  }
+  
+  .delete-btn:hover {
+    color: #d85c79;
+  }
+  
+  /* כמות ויחידות */
+  .item-quantity-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    color: #77666b;
+    font-size: 14px;
+  }
+  
+  .quantity-controls {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  
+  .quantity-controls button {
+    background: #e0f0e7;
+    border: none;
+    color: #55836a;
+    border-radius: 50%;
+    width: 26px;
+    height: 26px;
+    font-size: 17px;
+  }
+  
+  .quantity-controls button:disabled {
     opacity: 0.4;
     cursor: not-allowed;
-}
-
-/* כפתור הוספה לרשימה */
-.item button:first-of-type {
-    background: #DDF2E3;
-    color: #527C60;
-}
-
-/* פרטי המוצר */
-.item p {
-    margin: 0;
-    font-size: 14px;
-    color: #776D80;
-    background: #FFF3E0;
-    border-radius: 12px;
-    padding: 10px 14px;
-}
-
-/* סטטוס, מציע ומאשר */
-.item h3:not(:first-child) {
-    margin: 0;
-    font-size: 14px;
+  }
+  
+  .quantity-value {
     font-weight: 700;
-    color: #806B92;
-    background: #F0EAF8;
-    border-radius: 12px;
-    padding: 10px 14px;
-}
-
-/* הערות */
-.item label {
-    font-size: 14px;
-    font-weight: bold;
-    color: #92758A;
-}
-
-.item textarea {
-    flex: 1 1 250px;
-    min-width: 180px;
-    min-height: 42px;
-    max-height: 100px;
-    resize: vertical;
-
-    border: 1.5px solid #E8D9E7;
-    border-radius: 13px;
-    padding: 11px 14px;
-
+    color: #574b50;
+    min-width: 15px;
+    text-align: center;
+  }
+  
+  .item-quantity-row select {
+    border: 1px solid #ead7d9;
+    background: #fffdf8;
+    color: #716065;
+    border-radius: 15px;
+    padding: 5px 9px;
     font-family: inherit;
-    font-size: 14px;
-    background: #FFFAFC;
-    color: #66536F;
     outline: none;
-    box-sizing: border-box;
-}
-
-.item textarea:focus {
-    border-color: #D5B8DF;
-    box-shadow: 0 0 0 3px rgba(213, 184, 223, 0.2);
-}
-
-/* מסכים קטנים */
-@media (max-width: 650px) {
-    .item {
-        padding: 16px;
-        gap: 10px;
+  }
+  
+  /* הערות */
+  .item-notes {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  
+  .item-notes label {
+    color: #a48c91;
+    font-size: 13px;
+  }
+  
+  .item-notes textarea {
+    flex: 1;
+    min-width: 120px;
+    resize: vertical;
+    min-height: 30px;
+    border: 1px solid transparent;
+    border-bottom: 1px dashed #d9b9bf;
+    background: transparent;
+    padding: 5px;
+    font-family: inherit;
+    font-size: 13px;
+    color: #64565a;
+    outline: none;
+  }
+  
+  .item-notes textarea:focus {
+    border-bottom-color: #d85c79;
+  }
+  
+  .item-notes p {
+    margin: 0;
+    color: #75676b;
+    font-size: 13px;
+  }
+  
+  /* שמות מציע ומאשר */
+  .item-users {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    color: #a48c91;
+    font-size: 12px;
+  }
+  
+  /* מוצר שנמצא בעגלה */
+  .item-in-cart {
+    opacity: 0.65;
+  }
+  
+  .item-in-cart .item-product h3 {
+    text-decoration: line-through;
+    color: #999;
+  }
+  
+  /* מסכים קטנים */
+  @media (max-width: 550px) {
+    .shoopping-list {
+      width: calc(100% - 20px);
+      padding: 20px 15px;
+      margin: 15px auto;
     }
-
-    .item > h3:first-child {
-        font-size: 23px;
+  
+    .shoopping-list > h1 {
+      font-size: 27px;
     }
-
-    .item button {
-        flex: 1 1 auto;
+  
+    .item-main-row {
+      align-items: flex-start;
     }
-
-    .item textarea {
-        flex-basis: 100%;
+  
+    .item-product {
+      flex-wrap: wrap;
     }
-}
+  
+    .item-product h3 {
+      font-size: 17px;
+    }
+  
+    .item-actions {
+      width: 100%;
+    }
+  
+    .item-quantity-row {
+      gap: 7px;
+    }
+  }
+  

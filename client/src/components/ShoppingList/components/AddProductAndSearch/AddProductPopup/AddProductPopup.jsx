@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Item from "../Item/Item";
+import Item from "../../Item/Item";
 import "./AddProductPopup.css";
 
 function AddProductPopup({ product, onClose, onConfirm }) {

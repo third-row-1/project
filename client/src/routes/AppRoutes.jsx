@@ -10,7 +10,6 @@ import Settings from '../pages/Settings/Settings';
 import UpdatePersonalDetails from '../pages/Settings/components/UpdatePersonalDetails/UpdatePersonalDetails.jsx'
 import SettingsHousehold from '../pages/Settings/components/SettingsHousehold/SettingsHousehold.jsx'
 import CurrentShoppingList from '../pages/CurrentShoppingList/CurrentShoppingList.jsx';
-
 function AppRoutes() {
 
     return (

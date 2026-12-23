@@ -11,7 +11,8 @@ import "./ShoppingList.css";
 import { getPermissions } from "./components/getPermissions/getPermissions";
 import { useHousehold } from "../../context/HouseholdContext";
 import { getUserByID } from "../../services/usersService";
-
+// ספרייה לאייקונים
+import { ShoppingCart } from "lucide-react"; 
 const ShoppingList = ({ list }) => {
   const { token, user } = useAuth();
   const { selectedHousehold } = useHousehold();
@@ -223,7 +224,10 @@ const ShoppingList = ({ list }) => {
 
   return (
     <div className="shoopping-list">
-      <h1>רשימת הקניות</h1>
+ <h1>
+  <ShoppingCart className="shopping-cart-icon" />
+   רשימת הקניות 
+</h1>
 
       {permissions.canRequestProduct && (
         <AddProductAndSearch onAddProduct={addItem} />

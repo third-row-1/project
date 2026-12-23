@@ -1,8 +1,8 @@
-
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../../../../context/AuthContext";
 import { getAllProducts } from "../../../../services/productsService";
-import AddProductPopup from "./AddProductPopup";
+import AddProductPopup from "./AddProductPopup/AddProductPopup";
+import AddProductToDB from "./AddProductToDB/AddProductToDB";
 
 const AddProductAndSearch = ({ onAddProduct }) => {
   const { token } = useAuth();
@@ -12,7 +12,7 @@ const AddProductAndSearch = ({ onAddProduct }) => {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
+  const [showAddProductPopup, setShowAddProductPopup] = useState(false);
   // שליפת מאגר המוצרים מהשרת
   useEffect(() => {
     const fetchProducts = async () => {
@@ -57,7 +57,6 @@ const AddProductAndSearch = ({ onAddProduct }) => {
     );
   });
 
-
   const handleConfirm = async (draftItem) => {
     await onAddProduct(selectedProduct, draftItem);
 
@@ -76,8 +75,7 @@ const AddProductAndSearch = ({ onAddProduct }) => {
       {loading && <p>טוען מוצרים...</p>}
 
       {error && <p>{error}</p>}
-
-      {searchText.trim() !== "" && filteredProducts.length > 0 && (
+      {searchText.trim() !== "" && (
         <div className="search-results">
           {filteredProducts.map((product) => (
             <button
@@ -88,28 +86,32 @@ const AddProductAndSearch = ({ onAddProduct }) => {
                 setSearchText("");
               }}
             >
-              <span>
-                {product.productName || product.Name}
-              </span>
+              <span>{product.productName || product.Name}</span>
 
               <small>{product.category}</small>
             </button>
           ))}
+          <button
+            className="add-new-product-button"
+            onClick={() => setShowAddProductPopup(true)}
+          >
+            + הוספת מוצר חדש למערכת
+          </button>
         </div>
       )}
 
       {searchText.trim() !== "" &&
         !loading &&
-        filteredProducts.length === 0 && (
-          <p>לא נמצאו מוצרים</p>
-        )}
-
+        filteredProducts.length === 0 && <p>לא נמצאו מוצרים</p>}
       {selectedProduct && (
         <AddProductPopup
           product={selectedProduct}
           onClose={() => setSelectedProduct(null)}
           onConfirm={handleConfirm}
         />
+      )}
+      {showAddProductPopup && (
+        <AddProductToDB onClose={() => setShowAddProductPopup(false)} />
       )}
     </div>
   );
