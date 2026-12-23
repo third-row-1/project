@@ -10,7 +10,7 @@ import Settings from '../pages/Settings/Settings';
 import UpdatePersonalDetails from '../pages/Settings/components/UpdatePersonalDetails/UpdatePersonalDetails.jsx'
 import SettingsHousehold from '../pages/Settings/components/SettingsHousehold/SettingsHousehold.jsx'
 import CurrentShoppingList from '../pages/CurrentShoppingList/CurrentShoppingList.jsx';
-
+import AddProductToDB from '../pages/AddProductAndSearch/AddProductToDB/AddProductToDB.jsx';
 function AppRoutes() {
 
     return (
@@ -32,6 +32,7 @@ function AppRoutes() {
                 <Route path="/settings" element={<Settings/>} />
                 <Route path="/update-personal-details" element={<UpdatePersonalDetails/>} />
                 <Route path="/settings-household" element={<SettingsHousehold/>} />
+                <Route path='/add-product-toDB' element={<AddProductToDB/>}/>
             </Route>
 
             {/* כל כתובת לא מוכרת תחזיר להתחברות */}

@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { getAllProducts } from "../../services/productsService";
-
+import './AddProductAndSearch.css'
 const AddProductAndSearch = ({ onAddProduct }) => {
   const { token } = useAuth();
 
