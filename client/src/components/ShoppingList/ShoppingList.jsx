@@ -87,10 +87,8 @@ const ShoppingList = ({ list }) => {
   const getUserName = async (_id) => {
     try {
       const userData = await getUserByID(_id, token);
-      console.log("USER DATA:", userData);
       return userData.userName;
     } catch (error) {
-      console.log("Failed to get user name:", error);
       return null;
     }
   };

@@ -70,7 +70,6 @@ const UpdatePersonalDetails = () => {
       }
     
     try {
-        console.log("Token from context exists:", !!token);
       await changePassword(
         {
             oldPassword,
