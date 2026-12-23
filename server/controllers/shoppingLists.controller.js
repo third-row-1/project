@@ -6,6 +6,10 @@ const {
   getShoppingListsByType,
 } = require('../services/shoppingLists.service.js');
 
+const {
+  refreshSystemSuggestions
+} = require('../services/suggestions.service.js');
+
 const ShoppingList = require('../models/shoppingList.model.js');
 
 async function postShoppingList(req, res, next) {
@@ -111,10 +115,24 @@ async function postSpecialShoppingList(req, res, next) {
     return next(error);
   }
 }
+
+async function postRefreshSystemSuggestions(req, res, next) {
+  try {
+    const result = await refreshSystemSuggestions(
+      req.householdId
+    );
+
+    return res.status(200).json(result);
+  } catch (error) {
+    return next(error);
+  }
+}
+
 module.exports = {
   postShoppingList,
   getShoppingList,
   deleteShoppingList,
   getListsByType,
   postSpecialShoppingList,
+  postRefreshSystemSuggestions,
 };

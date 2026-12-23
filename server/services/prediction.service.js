@@ -74,6 +74,17 @@ async function UpdateOfPreviousQuantityAndPreviousDate(product, currentDate) {
     if (!item) { throw new Error('Product not found in cart') }
     product.previousQuantity = QuantityConversion(item)
     product.previousDate = currentDate;
+    product.previousUnit = {
+        name: item.unit.name,
+        value: item.unit.value
+    };
+
+    product.previousPackageSize = item.packageSize
+        ? {
+            name: item.packageSize.name,
+            value: item.packageSize.value
+        }
+        : null;
 }
 
 // המרת כמויות
