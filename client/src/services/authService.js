@@ -20,6 +20,6 @@ export function resetPassword(data) {
   return post('/auth/reset-password', data); // { email, code, resetToken, newPassword }
 }
 
-export function logout() {
-  return post('/auth/logout');
+export function logout(token) {
+  return post('/auth/logout', null, token);
 }
