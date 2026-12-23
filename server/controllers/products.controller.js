@@ -4,6 +4,14 @@ const {
   findProductById,
   createProduct,
 } = require('../services/products.service');
+const { PRODUCT_CATEGORIES,PRODUCT_UNITS } = require('../models/product.model.js');
+
+function getProductUnits(req, res) {
+  return res.json(PRODUCT_UNITS);
+}
+function getProductCategories(req, res) {
+  return res.json(PRODUCT_CATEGORIES);
+}
 
 async function getProducts(req, res, next) {
   try {
@@ -102,4 +110,4 @@ async function postProduct(req, res, next) {
   }
 }
 
-module.exports = { getProducts, getProductById, postProduct };
+module.exports = { getProducts, getProductById, postProduct ,  getProductCategories,  getProductUnits,};

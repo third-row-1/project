@@ -15,3 +15,4 @@ export function changePassword(passwordData, token) {
 export function getUserByID(id, token) {
   return getById("/user", id, token);
 }
+

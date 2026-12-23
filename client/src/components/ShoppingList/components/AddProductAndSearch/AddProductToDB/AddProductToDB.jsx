@@ -1,94 +1,162 @@
-import React, { useState, useEffect } from 'react';
 
-const AddProductToDB = () => {
-  const [productName, setProductName] = useState('');
-  const [category, setCategory] = useState('');
-  const [unitType, setUnitType] = useState('');
+import React, { useState, useEffect } from "react";
+import "./AddProductToDB.css";
+import {
+  getProductCategories,
+  getProductUnits,
+} from "../../../../../services/productsService";
+import { useAuth } from "../../../../../context/AuthContext";
+import { createProduct } from "../../../../../services/productsService";
 
-  // מערכים לנתונים שיגיעו מה-DB
+const AddProductToDB = ({ onClose }) => {
+  const { token } = useAuth();
+
+  const [productName, setProductName] = useState("");
+
+  // הנתונים שמגיעים מהשרת
   const [categories, setCategories] = useState([]);
   const [unitTypes, setUnitTypes] = useState([]);
 
+  // הערכים שהמשתמשת בוחרת
+  const [category, setCategory] = useState("");
+  const [unitType, setUnitType] = useState("");
+
+  const [isSaving, setIsSaving] = useState(false);
+const [error, setError] = useState("");
   useEffect(() => {
-    // כאן תבצעי את הקריאה ל-DB להבאת הקטגוריות ויחידות המידה
-    // לדוגמה:
-    // fetch('/api/categories').then(res => res.json()).then(data => setCategories(data));
-    // fetch('/api/units').then(res => res.json()).then(data => setUnitTypes(data));
+    async function fetchOptions() {
+      try {
+        const [categoriesData, unitsData] = await Promise.all([
+          getProductCategories(token),
+          getProductUnits(token),
+        ]);
 
-    // נתונים לדוגמה עד שתחברי ל-DB:
-    setCategories(['מוצרי חלב', 'ירקות ופירות', 'מאפים', 'משקאות']);
-    setUnitTypes(['ק"ג', 'גרם', 'ליטר', 'יחידה', 'חבילה']);
-  }, []);
+        setCategories(categoriesData);
+        setUnitTypes(unitsData);
+      } catch (error) {
+        console.error("Failed to fetch product options:", error);
+      }
+    }
 
-  const handleSubmit = (e) => {
+    if (token) {
+      fetchOptions();
+    }
+  }, [token]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
+  
+    setIsSaving(true);
+    setError("");
+  
     const newProduct = {
-      name: productName,
-      category: category,
-      unitType: unitType,
+      productName: productName.trim(),
+      category,
+      aliases: [],
+      unit: [
+        {
+          name: unitType,
+          value: 1,
+        },
+      ],
+      packageSizes: [],
     };
-
-    console.log('המוצר שיישלח ל-DB:', newProduct);
-
-    // כאן תבצעי את השליחה (POST) ל-DB
+  
+    try {
+      const response = await createProduct(newProduct, token);
+  
+      console.log("המוצר נשמר בהצלחה:", response);
+  
+      onClose();
+  
+    } catch (error) {
+      console.error("Failed to create product:", error);
+    
+      if (error.status === 409) {
+        setError("המוצר כבר קיים במערכת");
+      } else {
+        setError(error.message || "אירעה שגיאה ביצירת המוצר");
+      }
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
-    <div dir="rtl">
-      <h2>יצירת מוצר</h2>
+    <div className="add-product-overlay">
+      <div className="add-product-popup">
+        <button type="button" onClick={onClose}>
+          סגירה
+        </button>
 
-      <form onSubmit={handleSubmit}>
-        <div>
-          <input
-            type="text"
-            placeholder="הכנס שם מוצר"
-            value={productName}
-            onChange={(e) => setProductName(e.target.value)}
-            required
-          />
-        </div>
+        <h2>יצירת מוצר חדש</h2>
 
-        <br />
+        <form onSubmit={handleSubmit}>
+          <div>
+            <input
+              type="text"
+              placeholder="הכנס שם מוצר"
+              value={productName}
+              onChange={(e) => setProductName(e.target.value)}
+              required
+            />
+          </div>
 
-        <div>
-          <input
-            list="categories-list"
-            placeholder="קטגוריה מתוך המבחר - שורת חיפוש"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            required
-          />
-          <datalist id="categories-list">
-            {categories.map((cat, index) => (
-              <option key={index} value={cat} />
-            ))}
-          </datalist>
-        </div>
+          <br />
 
-        <br />
+          <div>
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              required
+            >
+              <option value="" disabled>
+                בחרי קטגוריה
+              </option>
 
-        <div>
-          <input
-            list="units-list"
-            placeholder="סוג יחידת מידה - שורת חיפוש"
-            value={unitType}
-            onChange={(e) => setUnitType(e.target.value)}
-            required
-          />
-          <datalist id="units-list">
-            {unitTypes.map((unit, index) => (
-              <option key={index} value={unit} />
-            ))}
-          </datalist>
-        </div>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
 
-        <br />
+          <br />
 
-        <div>
-          <button type="submit">יצירת המוצר</button>
-        </div>
-      </form>
+          <div>
+            <select
+              value={unitType}
+              onChange={(e) => setUnitType(e.target.value)}
+              required
+            >
+              <option value="" disabled>
+                בחרי יחידת מידה
+              </option>
+
+              {unitTypes.map((unit) => (
+                <option key={unit} value={unit}>
+                  {unit}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <br />
+
+          <div className="submit-container">
+  <button type="submit" disabled={isSaving}>
+    {isSaving ? "שומרת..." : "יצירת המוצר"}
+  </button>
+
+  {error && (
+    <span className="error-message">
+      {error}
+    </span>
+  )}
+</div>
+        </form>
+      </div>
     </div>
   );
 };

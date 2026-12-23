@@ -24,4 +24,5 @@ function findProductById(productId) {
 function createProduct(productData) {
   return Product.create(productData);
 }
-module.exports = { listProducts, findProductById, createProduct };
+
+module.exports = { listProducts, findProductById, createProduct,   };
