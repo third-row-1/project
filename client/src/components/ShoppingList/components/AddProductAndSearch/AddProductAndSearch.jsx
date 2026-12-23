@@ -1,13 +1,15 @@
 
 import React, { useEffect, useState } from "react";
-import { useAuth } from "../../context/AuthContext";
-import { getAllProducts } from "../../services/productsService";
+import { useAuth } from "../../../../context/AuthContext";
+import { getAllProducts } from "../../../../services/productsService";
+import AddProductPopup from "./AddProductPopup";
 
 const AddProductAndSearch = ({ onAddProduct }) => {
   const { token } = useAuth();
 
   const [productsDatabase, setProductsDatabase] = useState([]);
   const [searchText, setSearchText] = useState("");
+  const [selectedProduct, setSelectedProduct] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -55,6 +57,13 @@ const AddProductAndSearch = ({ onAddProduct }) => {
     );
   });
 
+
+  const handleConfirm = async (draftItem) => {
+    await onAddProduct(selectedProduct, draftItem);
+
+    setSelectedProduct(null);
+  };
+
   return (
     <div className="search-container">
       <input
@@ -75,7 +84,7 @@ const AddProductAndSearch = ({ onAddProduct }) => {
               key={product._id || product.idProduct || product.id}
               className="search-result"
               onClick={() => {
-                onAddProduct(product);
+                setSelectedProduct(product);
                 setSearchText("");
               }}
             >
@@ -94,6 +103,14 @@ const AddProductAndSearch = ({ onAddProduct }) => {
         filteredProducts.length === 0 && (
           <p>לא נמצאו מוצרים</p>
         )}
+
+      {selectedProduct && (
+        <AddProductPopup
+          product={selectedProduct}
+          onClose={() => setSelectedProduct(null)}
+          onConfirm={handleConfirm}
+        />
+      )}
     </div>
   );
 };
