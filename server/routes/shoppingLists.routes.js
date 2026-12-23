@@ -60,6 +60,9 @@ router.get('/households/:householdId/lists/by-type/:type', typedListMember, getL
 router.post('/households/:householdId/lists', auth, requireHouseholdAdmin, postShoppingList);
 router.post('/households/:householdId/lists/special', specialListAdmin, postSpecialShoppingList);
 router.post('/households/:householdId/smart-list/refresh', auth, requireHouseholdAdmin, notImplemented);
+//-----------------------------------------------------------------------יתכן ונרצה לשלוח למידלוואר של התחברות ושל בדיקה האם הוא חבר במשק הבית וכן שליפת הID של משק הבית
+router.post('/households/:householdId/receipts/analyze', auth, requireHouseholdMember, uploadReceipt, analyzeReceiptHandler);
+router.post('/households/:householdId/receipts/apply', auth, requireHouseholdAdmin, applyReceiptHandler);
 
 router.get('/lists/:listId', auth, listMember, notImplemented);
 router.patch('/lists/:listId', auth, listAdmin, notImplemented);
