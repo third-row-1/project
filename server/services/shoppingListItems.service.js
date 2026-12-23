@@ -53,6 +53,17 @@ async function addItemToList({
   if (!product) {
     throw new AppError("Product not found.", 404, "PRODUCT_NOT_FOUND");
   }
+
+  const existingItem = await ShoppingList.exists({
+  _id: list._id,
+  householdId: list.householdId,
+  "items.productId": productId,
+});
+
+if (existingItem) {
+  throw new AppError( "Product already exists in the shopping list.", 409, "PRODUCT_ALREADY_EXISTS" );
+}
+
   const selectedUnit = product.unit.find(
     (option) => option.name === unit
 );
