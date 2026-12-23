@@ -33,6 +33,16 @@ function createHousehold({ name, userId }) {
 
     await ShoppingList.create(
       [{
+        name: 'רשימה של שבוע שעבר',
+        type: 'previous_week',
+        householdId: household._id,
+        items: []
+      }],
+      { session }
+    );
+
+    await ShoppingList.create(
+      [{
         name: 'רשימה שבועית',
         type: 'current_week',
         householdId: household._id,
