@@ -18,7 +18,7 @@ const ShoppingList = ({ list }) => {
   const { selectedHousehold } = useHousehold();
   const listId = list._id;
   const role = selectedHousehold?.role;
-
+  const [isLoading, setIsLoading] = useState(false);
   const permissions = getPermissions(list.type, role);
   const getItemPermissions = (item) => {
     return getPermissions(list.type, role, item, user?._id);
@@ -26,23 +26,22 @@ const ShoppingList = ({ list }) => {
   const [items, setItems] = useState(list.items);
   const [updateError, setUpdateError] = useState("");
   async function checkoutList() {
+    if (isLoading) return;
     try {
-      console.log(selectedHousehold);
+                setIsLoading(true);
 
       const result = await checkout(selectedHousehold.householdId, listId, token)
-      console.log(result);
-
-
       setItems((prevItems) =>
         prevItems.filter(
           (item) => item.statuses.at(-1) !== "in_cart"
         )
       );
-
     } catch (error) {
       console.error("Failed to checkout shopping list:", error);
       setUpdateError("לא ניתן לסיים את הקנייה");
-    }
+    }finally {
+    setIsLoading(false);
+  }
   }
   // עדכון במסד נתונים
   const saveUpdateItem = async (itemId, data) => {
