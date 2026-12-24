@@ -159,13 +159,14 @@ const Item = ({
           {canChangeQuantity && (
             <>
               <button
+                type="button"
                 onClick={() => onDecrease(item._id)}
                 disabled={item.quantity <= 1}
               >
                 −
               </button>
 
-              <button onClick={() => onIncrease(item._id)}>
+              <button type="button" onClick={() => onIncrease(item._id)}>
                 +
               </button>
             </>

@@ -1,8 +1,9 @@
-import { useId } from "react";
+import { useId, useLayoutEffect, useRef } from "react";
 import "./NotebookDialog.css";
 
 export default function NotebookDialog({
   dialogRef,
+  openOnMount = false,
   title,
   children,
   error,
@@ -10,19 +11,28 @@ export default function NotebookDialog({
   confirmLabel,
   pendingLabel,
   onSubmit,
+  confirmDisabled = false,
   onClose,
   focusCancel = false,
 }) {
   const titleId = useId();
+  const internalRef = useRef(null);
+  const ref = dialogRef ?? internalRef;
+
+  useLayoutEffect(() => {
+    if (openOnMount && ref.current && !ref.current.open) {
+      ref.current.showModal();
+    }
+  }, [openOnMount, ref]);
 
   function handleSubmit(event) {
     event.preventDefault();
-    if (!busy) onSubmit(event);
+    if (!busy && !confirmDisabled) onSubmit(event);
   }
 
   return (
     <dialog
-      ref={dialogRef}
+      ref={ref}
       className="notebook-dialog"
       dir="rtl"
       aria-labelledby={titleId}
@@ -36,10 +46,10 @@ export default function NotebookDialog({
           {title}
         </h2>
 
-        <div className="notebook-dialog__body">
+        <fieldset className="notebook-dialog__body" disabled={busy}>
           {children}
           {error && <p className="notebook-dialog__error" role="alert">{error}</p>}
-        </div>
+        </fieldset>
 
         <div className="notebook-dialog__actions">
           <button
@@ -47,12 +57,12 @@ export default function NotebookDialog({
             className="notebook-dialog__cancel"
             disabled={busy}
             autoFocus={focusCancel}
-            onClick={() => dialogRef.current?.close()}
+            onClick={() => ref.current?.close()}
           >
             ביטול
           </button>
 
-          <button type="submit" className="notebook-primary" disabled={busy}>
+          <button type="submit" className="notebook-primary" disabled={busy || confirmDisabled}>
             {busy ? pendingLabel : confirmLabel}
           </button>
         </div>
