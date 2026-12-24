@@ -68,7 +68,8 @@ function AddProductPopup({ product, onClose, onConfirm }) {
     return (
         <NotebookDialog
             openOnMount
-            title="הוספת מוצר"
+            title={product.productName || product.Name || "הוספת מוצר"}
+            illustration="bag"
             busy={isAdding}
             error={addError}
             confirmLabel="הוספה לרשימה"
@@ -79,6 +80,7 @@ function AddProductPopup({ product, onClose, onConfirm }) {
         >
             <Item
                 mode="add"
+                showProductName={false}
                 item={item}
                 onIncrease={() => changeQuantity(1)}
                 onDecrease={() => changeQuantity(-1)}

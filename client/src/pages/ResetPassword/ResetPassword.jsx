@@ -1,7 +1,9 @@
+import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { resetPassword } from '../../services/authService.js';
-import styles from '../ForgotPassword/ForgotPassword.module.css';
+import AuthNotebook from '../../components/AuthNotebook/AuthNotebook';
+import NotebookField from '../../components/Notebook/NotebookField';
 
 const MIN_LENGTH = 8;
 
@@ -10,7 +12,6 @@ export default function ResetPassword() {
 
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [expired, setExpired] = useState(false);
@@ -56,110 +57,38 @@ export default function ResetPassword() {
     }
   }
 
+
   if (done) {
     return (
-      <main className={styles.page} dir="rtl">
-        <section className={styles.card} aria-labelledby="rp-title">
-          <h1 id="rp-title" className={styles.title}>
-            הסיסמה עודכנה
-          </h1>
-          <p className={styles.lead}>
-            אפשר להתחבר עכשיו עם הסיסמה החדשה.
-          </p>
-          <p className={`${styles.message} ${styles.success}`} role="status">
-            הסיסמה שלכם שונתה בהצלחה.
-          </p>
-          <Link to="/login" className={styles.button} style={{ textAlign: 'center', textDecoration: 'none' }}>
-            להתחברות
-          </Link>
-        </section>
-      </main>
+      <AuthNotebook title="הסיסמה עודכנה" illustration="key">
+        <p className="auth-success" role="status">אפשר להתחבר עכשיו עם הסיסמה החדשה.</p>
+        <Link to="/login" className="notebook-primary">להתחברות</Link>
+      </AuthNotebook>
     );
   }
 
   return (
-    <main className={styles.page} dir="rtl">
-      <section className={styles.card} aria-labelledby="rp-title">
-        <p className={styles.progress}>שלב 3 מתוך 3</p>
-        <h1 id="rp-title" className={styles.title}>
-          הגדרת סיסמה חדשה
-        </h1>
-        <p className={styles.lead}>
-          בחרו סיסמה חדשה לחשבון <strong>{state.email}</strong>.
-        </p>
-
-        {message && (
-          <p className={`${styles.message} ${styles[message.type]}`} role="alert">
-            {message.text}
-          </p>
-        )}
-
-        {expired ? (
-          <Link
-            to="/forgot-password"
-            replace
-            className={styles.button}
-            style={{ display: 'block', textAlign: 'center', textDecoration: 'none' }}
-          >
-            קבלת קוד חדש
-          </Link>
-        ) : (
-          <form className={styles.form} onSubmit={handleSubmit} noValidate>
-            <div className={styles.field}>
-              <label htmlFor="rp-password" className={styles.label}>
-                סיסמה חדשה
-              </label>
-              <div className={styles.passwordWrap}>
-                <input
-                  id="rp-password"
-                  type={show ? 'text' : 'password'}
-                  className={`${styles.input} ${styles.ltr}`}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="new-password"
-                  autoFocus
-                  required
-                  aria-describedby="rp-hint"
-                />
-                <button
-                  type="button"
-                  className={styles.toggle}
-                  onClick={() => setShow((s) => !s)}
-                  aria-pressed={show}
-                >
-                  {show ? 'הסתרה' : 'הצגה'}
-                </button>
-              </div>
-              <p id="rp-hint" className={styles.hint}>
-                לפחות {MIN_LENGTH} תווים.
-              </p>
-            </div>
-
-            <div className={styles.field}>
-              <label htmlFor="rp-confirm" className={styles.label}>
-                אימות סיסמה
-              </label>
-              <input
-                id="rp-confirm"
-                type={show ? 'text' : 'password'}
-                className={`${styles.input} ${styles.ltr}`}
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                autoComplete="new-password"
-                required
-              />
-            </div>
-
-            <button className={styles.button} type="submit" disabled={loading}>
-              {loading ? 'שומר…' : 'שמירת הסיסמה'}
-            </button>
-          </form>
-        )}
-
-        <p className={styles.footer}>
-          <Link to="/login">חזרה להתחברות</Link>
-        </p>
-      </section>
-    </main>
+    <AuthNotebook title="סיסמה חדשה" illustration="key">
+      <p className="auth-step">שלב 3 מתוך 3</p>
+      <p className="auth-lead">בחרו סיסמה חדשה לחשבון <bdi>{state.email}</bdi>.</p>
+      {message && <p className="notebook-error" role="alert">{message.text}</p>}
+      {expired ? (
+        <Link to="/forgot-password" replace className="notebook-primary">קבלת קוד חדש</Link>
+      ) : (
+        <form className="auth-form" onSubmit={handleSubmit} noValidate>
+          <NotebookField label="סיסמה חדשה" type="password" dir="ltr"
+            value={password} onChange={(event) => setPassword(event.target.value)}
+            autoComplete="new-password" autoFocus required hint={`לפחות ${MIN_LENGTH} תווים.`} />
+          <NotebookField label="אימות סיסמה" type="password" dir="ltr"
+            value={confirm} onChange={(event) => setConfirm(event.target.value)}
+            autoComplete="new-password" required />
+          <button type="submit" className="notebook-primary" disabled={loading}>
+            <Check size={20} aria-hidden="true" />
+            {loading ? 'שומר…' : 'שמירת הסיסמה'}
+          </button>
+        </form>
+      )}
+      <p className="auth-footer"><Link to="/login">חזרה להתחברות</Link></p>
+    </AuthNotebook>
   );
 }

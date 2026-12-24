@@ -1,3 +1,5 @@
+import { X } from "lucide-react";
+import NotebookArt from "../Notebook/NotebookArt";
 import { useId, useLayoutEffect, useRef } from "react";
 import "./NotebookDialog.css";
 
@@ -5,6 +7,9 @@ export default function NotebookDialog({
   dialogRef,
   openOnMount = false,
   title,
+  illustration,
+  noValidate = false,
+  cancelLabel = "ביטול",
   children,
   error,
   busy,
@@ -27,7 +32,7 @@ export default function NotebookDialog({
 
   function handleSubmit(event) {
     event.preventDefault();
-    if (!busy && !confirmDisabled) onSubmit(event);
+    if (!busy && !confirmDisabled) onSubmit?.(event);
   }
 
   return (
@@ -41,8 +46,9 @@ export default function NotebookDialog({
         if (busy) event.preventDefault();
       }}
     >
-      <form onSubmit={handleSubmit} aria-busy={busy}>
+      <form onSubmit={handleSubmit} aria-busy={busy} noValidate={noValidate}>
         <h2 id={titleId} className="notebook-title notebook-dialog__title">
+          {illustration && <NotebookArt name={illustration} width={54} height={54} />}
           {title}
         </h2>
 
@@ -54,18 +60,24 @@ export default function NotebookDialog({
         <div className="notebook-dialog__actions">
           <button
             type="button"
-            className="notebook-dialog__cancel"
+            className="notebook-secondary"
             disabled={busy}
             autoFocus={focusCancel}
             onClick={() => ref.current?.close()}
           >
-            ביטול
+            {cancelLabel}
           </button>
 
-          <button type="submit" className="notebook-primary" disabled={busy || confirmDisabled}>
-            {busy ? pendingLabel : confirmLabel}
-          </button>
+          {onSubmit && (
+            <button type="submit" className="notebook-primary" disabled={busy || confirmDisabled}>
+              {busy ? pendingLabel : confirmLabel}
+            </button>
+          )}
         </div>
+        <button type="button" className="notebook-dialog__close" aria-label="סגירת חלון"
+          disabled={busy} onClick={() => ref.current?.close()}>
+          <X size={21} aria-hidden="true" />
+        </button>
       </form>
     </dialog>
   );

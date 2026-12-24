@@ -45,6 +45,7 @@ const CreateHousehold = ({ onClose, onCreated }) => {
         <NotebookDialog
             openOnMount
             title="יצירת משק בית חדש"
+            illustration="house"
             busy={isLoading}
             error={formError}
             confirmLabel="יצירה"
@@ -54,6 +55,7 @@ const CreateHousehold = ({ onClose, onCreated }) => {
         >
             <label htmlFor="householdName">שם משק הבית</label>
             <input
+                className="notebook-input"
                 id="householdName"
                 type="text"
                 value={householdName}

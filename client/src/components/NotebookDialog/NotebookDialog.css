@@ -1,26 +1,37 @@
 .notebook-dialog {
-    box-sizing: border-box;
     position: fixed;
     inset: 0;
     margin: auto;
-    width: min(calc(100% - 32px), 480px);
-    max-height: calc(100dvh - 32px);
+    width: min(calc(100% - 24px), 520px);
+    max-height: calc(100dvh - 24px);
     overflow-y: auto;
-    padding: 24px;
-    border: 1px solid var(--color-primary);
-    border-radius: 20px;
-    background: #fffdf7;
+    padding: clamp(16px, 4vw, 28px);
+    border: 2px solid var(--color-primary);
+    border-radius: var(--radius-card);
+    background: var(--color-paper);
     color: var(--color-text);
     box-shadow: var(--shadow-card);
 }
 
 .notebook-dialog::backdrop {
-    background: rgb(23 38 28 / 45%);
+    background: rgb(23 38 28 / 48%);
 }
 
 .notebook-dialog__title {
-    padding-block-end: 12px;
-    border-block-end: 1px solid var(--color-soft);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-inline-end: 44px;
+    font-size: clamp(21px, 4vw, 28px);
+}
+
+.notebook-dialog__title::after {
+    display: none;
+}
+
+.notebook-dialog__title img {
+    flex-shrink: 0;
+    object-fit: contain;
 }
 
 .notebook-dialog__body {
@@ -36,39 +47,34 @@
     margin: 0;
 }
 
-.notebook-dialog__body input {
-    box-sizing: border-box;
-    width: 100%;
-    min-height: 44px;
-    padding: 8px 12px;
-    border: 1px solid var(--color-primary);
-    border-radius: var(--radius-small);
-    background: var(--color-surface);
-    color: inherit;
-    font: inherit;
-    font-size: max(16px, 1em);
-}
-
 .notebook-dialog__error {
-    color: #a62e32;
+    color: var(--color-error);
 }
 
 .notebook-dialog__actions {
     display: flex;
     justify-content: flex-end;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 10px;
     margin-block-start: 20px;
 }
 
-.notebook-dialog__cancel {
-    min-height: 44px;
-    padding: 8px 16px;
-    border: 1px solid var(--color-primary);
+.notebook-dialog__close {
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-end: 12px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
     border-radius: var(--radius-small);
-    background: transparent;
     color: var(--color-primary);
-    font: inherit;
-    font-weight: 700;
+    background: transparent;
+}
+
+.notebook-dialog__close:hover:not(:disabled) {
+    background: var(--color-soft);
 }
 
 @media (max-width: 600px) {
@@ -78,11 +84,11 @@
         max-width: none;
         max-height: calc(100dvh - 16px);
         margin: 0 auto;
-        padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px));
-        border-radius: 20px 20px 0 0;
+        padding-block-end: calc(20px + env(safe-area-inset-bottom, 0px));
+        border-radius: var(--radius-card) var(--radius-card) 0 0;
     }
 
     .notebook-dialog__actions > button {
-        flex: 1;
+        flex: 1 1 auto;
     }
 }

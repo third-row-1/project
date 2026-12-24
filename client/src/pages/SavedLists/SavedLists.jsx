@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { CalendarDays, ChevronLeft, Heart, Plus, ShoppingBasket, Trash2 } from "lucide-react";
+import "./SavedLists.css";
 import { useAuth } from "../../context/AuthContext";
 import { useHousehold } from "../../context/HouseholdContext";
 import NotebookDialog from "../../components/NotebookDialog/NotebookDialog";
@@ -10,13 +12,12 @@ import {
 } from "../../services/shoppingListService";
 
 const listSections = [
-  { type: "current_week", title: "הרשימה השבועית הנוכחית" },
-  { type: "previous_week", title: "רשימות משבועות קודמים" },
-  { type: "special", title: "רשימות מיוחדות" },
+  { type: "current_week", title: "השבוע הנוכחי", icon: ShoppingBasket, path: "/current-shopping-list" },
+  { type: "previous_week", title: "שבועות קודמים", icon: CalendarDays, path: "/previous-shopping-list", tone: "warm" },
+  { type: "special", title: "רשימות מיוחדות", icon: Heart, path: "/special-shopping-list", tone: "warm" },
 ];
 
 function HouseholdLists({ householdId, isAdmin }) {
-  const navigate = useNavigate();
   const { token } = useAuth();
 
   const [sections, setSections] = useState(null);
@@ -127,62 +128,37 @@ function HouseholdLists({ householdId, isAdmin }) {
 
   return (
     <>
-      {sections.map(({ type, title, lists }) => (
-        <section key={type}>
-          <h2>{title}</h2>
-
-          {lists.length === 0 ? (
-            <p>אין רשימות מסוג זה.</p>
-          ) : (
-            <ul>
-              {lists.map((list) => (
-                <li key={list._id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (type === "current_week") {
-                        navigate("/current-shopping-list");
-                        return;
-                      }
-                    
-                      if (type === "special") {
-                        navigate("/special-shopping-list", {
-                          state: { shoppingList: list },
-                        });
-                        return;
-                      }
-                    
-                      if (type === "previous_week") {
-                        navigate("/previous-shopping-list", {
-                          state: { shoppingList: list },
-                        });
-                      }
-                    }}
-                  >
-                    {list.name}
-                  </button>
-
-                  {type === "special" && isAdmin && (
-                    <button
-                      type="button"
-                      aria-label={`מחיקת הרשימה ${list.name}`}
-                      onClick={() => openDeleteDialog(list)}
-                    >
-                      <span aria-hidden="true">🗑</span>
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {type === "special" && isAdmin && (
-            <button type="button" onClick={openCreateDialog}>
-              הוספת רשימה חדשה
-            </button>
-          )}
-        </section>
-      ))}
+      <div className="notebook-card-grid">
+        {sections.map(({ type, title, icon: Icon, path, tone, lists }) => (
+          <section key={type} className="notebook-card" data-tone={tone}>
+            <h2 className="notebook-card-title"><Icon size={24} aria-hidden="true" />{title}</h2>
+            {lists.length === 0 ? <p>אין רשימות מסוג זה.</p> : (
+              <ul className="saved-list-entries">
+                {lists.map((list) => (
+                  <li key={list._id}>
+                    <Link to={path} state={{ shoppingList: list }}>
+                      <span>{list.name}</span><ChevronLeft size={18} aria-hidden="true" />
+                    </Link>
+                    {type === "special" && isAdmin && (
+                      <button type="button" aria-label={`מחיקת הרשימה ${list.name}`}
+                        onClick={() => openDeleteDialog(list)}>
+                        <Trash2 size={18} aria-hidden="true" />
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+      </div>
+      {isAdmin && (
+        <div className="saved-list-actions">
+          <button type="button" className="notebook-primary" onClick={openCreateDialog}>
+            <Plus size={20} aria-hidden="true" /> הוספת רשימה חדשה
+          </button>
+        </div>
+      )}
 
       <NotebookDialog
         dialogRef={createDialogRef}
@@ -196,6 +172,7 @@ function HouseholdLists({ householdId, isAdmin }) {
         <label htmlFor="new-list-name">שם הרשימה</label>
         <input
           id="new-list-name"
+          className="notebook-input"
           value={newListName}
           onChange={(event) => setNewListName(event.target.value)}
           disabled={isCreating}
@@ -224,8 +201,8 @@ export default function SavedLists() {
   const householdId = selectedHousehold?.householdId;
 
   return (
-   <div className="notebook-page" dir="rtl">
-     <h1 className="notebook-title">הרשימות שלך</h1>
+    <section className="notebook-page">
+      <h1 className="notebook-title">הרשימות שלך</h1>
 
       {householdId ? (
         <HouseholdLists
@@ -236,6 +213,6 @@ export default function SavedLists() {
       ) : (
         <p>בחרי משק בית מהתפריט כדי לראות את הרשימות שלו.</p>
       )}
-    </div>
+    </section>
   );
 }

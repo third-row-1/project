@@ -1,9 +1,10 @@
+import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { login } from '../../services/authService.js';
 import { useAuth } from '../../context/AuthContext';
 import AuthNotebook from '../../components/AuthNotebook/AuthNotebook';
-import logo from '../../assets/nerd-cart-notebook-logo.webp';
+import NotebookField from '../../components/Notebook/NotebookField';
 
 
 
@@ -94,52 +95,27 @@ function Login() {
         }
     };
 
-
-        return (
+    return (
         <AuthNotebook title="התחברות">
-            <form onSubmit={handleLogin} className="login-register-form" noValidate>
-                <p className="auth-subtitle">התחברות לרשימת הקניות שלך</p>
-
-                <label htmlFor="email">כתובת מייל</label>
-                <input
-                    id="email"
-                    type="email"
-                    dir="ltr"
-                    placeholder="name@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                />
-                {emailError && <label className="error-label">{emailError}</label>}
-
-                <label htmlFor="password">סיסמה</label>
-                <input
-                    id="password"
-                    type="password"
-                    placeholder="סיסמה"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                />
-                {passwordError && <label className="error-label">{passwordError}</label>}
-
-                <NavLink to="/forgotPassword">שכחתי סיסמה</NavLink>
-
-                <button
-                    type="submit"
-                    className="notebook-primary full-button"
-                    disabled={isLoading}
-                >
-                    {isLoading ? 'מתחבר...' : 'התחברות'}
+            <form onSubmit={handleLogin} className="auth-form" noValidate>
+                <NotebookField id="email" label="כתובת מייל" type="email" dir="ltr"
+                    autoComplete="email" value={email} error={emailError}
+                    onChange={(event) => setEmail(event.target.value)} />
+                <NotebookField id="password" label="סיסמה" type="password"
+                    autoComplete="current-password" value={password} error={passwordError}
+                    onChange={(event) => setPassword(event.target.value)} />
+                <NavLink className="auth-link" to="/forgot-password">שכחתי סיסמה</NavLink>
+                {formError && <p className="notebook-error" role="alert">{formError}</p>}
+                <button type="submit" className="notebook-primary" disabled={isLoading}>
+                    <Check size={20} aria-hidden="true" />
+                    {isLoading ? 'מתחבר…' : 'התחברות'}
                 </button>
             </form>
-
-            {formError && <label className="error-label">{formError}</label>}
-
             <p className="auth-footer">
-                עוד לא נרשמת? <NavLink to="/register">הרשמה כאן</NavLink>
+                אין לך חשבון? <NavLink to="/register">יצירת חשבון</NavLink>
             </p>
         </AuthNotebook>
     );
 }
-
 
 export default Login;

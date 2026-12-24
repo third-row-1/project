@@ -1,3 +1,4 @@
+import NotebookDialog from "../../../../../components/NotebookDialog/NotebookDialog";
 import { useState } from "react";
 import { useAuth } from "../../../../../context/AuthContext";
 import { useHousehold } from "../../../../../context/HouseholdContext";
@@ -79,65 +80,24 @@ function LeaveHousehold({ onClose }) {
     }
 
     return (
-        <div className="leave-household">
-            <h3>
-                {requiresDeletion
-                    ? "מחיקת משק הבית"
-                    : "עזיבת משק הבית"}
-            </h3>
-
+        <NotebookDialog openOnMount
+            title={requiresDeletion ? "מחיקת משק הבית" : "עזיבת משק הבית"}
+            onClose={onClose} onSubmit={handleConfirm} busy={isLoading} error={formError}
+            confirmLabel={requiresDeletion ? "עזיבה ומחיקת משק הבית" : "עזיבת משק הבית"}
+            pendingLabel={requiresDeletion ? "מוחק…" : "עוזב…"}>
             {requiresDeletion ? (
                 <>
-                    <p>
-                        {deleteReason === "LAST_ADMIN"
-                            ? "אין במשק הבית משתמש מורשה נוסף."
-                            : "אין במשק הבית חברים נוספים."}
-                    </p>
-
-                    <p>
-                        אם תבוצע הפעולה, משק הבית
-                        {" "}{selectedHousehold?.name}{" "}
-                        יימחק עבור כל חבריו.
-                        לא ניתן לבטל פעולה זו.
-                    </p>
-
+                    <p>{deleteReason === "LAST_ADMIN"
+                        ? "אין במשק הבית משתמש מורשה נוסף."
+                        : "אין במשק הבית חברים נוספים."}</p>
+                    <p>אם תבוצע הפעולה, משק הבית {selectedHousehold?.name} יימחק עבור כל חבריו.
+                        לא ניתן לבטל פעולה זו.</p>
                     <p>האם לאשר את מחיקת משק הבית?</p>
                 </>
             ) : (
-                <p>
-                    האם לעזוב את משק הבית {selectedHousehold?.name}?
-                </p>
+                <p>האם לעזוב את משק הבית {selectedHousehold?.name}?</p>
             )}
-
-            {formError && (
-                <p className="error" role="alert">
-                    {formError}
-                </p>
-            )}
-
-            <div className="household-modal-actions">
-                <button
-                    type="button"
-                    className="household-remove-button"
-                    onClick={handleConfirm}
-                    disabled={isLoading}
-                >
-                    {isLoading
-                        ? (requiresDeletion ? "מוחק..." : "עוזב...")
-                        : (requiresDeletion
-                            ? "עזיבה ומחיקת משק הבית"
-                            : "עזיבת משק הבית")}
-                </button>
-
-                <button
-                    type="button"
-                    onClick={onClose}
-                    disabled={isLoading}
-                >
-                    ביטול
-                </button>
-            </div>
-        </div>
+        </NotebookDialog>
     );
 }
 

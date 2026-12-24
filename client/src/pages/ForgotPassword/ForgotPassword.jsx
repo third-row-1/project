@@ -1,7 +1,9 @@
+import { KeyRound, Send } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { forgotPassword, verifyResetCode } from '../../services/authService.js';
-import styles from './ForgotPassword.module.css';
+import AuthNotebook from '../../components/AuthNotebook/AuthNotebook';
+import NotebookField from '../../components/Notebook/NotebookField';
 
 const CODE_LENGTH = 6;
 const RESEND_SECONDS = 60;
@@ -111,119 +113,51 @@ export default function ForgotPassword() {
     setMessage(null);
   }
 
+
+  const isEmailStep = step === 'email';
+
   return (
-    <main className={styles.page} dir="rtl">
-      <section className={styles.card} aria-labelledby="fp-title">
-        <p className={styles.progress}>
-          {step === 'email' ? 'שלב 1 מתוך 3' : 'שלב 2 מתוך 3'}
+    <AuthNotebook title={isEmailStep ? 'שכחתי סיסמה' : 'הזנת קוד אימות'} illustration="mail">
+      <p className="auth-step">שלב {isEmailStep ? 1 : 2} מתוך 3</p>
+      <p className="auth-lead">
+        {isEmailStep
+          ? 'הזינו את כתובת הדוא״ל שאיתה נרשמתם כדי לקבל קוד אימות.'
+          : <>אם הכתובת רשומה, קוד נשלח אל <bdi>{email}</bdi>. אפשר לבדוק גם בתיקיית הספאם.</>}
+      </p>
+      {message && (
+        <p className={message.type === 'error' ? 'notebook-error' : 'auth-success'}
+          role={message.type === 'error' ? 'alert' : 'status'}>
+          {message.text}
         </p>
-
-        {step === 'email' ? (
-          <>
-            <h1 id="fp-title" className={styles.title}>
-              שכחתם סיסמה?
-            </h1>
-            <p className={styles.lead}>
-              הזינו את כתובת הדוא"ל שאיתה נרשמתם, ונשלח אליה קוד אימות.
-            </p>
-          </>
+      )}
+      <form className="auth-form" onSubmit={isEmailStep ? handleEmailSubmit : handleCodeSubmit} noValidate>
+        {isEmailStep ? (
+          <NotebookField key="email" label="דוא״ל" type="email" dir="ltr"
+            value={email} onChange={(event) => setEmail(event.target.value)}
+            autoComplete="email" autoFocus required />
         ) : (
-          <>
-            <h1 id="fp-title" className={styles.title}>
-              הזנת קוד אימות
-            </h1>
-            <p className={styles.lead}>
-              שלחנו קוד בן {CODE_LENGTH} ספרות אל <strong>{email}</strong>. הקוד
-              יכול להגיע תוך דקה, ושווה לבדוק גם בתיקיית הספאם.
-            </p>
-          </>
+          <NotebookField key="code" label="קוד אימות" icon={KeyRound} inputRef={codeRef}
+            value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, CODE_LENGTH))}
+            inputMode="numeric" autoComplete="one-time-code" dir="ltr" maxLength={CODE_LENGTH}
+            placeholder={'•'.repeat(CODE_LENGTH)} required />
         )}
-
-        {message && (
-          <p
-            className={`${styles.message} ${styles[message.type]}`}
-            role={message.type === 'error' ? 'alert' : 'status'}
-          >
-            {message.text}
-          </p>
-        )}
-
-        {step === 'email' ? (
-          <form className={styles.form} onSubmit={handleEmailSubmit} noValidate>
-            <div className={styles.field}>
-              <label htmlFor="fp-email" className={styles.label}>
-                דוא"ל
-              </label>
-              <input
-                id="fp-email"
-                type="email"
-                className={`${styles.input} ${styles.ltr}`}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-                autoFocus
-                required
-              />
-            </div>
-            <button className={styles.button} type="submit" disabled={loading}>
-              {loading ? 'שולח…' : 'שלחו לי קוד'}
-            </button>
-          </form>
-        ) : (
-          <>
-            <form className={styles.form} onSubmit={handleCodeSubmit} noValidate>
-              <div className={styles.field}>
-                <label htmlFor="fp-code" className={styles.label}>
-                  קוד אימות
-                </label>
-                <input
-                  id="fp-code"
-                  ref={codeRef}
-                  className={`${styles.input} ${styles.codeInput}`}
-                  value={code}
-                  onChange={(e) =>
-                    setCode(e.target.value.replace(/\D/g, '').slice(0, CODE_LENGTH))
-                  }
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={CODE_LENGTH}
-                  placeholder={'•'.repeat(CODE_LENGTH)}
-                  required
-                />
-              </div>
-              <button
-                className={styles.button}
-                type="submit"
-                disabled={loading || code.length !== CODE_LENGTH}
-              >
-                {loading ? 'מאמת…' : 'אימות הקוד'}
-              </button>
-            </form>
-
-            <div className={styles.secondaryRow}>
-              <button
-                type="button"
-                className={styles.linkButton}
-                onClick={handleResend}
-                disabled={cooldown > 0 || loading}
-              >
-                {cooldown > 0 ? `שליחת קוד חדש בעוד ${cooldown} שניות` : 'שליחת קוד חדש'}
-              </button>
-              <button
-                type="button"
-                className={styles.linkButton}
-                onClick={handleChangeEmail}
-              >
-                שינוי כתובת דוא"ל
-              </button>
-            </div>
-          </>
-        )}
-
-        <p className={styles.footer}>
-          נזכרתם? <Link to="/login">חזרה להתחברות</Link>
-        </p>
-      </section>
-    </main>
+        <button className="notebook-primary" type="submit"
+          disabled={loading || (!isEmailStep && code.length !== CODE_LENGTH)}>
+          <Send size={18} aria-hidden="true" />
+          {isEmailStep ? (loading ? 'שולח…' : 'שלחו לי קוד') : (loading ? 'מאמת…' : 'אימות הקוד')}
+        </button>
+      </form>
+      {!isEmailStep && (
+        <div className="auth-actions">
+          <button type="button" className="notebook-secondary" onClick={handleResend} disabled={cooldown > 0 || loading}>
+            {cooldown > 0 ? `שליחת קוד חדש בעוד ${cooldown} שניות` : 'שליחת קוד חדש'}
+          </button>
+          <button type="button" className="notebook-secondary" onClick={handleChangeEmail} disabled={loading}>
+            שינוי כתובת דוא״ל
+          </button>
+        </div>
+      )}
+      <p className="auth-footer"><Link to="/login">חזרה להתחברות</Link></p>
+    </AuthNotebook>
   );
 }
