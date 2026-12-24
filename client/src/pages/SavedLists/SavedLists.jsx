@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import ShoppingList from "../../components/ShoppingList/ShoppingList";
 import { useHousehold } from "../../context/HouseholdContext";
+import NotebookDialog from "../../components/NotebookDialog/NotebookDialog";
 import {
   createSpecialList,
   deleteList,
