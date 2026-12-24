@@ -56,9 +56,6 @@ function InviteMember({ onClose, onInvited }) {
             console.error("Error inviting member:", error);
 
             switch (error.code) {
-                case "INVITED_USER_NOT_FOUND":
-                    setEmailError("לא נמצא משתמש במערכת עם כתובת מייל זו.");
-                    break;
 
                 case "USER_ALREADY_INVITED":
                 case "DUPLICATE_KEY":
