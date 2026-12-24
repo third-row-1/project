@@ -15,7 +15,7 @@ const ShoppingListItems = ({
     onDelete,
     onGetName,
     onChangeUnit,
-    onChangePackageSize
+    onChangePackageSize,
 }) => {
     if (!items || items.length === 0) {
         return (

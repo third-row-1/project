@@ -17,7 +17,6 @@ const ShoppingList = ({ list }) => {
   const { token, user } = useAuth();
   const { selectedHousehold } = useHousehold();
   const listId = list._id;
-
   const role = selectedHousehold?.role;
 
   const permissions = getPermissions(list.type, role);
