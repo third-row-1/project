@@ -1,15 +1,15 @@
 /* Shared colors and basic styles for the entire application */
 :root {
-    --color-bg: #F7F4FB;
+    --color-bg: #FAFAF6;
     --color-surface: #FFFFFF;
-    --color-text: #342A49;
-    --color-muted: #6C647B;
-    --color-primary: #70539A;
-    --color-primary-hover: #5E4386;
+    --color-text: #202820;
+    --color-muted: #515C52;
+    --color-primary: #214B36;
+    --color-primary-hover: #173B29;
     --color-accent: #F6D78B;
-    --color-soft: #EDE5F7;
-    --color-border: #E5DDEF;
-    --color-error: #A33D4B;
+    --color-soft: #EAF0DB;
+    --color-border: #D7DED1;
+    --color-error: #992B35;
     --color-success: #3D6C48;
     --color-success-bg: #EAF3E9;
     --color-warning: #835513;
@@ -17,7 +17,7 @@
 
     --radius-small: 10px;
     --radius-card: 20px;
-    --shadow-card: 0 8px 24px rgba(112, 83, 154, 0.07);
+    --shadow-card: 0 8px 24px rgba(33, 75, 54, 0.07);
 }
 
 * {
