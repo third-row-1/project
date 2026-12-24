@@ -14,7 +14,7 @@ async function getShoppingListsByType({ householdId, type, userId }) {
   const lists = await ShoppingList.find({ householdId, type })
     .populate({
       path: 'items.productId',
-      select: 'unit packageSizes'
+      select: 'category unit packageSizes'
     })
     .sort({ date: -1, _id: -1 })
     .lean();
