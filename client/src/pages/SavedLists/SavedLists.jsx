@@ -130,13 +130,15 @@ function HouseholdLists({ householdId, isAdmin }) {
     <>
       <div className="notebook-card-grid saved-lists-grid">
         {sections.map(({ type, title, icon: Icon, path, tone, lists }) => (
-          <section key={type} className="notebook-card" data-tone={tone}>
-            <h2 className="notebook-card-title"><Icon size={24} aria-hidden="true" />{title}</h2>
-            {type === "special" && isAdmin && (
-              <button type="button" className="notebook-primary saved-list-add" onClick={openCreateDialog}>
-                <Plus size={20} aria-hidden="true" /> הוספת רשימה חדשה
-              </button>
-            )}
+          <section key={type} className="notebook-card" data-list-type={type} data-tone={tone}>
+            <header className="saved-list-card-header">
+              <h2 className="notebook-card-title"><Icon size={24} aria-hidden="true" />{title}</h2>
+              {type === "special" && isAdmin && (
+                <button type="button" className="notebook-primary saved-list-add" onClick={openCreateDialog}>
+                  <Plus size={20} aria-hidden="true" /> הוספת רשימה חדשה
+                </button>
+              )}
+            </header>
             {lists.length === 0 ? <p>אין רשימות מסוג זה.</p> : (
               <ul className="saved-list-entries">
                 {lists.map((list) => (
