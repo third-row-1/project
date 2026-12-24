@@ -154,15 +154,19 @@ function HouseholdLists({ householdId, isAdmin }) {
                         navigate("/current-shopping-list");
                         return;
                       }
-
+                    
                       if (type === "special") {
                         navigate("/special-shopping-list", {
                           state: { shoppingList: list },
                         });
                         return;
                       }
-
-                      setSelectedListId(list._id);
+                    
+                      if (type === "previous_week") {
+                        navigate("/previous-shopping-list", {
+                          state: { shoppingList: list },
+                        });
+                      }
                     }}
                   >
                     {list.name}
@@ -190,14 +194,6 @@ function HouseholdLists({ householdId, isAdmin }) {
         </section>
       ))}
 
-      {selectedList && (
-        <section aria-label={selectedList.name}>
-          <button type="button" onClick={() => setSelectedListId(null)}>
-            סגירת רשימה
-          </button>
-          <ShoppingList key={selectedList._id} list={selectedList} embedded />
-        </section>
-      )}
 
       <dialog
         ref={createDialogRef}

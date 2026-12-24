@@ -7,12 +7,19 @@ function AddProductPopup({ product, onClose, onConfirm }) {
     const [draftItem, setDraftItem] = useState({
         quantity: 1,
         unit: product.unit?.[0] ?? null,
+        packageSize: product.packageSizes?.[0] ?? null,
         notes: ""
     });
 
     const [isAdding, setIsAdding] = useState(false);
     const [addError, setAddError] = useState("");
 
+    const changePackageSize = (selectedPackageSize) => {
+        setDraftItem(prev => ({
+            ...prev,
+            packageSize: selectedPackageSize
+        }));
+    };
     const changeQuantity = (change) => {
         setDraftItem(prev => ({
             ...prev,
@@ -71,17 +78,20 @@ function AddProductPopup({ product, onClose, onConfirm }) {
                 </button>
 
                 <Item
-                    mode="add"
-                    item={item}
-                    onIncrease={() => changeQuantity(1)}
-                    onDecrease={() => changeQuantity(-1)}
-                    onChangeUnit={(_, selectedUnit) =>
-                        changeUnit(selectedUnit)
-                    }
-                    onUpdateNotes={(_, newNotes) =>
-                        changeNotes(newNotes)
-                    }
-                />
+    mode="add"
+    item={item}
+    onIncrease={() => changeQuantity(1)}
+    onDecrease={() => changeQuantity(-1)}
+    onChangeUnit={(_, selectedUnit) =>
+        changeUnit(selectedUnit)
+    }
+    onChangePackageSize={(_, selectedPackageSize) =>
+        changePackageSize(selectedPackageSize)
+    }
+    onUpdateNotes={(_, newNotes) =>
+        changeNotes(newNotes)
+    }
+/>
 
                 <button
                     type="button"
