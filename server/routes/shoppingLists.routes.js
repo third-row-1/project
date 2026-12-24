@@ -1,6 +1,8 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const notImplemented = require('../middleware/notImplemented.js');
+const uploadReceipt = require('../middleware/uploadReceipt.middleware.js');
+const { analyzeReceiptHandler } = require('../controllers/receipts.controller.js');
 const auth = require('../middleware/auth.middleware.js');
 const {
   ROLES,
@@ -60,6 +62,7 @@ router.get('/households/:householdId/lists/by-type/:type', typedListMember, getL
 
 router.post('/households/:householdId/lists', auth, requireHouseholdAdmin, postShoppingList);
 router.post('/households/:householdId/lists/special', specialListAdmin, postSpecialShoppingList);
+router.post('/households/:householdId/receipts/analyze', auth, requireHouseholdAdmin, uploadReceipt, analyzeReceiptHandler);
 router.post(
     '/households/:householdId/smart-list/refresh',
     auth,
