@@ -3,7 +3,7 @@ const { RECEIPT_PROMPT } = require('../config/receiptPrompt.js');
 const { listProducts } = require('./products.service.js');
 
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
-const TIMEOUT_MS = 60 * 1000;
+const TIMEOUT_MS = 180 * 1000;
 
 async function analyzeReceipt(file) {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -28,6 +28,7 @@ async function analyzeReceipt(file) {
     generationConfig: {
       responseMimeType: 'application/json',
       temperature: 0,
+      thinkingConfig: { thinkingLevel: 'low' },
     },
   };
 
