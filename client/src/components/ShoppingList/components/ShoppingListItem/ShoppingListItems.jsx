@@ -1,15 +1,7 @@
-import { Apple, CupSoda, Package, ShoppingBasket, Wheat } from "lucide-react";
-import React from "react";
+import NotebookArt from "../../../Notebook/NotebookArt";
+import categoryIllustration from "../categoryIllustration";
 import Item from "../Item/Item";
 import { getItemStatus, statusOrder } from "../itemStatus";
-
-function categoryIcon(category) {
-  if (/ירק|פירות|פרי/.test(category)) return Apple;
-  if (/משקאות|שתייה|שתיה/.test(category)) return CupSoda;
-  if (/מזווה|בסיס|דגנים|אפייה/.test(category)) return Wheat;
-  if (/חלב|ביצים/.test(category)) return Package;
-  return ShoppingBasket;
-}
 
 const ShoppingListItems = ({
   items,
@@ -29,7 +21,8 @@ const ShoppingListItems = ({
   if (!items || items.length === 0) {
     return (
       <div className="empty-shopping-list">
-        רשימת הקניות ריקה כרגע 🛒
+        <NotebookArt name="bag" width={48} height={48} />
+        רשימת הקניות ריקה כרגע
         <p>אפשר להוסיף מוצרים באמצעות החיפוש למעלה.</p>
       </div>
     );
@@ -55,10 +48,11 @@ const ShoppingListItems = ({
   return (
     <div className="shopping-list-items">
       {sortedCategories.map((category) => {
-        const Icon = categoryIcon(category);
         return (
           <div key={category} className="shopping-list-category">
-            <h2 className="shopping-list-category-title"><span><Icon size={20} aria-hidden="true" />{category}</span></h2>
+            <h2 className="shopping-list-category-title">
+              <span><NotebookArt name={categoryIllustration(category)} width={36} height={36} />{category}</span>
+            </h2>
 
             {[...groupedItems[category]]
               .sort((a, b) => {

@@ -1,5 +1,5 @@
 
-import { Outlet ,Navigate} from 'react-router-dom';
+import { Navigate, Outlet } from 'react-router-dom';
 import Header from '../components/Header/Header';
 import { useAuth } from '../context/AuthContext';
 
@@ -11,13 +11,13 @@ function ProtectedLayout() {
         return <Navigate to="/login" replace />;
     }
     return (
-        <>
+        <div className="notebook-shell">
             <Header />
 
             <main>
                 <Outlet />
             </main>
-        </>
+        </div>
     );
 }
 

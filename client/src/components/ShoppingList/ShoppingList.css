@@ -172,3 +172,8 @@
     object-fit: contain;
     transform: rotate(-7deg);
 }
+
+.empty-shopping-list .notebook-art {
+    display: block;
+    margin: 0 auto 8px;
+}

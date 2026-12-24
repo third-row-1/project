@@ -12,6 +12,28 @@
     box-shadow: var(--shadow-card);
 }
 
+.notebook-shell {
+    --notebook-shell-radius: var(--radius-card);
+    width: min(calc(100% - 24px), 1120px);
+    margin: 10px auto clamp(16px, 3vw, 34px);
+    border: 2px solid var(--color-primary);
+    border-radius: var(--notebook-shell-radius);
+    background: var(--color-paper);
+    box-shadow: var(--shadow-card);
+}
+
+.notebook-shell > .header {
+    border-radius: calc(var(--notebook-shell-radius) - 2px) calc(var(--notebook-shell-radius) - 2px) 0 0;
+}
+
+.notebook-shell > main > .notebook-page {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-radius: 0 0 calc(var(--notebook-shell-radius) - 2px) calc(var(--notebook-shell-radius) - 2px);
+    box-shadow: none;
+}
+
 .notebook-page::before {
     position: absolute;
     inset-block: 20px;
@@ -225,6 +247,11 @@
 }
 
 @media (max-width: 480px) {
+    .notebook-shell {
+        --notebook-shell-radius: 16px;
+        width: calc(100% - 16px);
+    }
+
     .notebook-page {
         width: calc(100% - 16px);
         padding: 16px 12px 20px;
@@ -235,5 +262,38 @@
     .notebook-page::before {
         width: 12px;
         background-size: 12px 24px;
+    }
+}
+
+.notebook-art {
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+svg.lucide {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+svg.lucide:not([stroke-width="2.6"]) {
+    stroke-width: 2.25;
+}
+
+:is(.notebook-page, .notebook-dialog) :where(svg.lucide) {
+    filter: drop-shadow(0 1px 0 var(--color-rule));
+}
+
+:is(.notebook-primary, .header-nav) :where(svg.lucide) {
+    filter: none;
+}
+
+@keyframes notebook-icon-pop {
+    50% { scale: 1.12; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :is(a, button):not(:disabled):is(:hover, :focus-visible) :is(.notebook-art, svg.lucide),
+    :is(.notebook-card-title, .shopping-list-category-title, .item-status-group):hover .notebook-art {
+        animation: notebook-icon-pop 240ms ease-out;
     }
 }
