@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import ShoppingList from "../../components/ShoppingList/ShoppingList";
 import { useHousehold } from "../../context/HouseholdContext";
 import NotebookDialog from "../../components/NotebookDialog/NotebookDialog";
 import {
@@ -22,7 +21,6 @@ function HouseholdLists({ householdId, isAdmin }) {
 
   const [sections, setSections] = useState(null);
   const [loadError, setLoadError] = useState("");
-  const [selectedListId, setSelectedListId] = useState(null);
 
   const [newListName, setNewListName] = useState("");
   const [createError, setCreateError] = useState("");
@@ -61,8 +59,7 @@ function HouseholdLists({ householdId, isAdmin }) {
     createDialogRef.current.showModal();
   }
 
-  async function handleCreateList(event) {
-    event.preventDefault();
+  async function handleCreateList() {
     if (isCreating) return;
 
     const name = newListName.trim();
@@ -117,10 +114,6 @@ function HouseholdLists({ householdId, isAdmin }) {
         }))
       );
 
-      setSelectedListId((currentId) =>
-        currentId === listId ? null : currentId
-      );
-
       deleteDialogRef.current?.close();
     } catch {
       setDeleteError("לא הצלחנו למחוק את הרשימה. נסי שוב.");
@@ -131,10 +124,6 @@ function HouseholdLists({ householdId, isAdmin }) {
 
   if (loadError) return <p role="alert">{loadError}</p>;
   if (!sections) return <p role="status">טוענת רשימות…</p>;
-
-  const selectedList = sections
-    .flatMap(({ lists }) => lists)
-    .find((list) => list._id === selectedListId);
 
   return (
     <>
@@ -195,68 +184,37 @@ function HouseholdLists({ householdId, isAdmin }) {
         </section>
       ))}
 
-
-      <dialog
-        ref={createDialogRef}
-        aria-labelledby="create-list-title"
-        onCancel={(event) => {
-          if (isCreating) event.preventDefault();
-        }}
+      <NotebookDialog
+        dialogRef={createDialogRef}
+        title="הוספת רשימה חדשה"
+        error={createError}
+        busy={isCreating}
+        confirmLabel="הוספה"
+        pendingLabel="מוסיפה…"
+        onSubmit={handleCreateList}
       >
-        <form onSubmit={handleCreateList}>
-          <h2 id="create-list-title">הוספת רשימה חדשה</h2>
+        <label htmlFor="new-list-name">שם הרשימה</label>
+        <input
+          id="new-list-name"
+          value={newListName}
+          onChange={(event) => setNewListName(event.target.value)}
+          disabled={isCreating}
+          required
+        />
+      </NotebookDialog>
 
-          <label htmlFor="new-list-name">שם הרשימה</label>
-          <input
-            id="new-list-name"
-            value={newListName}
-            onChange={(event) => setNewListName(event.target.value)}
-            disabled={isCreating}
-            autoFocus
-            required
-          />
-
-          {createError && <p role="alert">{createError}</p>}
-
-          <button
-            type="button"
-            disabled={isCreating}
-            onClick={() => createDialogRef.current.close()}
-          >
-            ביטול
-          </button>
-
-          <button type="submit" disabled={isCreating}>
-            {isCreating ? "מוסיפה…" : "הוספה"}
-          </button>
-        </form>
-      </dialog>
-
-      <dialog
-        ref={deleteDialogRef}
-        aria-labelledby="delete-list-title"
+      <NotebookDialog
+        dialogRef={deleteDialogRef}
+        title="מחיקת רשימה"
+        error={deleteError}
+        busy={isDeleting}
+        confirmLabel="כן, למחוק"
+        pendingLabel="מוחקת…"
+        onSubmit={confirmDelete}
         onClose={() => setDeleteTarget(null)}
-        onCancel={(event) => {
-          if (isDeleting) event.preventDefault();
-        }}
       >
-        <h2 id="delete-list-title">מחיקת רשימה</h2>
         <p>למחוק את הרשימה ״{deleteTarget?.name}״?</p>
-
-        {deleteError && <p role="alert">{deleteError}</p>}
-
-        <button
-          type="button"
-          disabled={isDeleting}
-          onClick={() => deleteDialogRef.current.close()}
-        >
-          ביטול
-        </button>
-
-        <button type="button" disabled={isDeleting} onClick={confirmDelete}>
-          {isDeleting ? "מוחקת…" : "כן, למחוק"}
-        </button>
-      </dialog>
+      </NotebookDialog>
     </>
   );
 }
