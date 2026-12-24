@@ -3,6 +3,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useHousehold } from "../../context/HouseholdContext";
 import { getCurrentHouseholdLists } from "../../services/shoppingListService";
 import ShoppingList from "../../components/ShoppingList/ShoppingList";
+import { ShoppingCart } from "lucide-react";
 
 const CurrentShoppingList = () => {
   const { token } = useAuth();

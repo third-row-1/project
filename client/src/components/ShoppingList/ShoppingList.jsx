@@ -12,7 +12,7 @@ import { getPermissions } from "./components/getPermissions/getPermissions";
 import { useHousehold } from "../../context/HouseholdContext";
 import { getUserByID } from "../../services/usersService";
 // ספרייה לאייקונים
-import { ShoppingCart } from "lucide-react"; 
+import { checkout } from "../../services/checkoutService";
 const ShoppingList = ({ list }) => {
   const { token, user } = useAuth();
   const { selectedHousehold } = useHousehold();
@@ -26,6 +26,25 @@ const ShoppingList = ({ list }) => {
   };
   const [items, setItems] = useState(list.items);
   const [updateError, setUpdateError] = useState("");
+  async function checkoutList() {
+    try {
+      console.log(selectedHousehold);
+
+      const result = await checkout(selectedHousehold.householdId, listId, token)
+      console.log(result);
+
+
+      setItems((prevItems) =>
+        prevItems.filter(
+          (item) => item.statuses.at(-1) !== "in_cart"
+        )
+      );
+
+    } catch (error) {
+      console.error("Failed to checkout shopping list:", error);
+      setUpdateError("לא ניתן לסיים את הקנייה");
+    }
+  }
   // עדכון במסד נתונים
   const saveUpdateItem = async (itemId, data) => {
     try {
@@ -246,7 +265,7 @@ const ShoppingList = ({ list }) => {
       />
 
       {permissions.canFinishCheckout && (
-        <button type="button">
+        <button type="button" onClick={checkoutList}>
           סיימתי קניות
         </button>
       )}
