@@ -224,10 +224,6 @@ const ShoppingList = ({ list }) => {
 
   return (
     <div className="shoopping-list">
- <h1>
-  <ShoppingCart className="shopping-cart-icon" />
-   רשימת הקניות 
-</h1>
 
       {permissions.canRequestProduct && (
         <AddProductAndSearch onAddProduct={addItem} />

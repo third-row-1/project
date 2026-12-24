@@ -1,7 +1,7 @@
 import { useState } from "react";
 import './UpdatePersonalDetails.css'
 import { useAuth } from "../../../../context/AuthContext";
-
+import {  NavLink } from 'react-router-dom';
 import { updateUser, changePassword } from "../../../../services/usersService";
 import { UserRound, LockKeyhole, Save } from "lucide-react";
 const UpdatePersonalDetails = () => {
@@ -277,7 +277,7 @@ return (
         <Save size={17} />
         עדכון סיסמה
       </button>
-
+      <NavLink to="/forgotPassword">שכחתי סיסמה</NavLink>
     </form>
 
   </div>
