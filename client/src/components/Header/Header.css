@@ -12,7 +12,16 @@
 }
 
 .header-panel {
+    order: 1;
     flex: 1;
+    min-width: 0;
+}
+
+.header-menu-controls {
+    display: flex;
+    order: 2;
+    align-items: center;
+    gap: 4px;
     min-width: 0;
 }
 
@@ -51,10 +60,10 @@
     text-decoration: none;
 }
 
-.header :is(.header-nav a, .header-user, .logout-button) .notebook-art {
+.header :is(.header-nav a, .logout-button) .notebook-art {
     padding: 3px;
     border-radius: 8px;
-    background-color: var(--color-paper);
+    background-color: #fff0e7;
 }
 
 .header-nav a.active,
@@ -65,23 +74,27 @@
 }
 
 .header-user {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    font-size: .875rem;
-}
-
-.header-user span {
     max-width: 8rem;
     min-width: 0;
+    font-size: .875rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .header-account > .household-dropdown {
-    max-width: min(170px, 100%);
+    max-width: min(142px, 100%);
+}
+
+.header-account .dropdown-toggle {
+    gap: 4px;
+    padding: 4px 7px;
+    font-size: .875rem;
+}
+
+.header-account .dropdown-toggle .notebook-art {
+    width: 20px;
+    height: 20px;
 }
 
 .header-menu-toggle {
@@ -99,12 +112,22 @@
         grid-template-columns: minmax(0, 1fr) auto;
     }
 
+    .header-menu-controls {
+        order: 0;
+        justify-self: end;
+    }
+
+    .header-user {
+        max-width: min(8rem, 26vw);
+    }
+
     .header-menu-toggle {
         display: inline-flex;
     }
 
     .header-panel {
         display: none;
+        order: 0;
         grid-column: 1 / -1;
         grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
         align-items: start;
@@ -141,18 +164,6 @@
     }
 
     .header-account > .household-dropdown {
-        max-width: 100%;
-    }
-
-    .header-account .dropdown-toggle {
-        width: 100%;
-        gap: 4px;
-        padding-inline: 6px;
-        font-size: .875rem;
-    }
-
-    .header-user {
-        min-height: 44px;
-        padding-inline: 6px;
+        align-self: flex-start;
     }
 }

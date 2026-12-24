@@ -31,12 +31,15 @@ export default function Header() {
     return (
         <header className="header" onKeyDown={handleEscape}>
             <NotebookBrand />
-            <button type="button" className="header-menu-toggle" ref={menuButton}
-                aria-label={menuOpen ? 'סגירת תפריט ניווט' : 'פתיחת תפריט ניווט'}
-                aria-expanded={menuOpen} aria-controls="header-panel"
-                onClick={() => setMenuOpen((open) => !open)}>
-                <MenuIcon size={24} aria-hidden="true" />
-            </button>
+            <div className="header-menu-controls">
+                <span className="header-user" title={user?.userName}>{user?.userName}</span>
+                <button type="button" className="header-menu-toggle" ref={menuButton}
+                    aria-label={menuOpen ? 'סגירת תפריט ניווט' : 'פתיחת תפריט ניווט'}
+                    aria-expanded={menuOpen} aria-controls="header-panel"
+                    onClick={() => setMenuOpen((open) => !open)}>
+                    <MenuIcon size={24} aria-hidden="true" />
+                </button>
+            </div>
 
             <div id="header-panel" className="header-panel" data-open={menuOpen}>
                 <nav className="header-nav" aria-label="ניווט ראשי">
@@ -53,10 +56,6 @@ export default function Header() {
 
                 <div className="header-account">
                     <HouseholdDropdown />
-                    <div className="header-user" title={user?.userName}>
-                        <NotebookArt name="person" width={27} height={27} />
-                        <span>{user?.userName}</span>
-                    </div>
                     <button type="button" className="logout-button" onClick={logout}>
                         <NotebookArt name="logout" width={27} height={27} /> התנתקות
                     </button>
