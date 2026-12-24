@@ -3,7 +3,7 @@ import { useNavigate, NavLink } from 'react-router-dom';
 import { login } from '../../services/authService.js';
 import { useAuth } from '../../context/AuthContext';
 import '../../styles/AuthForm.css';
-import logo from '../../assets/nerd-cart-logo.png';
+import logo from '../../assets/nerd-cart-notebook-logo.webp';
 
 
 
