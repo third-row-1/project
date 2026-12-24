@@ -1,0 +1,49 @@
+.notebook-page {
+    direction: rtl;
+    position: relative;
+    box-sizing: border-box;
+    width: min(calc(100% - 32px), 1120px);
+    min-height: 300px;
+    margin: clamp(16px, 4vw, 36px) auto;
+    padding: clamp(18px, 4vw, 38px);
+    padding-inline-start: clamp(30px, 5vw, 56px);
+    border: 1px solid var(--color-primary);
+    border-radius: 20px;
+    background-color: #FFFDF7;
+    background-image:
+        linear-gradient(to right, #E7EADF 1px, transparent 1px),
+        linear-gradient(to bottom, #E7EADF 1px, transparent 1px);
+    background-size: 22px 22px;
+    box-shadow: var(--shadow-card);
+}
+
+.notebook-page::before {
+    position: absolute;
+    inset-block: 18px;
+    inset-inline-start: 7px;
+    width: 12px;
+    background: radial-gradient(circle, var(--color-soft) 0 3px, transparent 3.5px) center top / 12px 24px repeat-y;
+    pointer-events: none;
+    content: "";
+}
+
+@media (max-width: 480px) {
+    .notebook-page {
+        width: calc(100% - 16px);
+        padding: 16px 12px 20px 12px;
+        padding-inline-start: 22px;
+        border-radius: 14px;
+    }
+
+    .notebook-page::before {
+        inset-inline-start: 3px;
+        width: 10px;
+    }
+}
+
+.notebook-title > h1 {
+    margin: 0 0 20px;
+    color: var(--color-text);
+    font-size: clamp(24px, 4vw, 36px);
+    line-height: 1.2;
+}

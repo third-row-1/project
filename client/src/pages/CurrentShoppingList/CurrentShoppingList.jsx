@@ -50,16 +50,7 @@ const CurrentShoppingList = () => {
     return <p>לא נמצאה רשימת קניות</p>;
   }
 
-  return (
-    <>
-     <h1>
-  <ShoppingCart className="shopping-cart-icon" />
-   רשימת הקניות 
-</h1>
-
-      <ShoppingList list={shoppingList} />
-    </>
-  );
+  return <ShoppingList list={shoppingList} title="רשימת הקניות" />;
 };
 
 export default CurrentShoppingList;
