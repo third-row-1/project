@@ -11,6 +11,7 @@ import UpdatePersonalDetails from "../pages/Settings/components/UpdatePersonalDe
 import SettingsHousehold from "../pages/Settings/components/SettingsHousehold/SettingsHousehold.jsx";
 import CurrentShoppingList from "../pages/CurrentShoppingList/CurrentShoppingList.jsx";
 import SpecialShoppingList from "../pages/SavedLists/components/SpecialShoppingList/SpecialShoppingList.jsx"
+import PreviousShoppingList from "../pages/SavedLists/components/PreviousShoppingList/PreviousShoppingList.jsx"
 function AppRoutes() {
   return (
     <Routes>
@@ -41,6 +42,10 @@ function AppRoutes() {
           element={<SpecialShoppingList />}
         />
       </Route>
+      <Route
+  path="/previous-shopping-list"
+  element={<PreviousShoppingList />}
+/>
 
       {/* כל כתובת לא מוכרת תחזיר להתחברות */}
       <Route path="*" element={<Navigate to="/login" replace />} />
