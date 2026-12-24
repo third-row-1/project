@@ -265,8 +265,8 @@ export default function SavedLists() {
   const householdId = selectedHousehold?.householdId;
 
   return (
-    <div dir="rtl">
-      <h1>הרשימות שלך</h1>
+   <div className="notebook-page" dir="rtl">
+     <h1 className="notebook-title">הרשימות שלך</h1>
 
       {householdId ? (
         <HouseholdLists

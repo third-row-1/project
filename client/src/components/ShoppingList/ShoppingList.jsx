@@ -11,9 +11,9 @@ import "./ShoppingList.css";
 import { getPermissions } from "./components/getPermissions/getPermissions";
 import { useHousehold } from "../../context/HouseholdContext";
 import { getUserByID } from "../../services/usersService";
-// ספרייה לאייקונים
 import { checkout } from "../../services/checkoutService";
-const ShoppingList = ({ list }) => {
+
+const ShoppingList = ({ list, title, embedded = false }) => {
   const { token, user } = useAuth();
   const { selectedHousehold } = useHousehold();
   const listId = list._id;
@@ -240,7 +240,9 @@ const ShoppingList = ({ list }) => {
   };
 
   return (
-    <div className="shoopping-list">
+   <div className={embedded ? "shoopping-list" : "notebook-page shoopping-list"}>
+     {title && <h1 className="notebook-title">{title}</h1>}
+
 
       {permissions.canRequestProduct && (
         <AddProductAndSearch onAddProduct={addItem} />
