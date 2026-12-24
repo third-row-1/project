@@ -27,8 +27,6 @@ async function saveCheckoutHistory({ listId, householdId }) {
       throw new AppError('The cart is empty.', 400, 'EMPTY_CART');
     }
 
-    const purchaseDate = new Date();
-
     for (const item of cartItems) {
       await updatePurchaseHistory({
         productId: item.productId,
