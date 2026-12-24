@@ -128,10 +128,15 @@ function HouseholdLists({ householdId, isAdmin }) {
 
   return (
     <>
-      <div className="notebook-card-grid">
+      <div className="notebook-card-grid saved-lists-grid">
         {sections.map(({ type, title, icon: Icon, path, tone, lists }) => (
           <section key={type} className="notebook-card" data-tone={tone}>
             <h2 className="notebook-card-title"><Icon size={24} aria-hidden="true" />{title}</h2>
+            {type === "special" && isAdmin && (
+              <button type="button" className="notebook-primary saved-list-add" onClick={openCreateDialog}>
+                <Plus size={20} aria-hidden="true" /> הוספת רשימה חדשה
+              </button>
+            )}
             {lists.length === 0 ? <p>אין רשימות מסוג זה.</p> : (
               <ul className="saved-list-entries">
                 {lists.map((list) => (
@@ -152,13 +157,6 @@ function HouseholdLists({ householdId, isAdmin }) {
           </section>
         ))}
       </div>
-      {isAdmin && (
-        <div className="saved-list-actions">
-          <button type="button" className="notebook-primary" onClick={openCreateDialog}>
-            <Plus size={20} aria-hidden="true" /> הוספת רשימה חדשה
-          </button>
-        </div>
-      )}
 
       <NotebookDialog
         dialogRef={createDialogRef}
@@ -202,7 +200,7 @@ export default function SavedLists() {
 
   return (
     <section className="notebook-page">
-      <h1 className="notebook-title">הרשימות שלך</h1>
+      <h1 className="notebook-title saved-lists-title">הרשימות שלך</h1>
 
       {householdId ? (
         <HouseholdLists

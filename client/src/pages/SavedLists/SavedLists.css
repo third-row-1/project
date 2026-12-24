@@ -1,3 +1,16 @@
+.saved-lists-grid {
+    align-items: start;
+}
+
+.notebook-title.saved-lists-title::after {
+    content: none;
+}
+
+.saved-list-add {
+    width: 100%;
+    margin-block-end: 12px;
+}
+
 .saved-list-entries {
     display: grid;
     gap: 8px;
@@ -43,10 +56,4 @@
 
 .saved-list-entries button:hover {
     background: var(--color-warm);
-}
-
-.saved-list-actions {
-    display: grid;
-    justify-items: center;
-    margin-block-start: 24px;
 }
