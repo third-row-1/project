@@ -57,6 +57,11 @@ const CurrentShoppingList = () => {
 
   return (
     <>
+     <h1>
+  <ShoppingCart className="shopping-cart-icon" />
+   רשימת הקניות 
+</h1>
+
       <ShoppingList list={shoppingList} />
     </>
   );
