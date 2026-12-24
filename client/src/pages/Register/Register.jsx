@@ -1,14 +1,16 @@
-
 import { useState } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { register } from '../../services/authService';
 import { useAuth } from '../../context/AuthContext';
-import '../../styles/AuthForm.css';
-import logo from '../../assets/nerd-cart-logo.png';
+import AuthNotebook from '../../components/AuthNotebook/AuthNotebook';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const MIN_PASSWORD_LENGTH = 8;
 
 function Registration() {
     const navigate = useNavigate();
     const { register: registerToContext } = useAuth();
+
     const [fullName, setFullName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -20,12 +22,7 @@ function Registration() {
     const [formError, setFormError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
 
-
-    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-    const MIN_PASSWORD_LENGTH = 8;
-
-    const validate = () => {
-
+    function validate() {
         let valid = true;
 
         if (!fullName.trim()) {
@@ -44,6 +41,7 @@ function Registration() {
         } else {
             setEmailError('');
         }
+
         if (!password.trim()) {
             setPasswordError('יש להזין סיסמה');
             valid = false;
@@ -67,12 +65,10 @@ function Registration() {
         }
 
         return valid;
+    }
 
-    };
-
-    const handleRegistration = async (e) => {
-        e.preventDefault();
-
+    async function handleRegistration(event) {
+        event.preventDefault();
         setFormError('');
 
         if (!validate()) {
@@ -81,98 +77,100 @@ function Registration() {
 
         setIsLoading(true);
 
-
         try {
-
-            const data = await register(
-
-                {
-                    userName: fullName.trim(),
-                    email: email.trim(),
-                    password: password
-                }
-            );
-            const { user, token } = data;
+            const { user, token } = await register({
+                userName: fullName.trim(),
+                email: email.trim(),
+                password,
+            });
 
             registerToContext(user, token);
             navigate('/current-shopping-list');
-
-        }
-        catch (error) {
-            if (error.response?.status === 409) {
+        } catch (error) {
+            if (error.status === 409) {
                 setFormError('כתובת המייל כבר רשומה במערכת');
             } else {
                 setFormError('ההרשמה נכשלה, נסי שוב מאוחר יותר');
             }
-        }
-        finally {
+        } finally {
             setIsLoading(false);
         }
-    };
+    }
 
     return (
-        <main className="auth-page">
-            <div className="login-registration-form-container">
-                <form onSubmit={handleRegistration} className="login-register-form" noValidate>
-                    <img className="auth-logo" src={logo} alt="Nerd Cart" />
-                    <h2>יצירת חשבון</h2>
-                    <p className="auth-subtitle">הרשמה לעוזר הקניות שלך</p>
-                    <label htmlFor="fullName">שם מלא</label>
-                    <input
-                        id="fullName"
-                        type="text"
-                        placeholder="שם מלא"
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                    />
-                    {fullNameError && <label className="error-label">{fullNameError}</label>}
-                    <label htmlFor="email">כתובת מייל</label>
-                    <input
-                        id="email"
-                        type="email"
-                        dir="ltr"
-                        placeholder="name@example.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                    />
-                    {emailError && <label className="error-label">{emailError}</label>}
-                    <label htmlFor="password">סיסמא</label>
-                    <input
-                        id="password"
-                        type="password"
-                        placeholder="סיסמה"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                    />
-                    {passwordError && <label className="error-label">{passwordError}</label>}
+        <AuthNotebook title="יצירת חשבון">
+            <form
+                onSubmit={handleRegistration}
+                className="login-register-form"
+                noValidate
+            >
+                <p className="auth-subtitle">הרשמה לעוזר הקניות שלך</p>
 
-                    <label htmlFor="passwordVerify">אימות סיסמה</label>
-                    <input
-                        id="passwordVerify"
-                        type="password"
-                        placeholder="אימות סיסמה"
-                        value={passwordVerify}
-                        onChange={(e) => setPasswordVerify(e.target.value)}
-                    />
-                    {passwordVerifyError && <label className="error-label">{passwordVerifyError}</label>}
-
-                    <button type="submit" className="full-button" disabled={isLoading}>
-                        {isLoading ? 'יוצר חשבון...' : 'יצירת חשבון'}
-                    </button>
-
-                </form>
-
-
-                {formError && (
-                    <label className="error-label">{formError}</label>
+                <label htmlFor="fullName">שם מלא</label>
+                <input
+                    id="fullName"
+                    type="text"
+                    placeholder="שם מלא"
+                    value={fullName}
+                    onChange={(event) => setFullName(event.target.value)}
+                />
+                {fullNameError && (
+                    <p className="error-label">{fullNameError}</p>
                 )}
 
-                <p className="auth-footer">כבר יש לך חשבון? <NavLink to="/login">התחברות</NavLink></p>
-            </div>
-        </main>
+                <label htmlFor="email">כתובת מייל</label>
+                <input
+                    id="email"
+                    type="email"
+                    dir="ltr"
+                    placeholder="name@example.com"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                />
+                {emailError && <p className="error-label">{emailError}</p>}
 
-    )
+                <label htmlFor="password">סיסמה</label>
+                <input
+                    id="password"
+                    type="password"
+                    placeholder="סיסמה"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                />
+                {passwordError && (
+                    <p className="error-label">{passwordError}</p>
+                )}
+
+                <label htmlFor="passwordVerify">אימות סיסמה</label>
+                <input
+                    id="passwordVerify"
+                    type="password"
+                    placeholder="אימות סיסמה"
+                    value={passwordVerify}
+                    onChange={(event) => setPasswordVerify(event.target.value)}
+                />
+                {passwordVerifyError && (
+                    <p className="error-label">{passwordVerifyError}</p>
+                )}
+
+                <button
+                    type="submit"
+                    className="notebook-primary full-button"
+                    disabled={isLoading}
+                >
+                    {isLoading ? 'יוצר חשבון...' : 'יצירת חשבון'}
+                </button>
+            </form>
+
+            {formError && (
+                <p className="error-label" role="alert">{formError}</p>
+            )}
+
+            <p className="auth-footer">
+                כבר יש לך חשבון? <NavLink to="/login">התחברות</NavLink>
+            </p>
+        </AuthNotebook>
+    );
 }
 
 export default Registration;
-

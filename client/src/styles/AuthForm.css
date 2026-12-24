@@ -1,4 +1,4 @@
-/* Mobile first: shared by Login and Register */
+/* פריסה משותפת למסכי התחברות והרשמה */
 .auth-page {
     min-height: 100vh;
     min-height: 100dvh;
@@ -8,34 +8,29 @@
     align-items: center;
 }
 
-.login-registration-form-container {
-    width: 100%;
-    max-width: 432px;
-    padding: 26px 20px;
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
+.auth-page > .login-registration-form-container {
+    width: min(100%, 432px);
+    min-height: 0;
+    margin: 0;
 }
 
-.login-register-form {
-    display: flex;
-    flex-direction: column;
+.login-registration-form-container > .notebook-title {
+    margin-bottom: 8px;
+    text-align: center;
 }
 
 .auth-logo {
+    display: block;
     width: 84px;
     height: 76px;
     object-fit: contain;
-    align-self: center;
-    margin-bottom: 18px;
+    margin: 0 auto 12px;
 }
 
-.login-register-form h2 {
-    margin: 0;
-    font-size: 28px;
-    line-height: 1.3;
-    text-align: center;
+/* הטופס והשדות */
+.login-register-form {
+    display: flex;
+    flex-direction: column;
 }
 
 .auth-subtitle {
@@ -46,10 +41,10 @@
 }
 
 .login-register-form label[for] {
-    font-size: 15px;
-    font-weight: bold;
     margin-top: 16px;
     margin-bottom: 8px;
+    font-size: 15px;
+    font-weight: 700;
 }
 
 .login-register-form input {
@@ -72,41 +67,20 @@
     border-color: var(--color-primary);
 }
 
+/* פעולות וקישורים */
 .login-register-form > a {
     align-self: flex-end;
     display: flex;
     align-items: center;
     min-height: 44px;
-    font-size: 14px;
     margin-top: 4px;
+    font-size: 14px;
 }
 
 .login-register-form .full-button {
     width: 100%;
     min-height: 48px;
-    padding: 12px 16px;
     margin-top: 20px;
-    border: none;
-    border-radius: var(--radius-small);
-    background-color: var(--color-primary);
-    color: white;
-    font-weight: bold;
-}
-
-.login-register-form .full-button:hover:not(:disabled) {
-    background-color: var(--color-primary-hover);
-}
-
-.login-registration-form-container .error-label {
-    display: block;
-    margin: 6px 0 0;
-    font-size: 13px;
-    color: var(--color-error);
-}
-
-.login-registration-form-container > .error-label {
-    margin-top: 14px;
-    text-align: center;
 }
 
 .auth-footer {
@@ -120,19 +94,23 @@
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    font-weight: bold;
+    font-weight: 700;
 }
 
-/* Wider screens */
+/* הודעות שגיאה */
+.login-registration-form-container .error-label {
+    display: block;
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--color-error);
+}
+
+.login-registration-form-container > .error-label {
+    margin-top: 14px;
+    text-align: center;
+}
+
 @media (min-width: 600px) {
-    .login-registration-form-container {
-        padding: 36px 32px 26px;
-    }
-
-    .login-register-form h2 {
-        font-size: 30px;
-    }
-
     .login-register-form input,
     .login-register-form .full-button {
         min-height: 54px;

@@ -6,7 +6,6 @@ import {
   refreshSmartList
 } from "../../services/shoppingListService";
 import ShoppingList from "../../components/ShoppingList/ShoppingList";
-import { ShoppingCart } from "lucide-react";
 
 const CurrentShoppingList = () => {
   const { token } = useAuth();
@@ -56,15 +55,7 @@ const CurrentShoppingList = () => {
     return <p>לא נמצאה רשימת קניות</p>;
   }
 
-  return (
-    <>
-     <h1>
-   רשימת הקניות 
-</h1>
-
-      <ShoppingList list={shoppingList} />
-    </>
-  );
+return <ShoppingList list={shoppingList} title="רשימת הקניות" />;
 };
 
 export default CurrentShoppingList;
