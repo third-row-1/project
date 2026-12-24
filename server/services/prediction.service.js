@@ -55,12 +55,12 @@ function CalculationAndUpdateOfDateToPropose(product, currentDate) {
 }
 
 // עדכון השדות previousQuantity, previousDate.
-async function UpdateOfPreviousQuantityAndPreviousDate(product, currentDate) {
+async function UpdateOfPreviousQuantityAndPreviousDate(product, currentDate, session,) {
     const shoppingList = await ShoppingList.findOne({
         householdId: product._id.householdId,
         type: 'current_week',
         'items.productId': product._id.productId
-    });
+    }).session(session);
 
     if (!shoppingList) {
         throw new Error('Shopping list not found');
@@ -96,12 +96,12 @@ function QuantityConversion(item) {
 }
 
 // הפעלת הפונקציות
-async function updatePurchaseHistory(productId, householdId, currentDate = new Date()) {
+async function updatePurchaseHistory({ productId, householdId, currentDate = new Date(), session }) {
     // const currentDate = new Date();
     const product = await purchaseHistory.findOne({
         '_id.productId': productId,
         '_id.householdId': householdId
-    });
+    }).session(session);
     if (!product) {
         const newProduct = new purchaseHistory({
             _id: {
@@ -111,9 +111,10 @@ async function updatePurchaseHistory(productId, householdId, currentDate = new D
         });
         await UpdateOfPreviousQuantityAndPreviousDate(
             newProduct,
-            currentDate
+            currentDate,
+            session
         );
-        await newProduct.save();
+        await newProduct.save({ session });
         return newProduct;
     }
 
@@ -136,9 +137,9 @@ async function updatePurchaseHistory(productId, householdId, currentDate = new D
     product.lastSuggestionProcessedAt = null;
 
     // עדכון השדות previousQuantity, previousDate.
-    await UpdateOfPreviousQuantityAndPreviousDate(product, currentDate)
+    await UpdateOfPreviousQuantityAndPreviousDate(product, currentDate, session)
 
-    await product.save()
+    await product.save({ session })
     return product;
 }
 

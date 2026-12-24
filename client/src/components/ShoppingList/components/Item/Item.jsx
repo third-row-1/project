@@ -94,14 +94,14 @@ const Item = ({
         <div className="item-product">
           <h3>{item.productName}</h3>
 
-          {!isAddMode && (
+          {!isAddMode &&permissions?.showShoppingActions && (
             <span className="item-status">
               {statusLabels[currentStatus] || "סטטוס לא ידוע"}
             </span>
           )}
         </div>
 
-        {!isAddMode && (
+        {!isAddMode && permissions?.showShoppingActions && (
           <div className="item-actions">
             {permissions?.canApproveProduct &&
               (currentStatus === "system_suggested" ||
