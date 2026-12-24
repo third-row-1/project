@@ -87,7 +87,7 @@ function Registration() {
             registerToContext(user, token);
             navigate('/current-shopping-list');
         } catch (error) {
-            if (error.response?.status === 409) {
+            if (error.status === 409) {
                 setFormError('כתובת המייל כבר רשומה במערכת');
             } else {
                 setFormError('ההרשמה נכשלה, נסי שוב מאוחר יותר');
