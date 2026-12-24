@@ -7,7 +7,7 @@ import {
 } from "../../services/shoppingListService";
 import ShoppingListItems from "./components/ShoppingListItem/ShoppingListItems";
 import AddProductAndSearch from "./components/AddProductAndSearch/AddProductAndSearch";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
 import "./ShoppingList.css";
 import { getPermissions } from "./components/getPermissions/getPermissions";
