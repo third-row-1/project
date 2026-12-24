@@ -18,7 +18,6 @@ const Item = ({
   onGetName,
   onChangeUnit,
   onChangePackageSize,
-  listType,
 }) => {
   const isAddMode = mode === "add";
 
@@ -48,7 +47,6 @@ const Item = ({
   const [approverName, setApproverName] = useState("");
   const [draftNotes, setDraftNotes] = useState(item.notes || "");
 
-  const isSpecialList = listType === "special";
   // עדכון הערות כאשר המוצר משתנה
   useEffect(() => {
     setDraftNotes(item.notes || "");
@@ -96,14 +94,14 @@ const Item = ({
         <div className="item-product">
           <h3>{item.productName}</h3>
 
-          {!isAddMode && (
+          {!isAddMode &&permissions?.showShoppingActions && (
             <span className="item-status">
               {statusLabels[currentStatus] || "סטטוס לא ידוע"}
             </span>
           )}
         </div>
 
-        {!isAddMode &&  !isSpecialList &&(
+        {!isAddMode && permissions?.showShoppingActions && (
           <div className="item-actions">
             {permissions?.canApproveProduct &&
               (currentStatus === "system_suggested" ||
