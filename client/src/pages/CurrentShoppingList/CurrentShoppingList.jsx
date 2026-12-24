@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { useHousehold } from "../../context/HouseholdContext";
-import { getCurrentHouseholdLists } from "../../services/shoppingListService";
+import {
+  getCurrentHouseholdLists,
+  refreshSmartList
+} from "../../services/shoppingListService";
 import ShoppingList from "../../components/ShoppingList/ShoppingList";
 import { ShoppingCart } from "lucide-react";
 
@@ -20,6 +23,8 @@ const CurrentShoppingList = () => {
         setLoading(true);
         setError("");
 
+        await refreshSmartList(householdId, token);
+
         const response = await getCurrentHouseholdLists(householdId, token);
         setShoppingList(response[0] || null);
       } catch (error) {
@@ -33,7 +38,7 @@ const CurrentShoppingList = () => {
     if (householdId) {
       fetchCurrentList();
     }
-  }, [householdId]);
+  }, [householdId, token]);
 
   if (!householdId) {
     return <p>כדי לצפות ברשימת הקניות, יש להיכנס למשק בית.</p>;
@@ -53,10 +58,10 @@ const CurrentShoppingList = () => {
 
   return (
     <>
-     <h1>
-  <ShoppingCart className="shopping-cart-icon" />
-   רשימת הקניות 
-</h1>
+      <h1>
+        <ShoppingCart className="shopping-cart-icon" />
+        רשימת הקניות
+      </h1>
 
       <ShoppingList list={shoppingList} />
     </>

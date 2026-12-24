@@ -23,6 +23,7 @@ const {
   deleteShoppingList,
   getListsByType,
   postSpecialShoppingList,
+  postRefreshSystemSuggestions,
 } = require('../controllers/shoppingLists.controller.js');
 
 const router = express.Router();
@@ -59,8 +60,12 @@ router.get('/households/:householdId/lists/by-type/:type', typedListMember, getL
 
 router.post('/households/:householdId/lists', auth, requireHouseholdAdmin, postShoppingList);
 router.post('/households/:householdId/lists/special', specialListAdmin, postSpecialShoppingList);
-router.post('/households/:householdId/smart-list/refresh', auth, requireHouseholdAdmin, notImplemented);
-
+router.post(
+    '/households/:householdId/smart-list/refresh',
+    auth,
+    typedListMember,
+    postRefreshSystemSuggestions
+);
 router.get('/lists/:listId', auth, listMember, notImplemented);
 router.patch('/lists/:listId', auth, listAdmin, notImplemented);
 router.delete('/lists/:listId', auth, listAdmin, deleteShoppingList);

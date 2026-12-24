@@ -74,6 +74,17 @@ async function UpdateOfPreviousQuantityAndPreviousDate(product, currentDate, ses
     if (!item) { throw new Error('Product not found in cart') }
     product.previousQuantity = QuantityConversion(item)
     product.previousDate = currentDate;
+    product.previousUnit = {
+        name: item.unit.name,
+        value: item.unit.value
+    };
+
+    product.previousPackageSize = item.packageSize
+        ? {
+            name: item.packageSize.name,
+            value: item.packageSize.value
+        }
+        : null;
 }
 
 // המרת כמויות
@@ -122,6 +133,8 @@ async function updatePurchaseHistory({ productId, householdId, currentDate = new
     // חישוב ועדכון dateToPropose:
     const dateToPropose = CalculationAndUpdateOfDateToPropose(product, currentDate)
     product.dateToPropose = dateToPropose;
+    // איפוס סימון הטיפול בעקבות חישוב תחזית חדשה
+    product.lastSuggestionProcessedAt = null;
 
     // עדכון השדות previousQuantity, previousDate.
     await UpdateOfPreviousQuantityAndPreviousDate(product, currentDate, session)
