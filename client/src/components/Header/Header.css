@@ -1,169 +1,259 @@
 .header {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+        "brand household controls"
+        "navigation navigation navigation"
+        "paper paper paper";
     align-items: center;
-    gap: clamp(8px, 2vw, 24px);
+    column-gap: 8px;
     width: min(calc(100% - 24px), 1320px);
-    min-height: 62px;
     margin: 10px auto 0;
-    padding: 7px 12px;
-    border-radius: var(--radius-card);
+    padding: 5px 11px 0;
+    border: 1px solid var(--color-primary);
+    border-radius: 15px;
     background: var(--color-primary);
     color: var(--color-paper);
 }
 
-.header-panel {
-    order: 1;
-    flex: 1;
-    min-width: 0;
+.header > .notebook-brand {
+    grid-area: brand;
+    justify-self: start;
+    font-size: clamp(1rem, 2vw, 1.25rem);
 }
 
-.header-menu-controls {
+.header > .notebook-brand img {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: var(--color-paper);
+}
+
+.header::after {
+    grid-area: paper;
+    height: 16px;
+    margin-inline: -11px;
+    border-radius: 0 0 14px 14px;
+    background: var(--color-paper);
+    content: "";
+}
+
+.header-controls {
+    grid-area: controls;
     display: flex;
-    order: 2;
     align-items: center;
+    justify-self: end;
     gap: 4px;
     min-width: 0;
 }
 
-.header-panel,
-.header-nav,
-.header-account {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
-
-.header-nav {
-    justify-content: center;
-    margin-inline: auto;
-}
-
-.header-account {
+.header-household {
+    grid-area: household;
     min-width: 0;
-    gap: 8px;
+    max-width: 142px;
+    justify-self: start;
 }
 
-.header-nav a,
-.header-menu-toggle,
-.header .logout-button {
+.header-household > .household-dropdown {
+    width: fit-content;
+    max-width: 100%;
+}
+
+.header :is(.header-profile-toggle, .household-dropdown .dropdown-toggle) {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 44px;
-    padding-inline: 9px;
-    border: 0;
-    border-radius: var(--radius-small);
-    background: transparent;
-    color: inherit;
-    font-weight: 700;
-    text-decoration: none;
-}
-
-.header :is(.header-nav a, .logout-button) .notebook-art {
-    padding: 3px;
-    border-radius: 8px;
-    background-color: var(--color-paper);
-}
-
-.header-nav a.active,
-.header-nav a:hover,
-.header .logout-button:hover {
+    gap: 5px;
+    min-height: 32px;
+    max-width: 100%;
+    padding: 3px 7px;
+    border: 1px solid var(--color-border);
+    border-radius: 7px;
     background: var(--color-paper);
-    color: var(--color-primary);
+    color: var(--color-text);
+    font-size: .8125rem;
+    font-weight: 650;
 }
 
-.header-user {
-    max-width: 8rem;
+.header-household .dropdown-toggle .notebook-art {
+    width: 20px;
+    height: 20px;
+}
+
+.header .header-profile-toggle[aria-expanded="true"],
+.header .header-profile-toggle:hover {
+    background: var(--color-soft);
+}
+
+.header-profile {
+    position: relative;
     min-width: 0;
-    font-size: .875rem;
+}
+
+.header-profile-toggle bdi {
+    min-width: 0;
+    max-width: min(8rem, 26vw);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.header-account > .household-dropdown {
-    max-width: min(142px, 100%);
+.header-profile-toggle svg {
+    flex-shrink: 0;
 }
 
-.header-account .dropdown-toggle {
-    gap: 4px;
-    padding: 4px 7px;
+.header-profile-toggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+
+.header-profile-actions {
+    position: absolute;
+    z-index: 101;
+    inset-block-start: calc(100% + 6px);
+    inset-inline-end: 0;
+    min-width: 134px;
+    padding: 4px 6px;
+    border: 1px solid var(--color-border);
+    border-radius: 9px;
+    background: var(--color-paper);
+    box-shadow: var(--shadow-card);
+}
+
+.header-profile-actions > :is(a, button) {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    min-height: 36px;
+    padding: 4px 5px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--color-text);
     font-size: .875rem;
+    font-weight: 650;
+    text-decoration: none;
+    text-align: start;
 }
 
-.header-account .dropdown-toggle .notebook-art {
-    width: 20px;
-    height: 20px;
+.header-profile-actions > :is(a, button):hover,
+.header-profile-actions > [aria-current] {
+    background: var(--color-soft);
+}
+
+.header-nav {
+    grid-area: navigation;
+    display: flex;
+    align-items: end;
+    gap: 6px;
+    padding-block-start: 3px;
+}
+
+.header-nav a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 4px 9px;
+    border: 1px solid #789885;
+    border-block-end: 0;
+    border-radius: 9px 9px 0 0;
+    background: #3b604c;
+    color: var(--color-paper);
+    font-size: .875rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.header-nav a[aria-current] {
+    background: var(--color-paper);
+    border-color: var(--color-paper);
+    color: var(--color-primary);
+}
+
+.header-nav a:hover {
+    background: var(--color-soft);
+    color: var(--color-primary);
+}
+
+.header-nav .notebook-art {
+    padding: 2px;
+    border-radius: 5px;
+    background: var(--color-paper);
 }
 
 .header-menu-toggle {
     display: none;
-    min-width: 44px;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-small);
+    background: transparent;
+    color: inherit;
 }
 
 .header :is(a, button):focus-visible {
     outline-color: var(--color-accent);
 }
 
+.header-profile-actions :is(a, button):focus-visible {
+    outline-color: var(--color-primary);
+}
+
 @media (max-width: 899px) {
     .header {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+        grid-template-areas:
+            "brand controls"
+            "navigation household"
+            "paper paper";
+        align-items: start;
+        padding-block-start: 6px;
     }
 
-    .header-menu-controls {
-        order: 0;
-        justify-self: end;
+    .header[data-menu-open="false"] {
+        grid-template-areas: "brand controls";
+        padding-block-end: 6px;
     }
 
-    .header-user {
-        max-width: min(8rem, 26vw);
+    .header[data-menu-open="false"] :is(.header-nav, .header-household),
+    .header[data-menu-open="false"]::after {
+        display: none;
+    }
+
+    .header > .notebook-brand,
+    .header-controls {
+        align-self: center;
     }
 
     .header-menu-toggle {
-        display: inline-flex;
-    }
-
-    .header-panel {
-        display: none;
-        order: 0;
-        grid-column: 1 / -1;
-        grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-        align-items: start;
-        gap: 10px;
-        padding-block: 8px 2px;
-        border-block-start: 1px solid #ffffff55;
-    }
-
-    .header-panel[data-open="true"] {
         display: grid;
     }
 
+    .header :is(.header-profile-toggle, .household-dropdown .dropdown-toggle),
+    .header-profile-actions > :is(a, button) {
+        min-height: 44px;
+    }
+
     .header-nav,
-    .header-account {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 6px;
-        min-width: 0;
+    .header-household {
+        padding-block: 8px;
     }
 
     .header-nav {
-        margin: 0;
-        padding-inline-end: 8px;
-        border-inline-end: 1px solid #ffffff55;
+        flex-direction: column;
+        align-items: stretch;
     }
 
-    .header-nav a,
-    .header .logout-button {
-        justify-content: flex-start;
-        padding: 4px 6px;
-        font-size: .875rem;
-        line-height: 1.25;
-        text-align: start;
+    .header-nav a {
+        min-height: 44px;
+        border-block-end: 1px solid #789885;
+        border-radius: 8px;
+        line-height: 1.2;
     }
 
-    .header-account > .household-dropdown {
-        align-self: flex-start;
+    .header-household {
+        width: 100%;
     }
 }
