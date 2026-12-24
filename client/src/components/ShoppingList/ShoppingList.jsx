@@ -24,11 +24,32 @@ const ShoppingList = ({ list, title, embedded = false }) => {
     return getPermissions(list.type, role, item, user?._id);
   };
   const [items, setItems] = useState(list.items);
+
+  const [scrollTargetId, setScrollTargetId] = useState(null);
+
+  useEffect(() => {
+    if (!scrollTargetId) return;
+
+    const element = document.getElementById(
+      `shopping-item-${scrollTargetId}`
+    );
+
+    if (!element) return;
+
+    element.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+
+    setScrollTargetId(null);
+  }, [scrollTargetId, items]);
+
+
   const [updateError, setUpdateError] = useState("");
   async function checkoutList() {
     if (isLoading) return;
     try {
-                setIsLoading(true);
+      setIsLoading(true);
 
       const result = await checkout(selectedHousehold.householdId, listId, token)
       setItems((prevItems) =>
@@ -39,9 +60,9 @@ const ShoppingList = ({ list, title, embedded = false }) => {
     } catch (error) {
       console.error("Failed to checkout shopping list:", error);
       setUpdateError("לא ניתן לסיים את הקנייה");
-    }finally {
-    setIsLoading(false);
-  }
+    } finally {
+      setIsLoading(false);
+    }
   }
   // עדכון במסד נתונים
   const saveUpdateItem = async (itemId, data) => {
@@ -74,6 +95,20 @@ const ShoppingList = ({ list, title, embedded = false }) => {
 
       return false;
     }
+  };
+
+  const scrollToExistingProduct = (product) => {
+    const existingItem = items.find(
+      (item) =>
+        String(item.productId?._id ?? item.productId) ===
+        String(product._id)
+    );
+
+    if (!existingItem) return false;
+
+    setScrollTargetId(existingItem._id);
+
+    return true;
   };
 
   const addItem = async (product, draftItem) => {
@@ -240,12 +275,15 @@ const ShoppingList = ({ list, title, embedded = false }) => {
   };
 
   return (
-   <div className={embedded ? "shoopping-list" : "notebook-page shoopping-list"}>
-     {title && <h1 className="notebook-title">{title}</h1>}
+    <div className={embedded ? "shoopping-list" : "notebook-page shoopping-list"}>
+      {title && <h1 className="notebook-title">{title}</h1>}
 
 
       {permissions.canRequestProduct && (
-        <AddProductAndSearch onAddProduct={addItem} />
+        <AddProductAndSearch
+          onAddProduct={addItem}
+          onExistingProduct={scrollToExistingProduct}
+        />
       )}
 
       <ShoppingListItems
