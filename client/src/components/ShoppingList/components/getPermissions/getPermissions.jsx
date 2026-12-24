@@ -32,5 +32,6 @@ export const getPermissions = (listType, role, item, userId) => {
       canMarkInCart: canEditList && isAdmin,
       canDeleteProduct: canEditList && (isAdmin || isOwnProduct),
       canFinishCheckout: listType === "current_week" && isAdmin,
+      showShoppingActions: listType !== "special",
   };
 };

@@ -1,83 +1,97 @@
-
-import React from 'react';
-import Item from '../Item/Item';
+import React from "react";
+import Item from "../Item/Item";
 
 const ShoppingListItems = ({
-    items,
-    onIncrease,
-    onDecrease,
-    onMarkAsInCart,
-    onApprove,
-    onReturnToSuggestion,
-    permissions,
-    getItemPermissions,
-    onUpdateNotes,
-    onDelete,
-    onGetName,
-    onChangeUnit,
-    onChangePackageSize
+  items,
+  onIncrease,
+  onDecrease,
+  onMarkAsInCart,
+  onApprove,
+  onReturnToSuggestion,
+  permissions,
+  getItemPermissions,
+  onUpdateNotes,
+  onDelete,
+  onGetName,
+  onChangeUnit,
+  onChangePackageSize,
 }) => {
-    if (!items || items.length === 0) {
-        return (
-            <div className="empty-shopping-list">
-                רשימת הקניות ריקה כרגע 🛒
-                <p>אפשר להוסיף מוצרים באמצעות החיפוש למעלה.</p>
-            </div>
-        );
+  if (!items || items.length === 0) {
+    return (
+      <div className="empty-shopping-list">
+        רשימת הקניות ריקה כרגע 🛒
+        <p>אפשר להוסיף מוצרים באמצעות החיפוש למעלה.</p>
+      </div>
+    );
+  }
+
+  // קיבוץ המוצרים לפי קטגוריות
+  const groupedItems = items.reduce((groups, item) => {
+    const category = item.productId?.category || "ללא קטגוריה";
+
+    if (!groups[category]) {
+      groups[category] = [];
     }
 
-    // קיבוץ המוצרים לפי קטגוריות
-    const groupedItems = items.reduce((groups, item) => {
-        const category = item.productId?.category || 'ללא קטגוריה';
+    groups[category].push(item);
 
-        if (!groups[category]) {
-            groups[category] = [];
-        }
+    return groups;
+  }, {});
 
-        groups[category].push(item);
+  // מיון הקטגוריות לפי סדר אלפביתי
+  const sortedCategories = Object.keys(groupedItems).sort((a, b) =>
+    a.localeCompare(b, "he")
+  );
+  const statusOrder = {
+    approved: 1,
+    system_suggested: 2,
+    user_suggested: 3,
+    in_cart: 4,
+  };
+  const getCurrentStatus = (item) => {
+    return item.statuses?.[item.statuses.length - 1];
+  };
+  console.log(items.map(item => ({
+    name: item.productName,
+    productId: item.productId
+  })));
+  return (
+    <div className="shopping-list-items">
+      {sortedCategories.map((category) => (
+        <div key={category} className="shopping-list-category">
+          <h3 className="shopping-list-category-title">{category}</h3>
 
-        return groups;
-    }, {});
+          {[...groupedItems[category]]
+            .sort((a, b) => {
+              const statusA = getCurrentStatus(a);
+              const statusB = getCurrentStatus(b);
 
-    // מיון הקטגוריות לפי סדר אלפביתי
-    const sortedCategories = Object.keys(groupedItems).sort((a, b) =>
-        a.localeCompare(b, 'he')
-    );
-
-    return (
-        <div className="shopping-list-items">
-
-            {sortedCategories.map(category => (
-                <div key={category} className="shopping-list-category">
-
-                    <h3 className="shopping-list-category-title">
-                        {category}
-                    </h3>
-
-                    {groupedItems[category].map(item => (
-                        <Item
-                            key={item._id}
-                            item={item}
-                            permissions={getItemPermissions(item)}
-                            getItemPermissions={getItemPermissions}
-                            onIncrease={onIncrease}
-                            onDecrease={onDecrease}
-                            onMarkAsInCart={onMarkAsInCart}
-                            onApprove={onApprove}
-                            onReturnToSuggestion={onReturnToSuggestion}
-                            onUpdateNotes={onUpdateNotes}
-                            onDelete={onDelete}
-                            onGetName={onGetName}
-                            onChangeUnit={onChangeUnit}
-                            onChangePackageSize={onChangePackageSize}
-                        />
-                    ))}
-
-                </div>
+              return (
+                (statusOrder[statusA] ?? 99) - (statusOrder[statusB] ?? 99)
+              );
+            })
+            .map((item) => (
+              <Item
+                key={item._id}
+                item={item}
+                permissions={getItemPermissions(item)}
+                getItemPermissions={getItemPermissions}
+                onIncrease={onIncrease}
+                onDecrease={onDecrease}
+                onMarkAsInCart={onMarkAsInCart}
+                onApprove={onApprove}
+                onReturnToSuggestion={onReturnToSuggestion}
+                onUpdateNotes={onUpdateNotes}
+                onDelete={onDelete}
+                onGetName={onGetName}
+                onChangeUnit={onChangeUnit}
+                onChangePackageSize={onChangePackageSize}
+              />
             ))}
-
         </div>
-    );
+      ))}
+    </div>
+  );
 };
 
 export default ShoppingListItems;
