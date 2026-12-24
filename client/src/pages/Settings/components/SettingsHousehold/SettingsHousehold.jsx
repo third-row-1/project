@@ -1,3 +1,4 @@
+import { House, Mail, Plus, Trash2, UserRound } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "../../../../context/AuthContext";
 import { useHousehold } from "../../../../context/HouseholdContext";
@@ -67,20 +68,17 @@ function SettingsHousehold() {
 
   }, [householdId, token, refreshKey]);
 
-  if (!user || !householdId || !token) {
+  const unavailable = !user || !householdId || !token;
+  if (unavailable || isLoading || error) {
     return (
-      <p dir="rtl">
-        יש לבחור משק בית כדי להציג את ההגדרות שלו.
-      </p>
+      <section className="notebook-page">
+        <h1 className="notebook-title">הגדרות משק בית</h1>
+        <p role={!unavailable && !isLoading && error ? "alert" : "status"}>
+          {unavailable ? "יש לבחור משק בית כדי להציג את ההגדרות שלו."
+            : isLoading ? "טוען את חברי משק הבית…" : error}
+        </p>
+      </section>
     );
-  }
-
-  if (isLoading) {
-    return <p dir="rtl">טוען את חברי משק הבית...</p>;
-  }
-
-  if (error) {
-    return <p dir="rtl" role="alert">{error}</p>;
   }
 
   const isAdmin = members.some(
@@ -130,9 +128,9 @@ function SettingsHousehold() {
   return (
       <section className="notebook-page settings-household" dir="rtl">
         <h1 className="notebook-title">הגדרות משק בית</h1>
-        <h2>{selectedHousehold.name}</h2>
+        <h2 className="household-selected"><House size={22} aria-hidden="true" />{selectedHousehold.name}</h2>
 
-      <h3>חברי משק הבית</h3>
+      <h2 className="household-section-title">חברי משק הבית</h2>
 
       <ul className="household-members">
         {members.map(member => {
@@ -145,12 +143,12 @@ function SettingsHousehold() {
               key={member.userId}
             >
               <div className="household-member-info">
-                <strong>
+                <strong><UserRound size={20} aria-hidden="true" />
                   {member.userName}
                   {isCurrentUser && " (אני)"}
                 </strong>
 
-                <span>
+                <span className="household-role" data-admin={member.role === "admin"}>
                   {member.role === "admin"
                     ? "מורשה"
                     : "לא מורשה"}
@@ -161,6 +159,7 @@ function SettingsHousehold() {
                 <div className="household-member-actions">
                   <button
                     type="button"
+                    className="notebook-secondary"
                     onClick={() =>
                       handleChangeRole(member)
                     }
@@ -170,12 +169,13 @@ function SettingsHousehold() {
 
                   <button
                     type="button"
-                    className="household-remove-button"
+                    className="notebook-secondary household-remove-button"
+                    aria-label={`הסרת ${member.userName}`}
                     onClick={() =>
                       handleRemoveMember(member)
                     }
                   >
-                    הסרה
+                    <Trash2 size={19} aria-hidden="true" />
                   </button>
                 </div>
               )}
@@ -188,12 +188,12 @@ function SettingsHousehold() {
         <>
           <hr className="household-divider" />
 
-          <h3>מוזמנים למשק הבית</h3>
+          <h2 className="household-section-title"><Mail size={21} aria-hidden="true" /> הזמנות בהמתנה</h2>
 
           {invitations.length === 0 ? (
             <p>אין הזמנות ממתינות</p>
           ) : (
-            <ul className="household-members">
+            <ul className="household-members household-invitations">
               {invitations.map(invitation => (
                 <li
                   className="household-member"
@@ -201,7 +201,7 @@ function SettingsHousehold() {
                 >
                   <div className="household-member-info">
                     <strong>{invitation.userName}</strong>
-                    <span>ממתין לאישור</span>
+                    <span className="household-role">ממתין לאישור</span>
                   </div>
                 </li>
               ))}
@@ -216,13 +216,13 @@ function SettingsHousehold() {
           className="household-invite-button notebook-primary"
           onClick={handleInviteMember}
         >
-          + הזמנת חבר חדש
+          <Plus size={19} aria-hidden="true" /> הזמנת חבר חדש
         </button>
       )}
 
       <button
         type="button"
-        className="household-leave-button"
+        className="notebook-secondary household-leave-button"
         onClick={handleLeaveHousehold}
       >
         עזיבת משק הבית
@@ -230,8 +230,7 @@ function SettingsHousehold() {
 
       {activeAction &&
         (isAdmin || activeAction.type === "leaveHousehold") && (
-          <div className="household-modal-overlay">
-            <div className="household-modal">
+          <>
 
               {activeAction.type === "setPermission" && (
                 <SetPermission
@@ -266,8 +265,7 @@ function SettingsHousehold() {
                 />
               )}
 
-            </div>
-          </div>
+          </>
         )}
     </section>
   );

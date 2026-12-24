@@ -1,8 +1,10 @@
+import { Check, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { register } from '../../services/authService';
 import { useAuth } from '../../context/AuthContext';
 import AuthNotebook from '../../components/AuthNotebook/AuthNotebook';
+import NotebookField from '../../components/Notebook/NotebookField';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MIN_PASSWORD_LENGTH = 8;
@@ -99,73 +101,25 @@ function Registration() {
 
     return (
         <AuthNotebook title="יצירת חשבון">
-            <form
-                onSubmit={handleRegistration}
-                className="login-register-form"
-                noValidate
-            >
-                <p className="auth-subtitle">הרשמה לעוזר הקניות שלך</p>
-
-                <label htmlFor="fullName">שם מלא</label>
-                <input
-                    id="fullName"
-                    type="text"
-                    placeholder="שם מלא"
-                    value={fullName}
-                    onChange={(event) => setFullName(event.target.value)}
-                />
-                {fullNameError && (
-                    <p className="error-label">{fullNameError}</p>
-                )}
-
-                <label htmlFor="email">כתובת מייל</label>
-                <input
-                    id="email"
-                    type="email"
-                    dir="ltr"
-                    placeholder="name@example.com"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                />
-                {emailError && <p className="error-label">{emailError}</p>}
-
-                <label htmlFor="password">סיסמה</label>
-                <input
-                    id="password"
-                    type="password"
-                    placeholder="סיסמה"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                />
-                {passwordError && (
-                    <p className="error-label">{passwordError}</p>
-                )}
-
-                <label htmlFor="passwordVerify">אימות סיסמה</label>
-                <input
-                    id="passwordVerify"
-                    type="password"
-                    placeholder="אימות סיסמה"
-                    value={passwordVerify}
-                    onChange={(event) => setPasswordVerify(event.target.value)}
-                />
-                {passwordVerifyError && (
-                    <p className="error-label">{passwordVerifyError}</p>
-                )}
-
-                <button
-                    type="submit"
-                    className="notebook-primary full-button"
-                    disabled={isLoading}
-                >
-                    {isLoading ? 'יוצר חשבון...' : 'יצירת חשבון'}
+            <form onSubmit={handleRegistration} className="auth-form" noValidate>
+                <NotebookField id="fullName" label="שם מלא" icon={UserRound}
+                    autoComplete="name" value={fullName} error={fullNameError}
+                    onChange={(event) => setFullName(event.target.value)} />
+                <NotebookField id="email" label="כתובת מייל" type="email" dir="ltr"
+                    autoComplete="email" value={email} error={emailError}
+                    onChange={(event) => setEmail(event.target.value)} />
+                <NotebookField id="password" label="סיסמה" type="password"
+                    autoComplete="new-password" value={password} error={passwordError}
+                    onChange={(event) => setPassword(event.target.value)} />
+                <NotebookField id="passwordVerify" label="אימות סיסמה" type="password"
+                    autoComplete="new-password" value={passwordVerify} error={passwordVerifyError}
+                    onChange={(event) => setPasswordVerify(event.target.value)} />
+                {formError && <p className="notebook-error" role="alert">{formError}</p>}
+                <button type="submit" className="notebook-primary" disabled={isLoading}>
+                    <Check size={20} aria-hidden="true" />
+                    {isLoading ? 'יוצר חשבון…' : 'יצירת חשבון'}
                 </button>
             </form>
-
-            {formError && (
-                <p className="error-label" role="alert">{formError}</p>
-            )}
-
             <p className="auth-footer">
                 כבר יש לך חשבון? <NavLink to="/login">התחברות</NavLink>
             </p>

@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { useHousehold } from "../../context/HouseholdContext";
 import {
   getCurrentHouseholdLists,
-  refreshSmartList
+  refreshSmartList,
 } from "../../services/shoppingListService";
 import ShoppingList from "../../components/ShoppingList/ShoppingList";
 
@@ -39,23 +39,25 @@ const CurrentShoppingList = () => {
     }
   }, [householdId, token]);
 
+  if (householdId && !loading && !error && shoppingList) {
+    return <ShoppingList key={shoppingList._id} list={shoppingList} title="רשימת הקניות" />;
+  }
+
+  let message = "לא נמצאה רשימת קניות";
   if (!householdId) {
-    return <p>כדי לצפות ברשימת הקניות, יש להיכנס למשק בית.</p>;
+    message = "כדי לצפות ברשימת הקניות, יש לבחור משק בית.";
+  } else if (loading) {
+    message = "טוען את רשימת הקניות…";
+  } else if (error) {
+    message = error;
   }
 
-  if (loading) {
-    return <p>טוען את רשימת הקניות...</p>;
-  }
-
-  if (error) {
-    return <p>{error}</p>;
-  }
-
-  if (!shoppingList) {
-    return <p>לא נמצאה רשימת קניות</p>;
-  }
-
-return <ShoppingList list={shoppingList} title="רשימת הקניות" />;
+  return (
+    <section className="notebook-page">
+      <h1 className="notebook-title">רשימת הקניות</h1>
+      <p role={householdId && !loading && error ? "alert" : "status"}>{message}</p>
+    </section>
+  );
 };
 
 export default CurrentShoppingList;

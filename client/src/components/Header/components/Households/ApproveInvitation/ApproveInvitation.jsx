@@ -1,5 +1,5 @@
 import { useState } from "react";
-import "./ApproveInvitation.css";
+import NotebookDialog from "../../../../NotebookDialog/NotebookDialog";
 import { useAuth } from "../../../../../context/AuthContext";
 import { acceptInvitation, declineInvitation } from "../../../../../services/householdInvitationService";
 
@@ -36,70 +36,26 @@ const ApproveInvitation = ({ invitation, onClose, onResponded }) => {
         }
     };
 
+    const pending = status === "pending";
+    const title = pending ? "הזמנה למשק בית"
+        : status === "accepted" ? "הצטרפת בהצלחה" : "ההזמנה נדחתה";
+
     return (
-        <div className="approve-invitation-overlay">
-            <div className="approve-invitation-modal">
-
-                {status === "pending" && (
-                    <>
-                        <h2>
-                            הוזמנת למשק הבית של "{invitation.name}"
-                        </h2>
-
-                        <button
-                            type="button"
-                            onClick={() => handleResponse(true)}
-                            disabled={isLoading}
-                        >
-                            לאישור הצטרפות
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() => handleResponse(false)}
-                            disabled={isLoading}
-                        >
-                            דחיית הזמנה
-                        </button>
-                    </>
-                )}
-
-                {status === "accepted" && (
-                    <>
-                        <h2>הצטרפת בהצלחה</h2>
-
-                        <p>
-                            ברוכים הבאים למשק הבית של "{invitation.name}"
-                        </p>
-
-                        <p>שימוש מוצלח!</p>
-                    </>
-                )}
-
-                {status === "declined" && (
-                    <h2>
-                        דחית את ההזמנה למשק הבית "{invitation.name}"
-                    </h2>
-                )}
-
-                {isLoading && (
-                    <p>מתבצע עדכון...</p>
-                )}
-
-                {error && (
-                    <p className="error">{error}</p>
-                )}
-
-                <button
-                    type="button"
-                    onClick={onClose}
-                    disabled={isLoading}
-                >
-                    סגירה
+        <NotebookDialog openOnMount title={title} illustration="mail"
+            onClose={onClose} onSubmit={pending ? () => handleResponse(true) : undefined}
+            busy={isLoading} error={error} confirmLabel="אישור הצטרפות"
+            pendingLabel="מעדכן…" cancelLabel="סגירה">
+            <p role={pending ? undefined : "status"}>
+                {pending ? `הוזמנת למשק הבית ״${invitation.name}״.`
+                    : status === "accepted" ? `ברוכים הבאים למשק הבית ״${invitation.name}״.`
+                    : `דחית את ההזמנה למשק הבית ״${invitation.name}״.`}
+            </p>
+            {pending && (
+                <button type="button" className="notebook-secondary" onClick={() => handleResponse(false)}>
+                    דחיית הזמנה
                 </button>
-
-            </div>
-        </div>
+            )}
+        </NotebookDialog>
     );
 };
 

@@ -1,3 +1,5 @@
+import { Check } from "lucide-react";
+import NotebookArt from "../Notebook/NotebookArt";
 import {
   updateShoppingListItem,
   removeShoppingListItem,
@@ -5,7 +7,7 @@ import {
 } from "../../services/shoppingListService";
 import ShoppingListItems from "./components/ShoppingListItem/ShoppingListItems";
 import AddProductAndSearch from "./components/AddProductAndSearch/AddProductAndSearch";
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import "./ShoppingList.css";
 import { getPermissions } from "./components/getPermissions/getPermissions";
@@ -27,10 +29,10 @@ const ShoppingList = ({ list, title, embedded = false }) => {
   const [updateError, setUpdateError] = useState("");
   async function checkoutList() {
     if (isLoading) return;
+    setIsLoading(true);
+    setUpdateError("");
     try {
-                setIsLoading(true);
-
-      const result = await checkout(selectedHousehold.householdId, listId, token)
+      await checkout(selectedHousehold.householdId, listId, token);
       setItems((prevItems) =>
         prevItems.filter(
           (item) => item.statuses.at(-1) !== "in_cart"
@@ -39,9 +41,9 @@ const ShoppingList = ({ list, title, embedded = false }) => {
     } catch (error) {
       console.error("Failed to checkout shopping list:", error);
       setUpdateError("לא ניתן לסיים את הקנייה");
-    }finally {
-    setIsLoading(false);
-  }
+    } finally {
+      setIsLoading(false);
+    }
   }
   // עדכון במסד נתונים
   const saveUpdateItem = async (itemId, data) => {
@@ -240,12 +242,17 @@ const ShoppingList = ({ list, title, embedded = false }) => {
   };
 
   return (
-   <div className={embedded ? "shoopping-list" : "notebook-page shoopping-list"}>
-     {title && <h1 className="notebook-title">{title}</h1>}
-
-
-      {permissions.canRequestProduct && (
-        <AddProductAndSearch onAddProduct={addItem} />
+    <div className={embedded ? "shoopping-list" : "notebook-page shoopping-list"}>
+      {(title || permissions.canRequestProduct) && (
+        <div className="shopping-list-toolbar">
+          {title && (
+            <h1 className="notebook-title shopping-list-title">
+              {title}
+              {!embedded && <NotebookArt name="bag" width={48} height={48} />}
+            </h1>
+          )}
+          {permissions.canRequestProduct && <AddProductAndSearch onAddProduct={addItem} />}
+        </div>
       )}
 
       <ShoppingListItems
@@ -265,9 +272,12 @@ const ShoppingList = ({ list, title, embedded = false }) => {
       />
 
       {permissions.canFinishCheckout && (
-        <button type="button" onClick={checkoutList}>
-          סיימתי קניות
-        </button>
+        <div className="shopping-list-checkout">
+          <button type="button" className="notebook-primary" onClick={checkoutList} disabled={isLoading}>
+            <Check size={20} aria-hidden="true" />
+            {isLoading ? "מסיימת קניות…" : "סיימתי קניות"}
+          </button>
+        </div>
       )}
 
       {updateError && <p role="alert">{updateError}</p>}

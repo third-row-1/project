@@ -1,6 +1,10 @@
 /* Shared colors and basic styles for the entire application */
 :root {
-    --color-bg: #FAFAF6;
+    --color-bg: #EDF6E4;
+    --color-paper: #FFFDF5;
+    --color-warm: #FFF4D8;
+    --color-rule: #C6D9AC;
+    --color-control: #899784;
     --color-surface: #FFFFFF;
     --color-text: #202820;
     --color-muted: #515C52;
