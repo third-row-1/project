@@ -1,7 +1,8 @@
 
 import React, { useEffect, useState } from "react";
 import "./Item.css";
-import { Trash2 } from "lucide-react";
+import { Bot, Check, Trash2 } from "lucide-react";
+import { getItemStatus, statusLabels } from "../itemStatus";
 
 const Item = ({
   item,
@@ -10,7 +11,6 @@ const Item = ({
   onDecrease,
   onMarkAsInCart,
   onApprove,
-  getItemPermissions,
   onReturnToSuggestion,
   onUpdateNotes,
   onDelete,
@@ -27,17 +27,12 @@ const Item = ({
   const canEditNotes =
     isAddMode || permissions?.canEditNotes;
 
-  const statusLabels = {
-    system_suggested: "הצעת מערכת",
-    user_suggested: "הצעת משתמש",
-    approved: "אושר",
-    in_cart: "בעגלה",
-  };
-
-  // הסטטוס הנוכחי והקודם
-  const statuses = item.statuses || [];
-  const currentStatus = statuses[statuses.length - 1];
-  const previousStatus = statuses[statuses.length - 2];
+  const currentStatus = getItemStatus(item);
+  const previousStatus = item.statuses?.at(-2);
+  const isInCart = currentStatus === "in_cart";
+  const showShoppingActions = !isAddMode && permissions?.showShoppingActions;
+  const statusLabel = statusLabels[currentStatus] ?? "סטטוס לא ידוע";
+  const cartAction = isInCart ? "ביטול מהעגלה" : "הוספה לעגלה";
 
   const hasPreviousSuggestion =
     previousStatus === "system_suggested" ||
@@ -86,68 +81,25 @@ const Item = ({
 
   return (
     <div
-      className={`item ${
-        currentStatus === "in_cart" ? "item-in-cart" : ""
-      }`}
+      className="item"
+      data-mode={mode}
+      data-status={showShoppingActions || (!isAddMode && isInCart) ? currentStatus : undefined}
     >
-      <div className="item-main-row">
-        <div className="item-product">
-          <h3>{item.productName}</h3>
+      <div className="item-product">
+        <h3>{item.productName}</h3>
 
-          {!isAddMode &&permissions?.showShoppingActions && (
-            <span className="item-status">
-              {statusLabels[currentStatus] || "סטטוס לא ידוע"}
-            </span>
-          )}
-        </div>
-
-        {!isAddMode && permissions?.showShoppingActions && (
-          <div className="item-actions">
-            {permissions?.canApproveProduct &&
-              (currentStatus === "system_suggested" ||
-                currentStatus === "user_suggested") && (
-                <button
-                  className="approve-btn"
-                  onClick={() => onApprove(item._id)}
-                >
-                  הוספה לרשימה
-                </button>
-              )}
-
-            {permissions?.canApproveProduct &&
-              currentStatus === "approved" &&
-              hasPreviousSuggestion && (
-                <button
-                  className="secondary-btn"
-                  onClick={() => onReturnToSuggestion(item._id)}
-                >
-                  חזרה להצעה
-                </button>
-              )}
-
-            {permissions?.canMarkInCart &&
-              (currentStatus === "approved" ||
-                currentStatus === "in_cart") && (
-                <button
-                  className="cart-btn"
-                  onClick={() => onMarkAsInCart(item._id)}
-                >
-                  {currentStatus === "in_cart"
-                    ? "ביטול מהעגלה"
-                    : "הוספה לעגלה"}
-                </button>
-              )}
-
-            {permissions?.canDeleteProduct && (
-              <button
-                className="delete-btn"
-                onClick={() => onDelete(item._id)}
-                title="מחיקת מוצר"
-                aria-label="מחיקת מוצר"
-              >
-                <Trash2 size={17} />
-              </button>
+        {showShoppingActions && (
+          <div className="item-status-group">
+            {currentStatus === "system_suggested" && (
+              <Bot className="item-status-robot" size={29} aria-hidden="true" />
             )}
+            {currentStatus === "user_suggested" && (
+              <span className="item-status-kids" aria-hidden="true">
+                <span className="item-status-boy">👦<span>👒</span></span>
+                <span>👧</span>
+              </span>
+            )}
+            <span className="item-status">{statusLabel}</span>
           </div>
         )}
       </div>
@@ -160,13 +112,14 @@ const Item = ({
             <>
               <button
                 type="button"
+                aria-label="הפחתת כמות"
                 onClick={() => onDecrease(item._id)}
                 disabled={item.quantity <= 1}
               >
                 −
               </button>
 
-              <button type="button" onClick={() => onIncrease(item._id)}>
+              <button type="button" aria-label="הגדלת כמות" onClick={() => onIncrease(item._id)}>
                 +
               </button>
             </>
@@ -177,9 +130,10 @@ const Item = ({
 
         {item.productId?.packageSizes?.length > 0 && (
           <div>
-            <label>גודל אריזה:</label>
+            <span>גודל אריזה:</span>
 
             <select
+              aria-label="גודל אריזה"
               value={item.packageSize?.name || ""}
               onChange={(e) => {
                 const selected = item.productId.packageSizes.find(
@@ -203,9 +157,10 @@ const Item = ({
 
         {item.productId?.unit?.length > 0 && (
           <div>
-            <label>יחידת מידה:</label>
+            <span>יחידת מידה:</span>
 
             <select
+              aria-label="יחידת מידה"
               value={item.unit?.name || ""}
               onChange={(e) => {
                 const selected = item.productId.unit.find(
@@ -228,11 +183,69 @@ const Item = ({
         )}
       </div>
 
+      {showShoppingActions && (
+        <div className="item-actions">
+          {permissions?.canApproveProduct &&
+            (currentStatus === "system_suggested" ||
+              currentStatus === "user_suggested") && (
+              <button
+                type="button"
+                className="approve-btn"
+                onClick={() => onApprove(item._id)}
+              >
+                הוספה לרשימה
+              </button>
+            )}
+
+          {permissions?.canApproveProduct &&
+            currentStatus === "approved" &&
+            hasPreviousSuggestion && (
+              <button
+                type="button"
+                className="secondary-btn"
+                onClick={() => onReturnToSuggestion(item._id)}
+              >
+                חזרה להצעה
+              </button>
+            )}
+
+          {permissions?.canMarkInCart &&
+            (currentStatus === "approved" ||
+              currentStatus === "in_cart") && (
+              <button
+                type="button"
+                className="cart-btn"
+                aria-label={`סימון בעגלה: ${item.productName}`}
+                aria-pressed={isInCart}
+                title={cartAction}
+                onClick={() => onMarkAsInCart(item._id)}
+              >
+                <span className="item-cart-box" aria-hidden="true">
+                  {isInCart && <Check size={23} strokeWidth={2.6} />}
+                </span>
+              </button>
+            )}
+
+          {permissions?.canDeleteProduct && (
+            <button
+              type="button"
+              className="delete-btn"
+              onClick={() => onDelete(item._id)}
+              title="מחיקת מוצר"
+              aria-label="מחיקת מוצר"
+            >
+              <Trash2 size={17} />
+            </button>
+          )}
+        </div>
+      )}
+
       <div className="item-notes">
-        <label>הערות:</label>
+        <span>הערות:</span>
 
         {canEditNotes ? (
           <textarea
+            aria-label="הערות"
             value={isAddMode ? item.notes || "" : draftNotes}
             onChange={(e) => {
               if (isAddMode) {

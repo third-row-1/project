@@ -1,5 +1,6 @@
 import React from "react";
 import Item from "../Item/Item";
+import { getItemStatus, statusOrder } from "../itemStatus";
 
 const ShoppingListItems = ({
   items,
@@ -42,19 +43,6 @@ const ShoppingListItems = ({
   const sortedCategories = Object.keys(groupedItems).sort((a, b) =>
     a.localeCompare(b, "he")
   );
-  const statusOrder = {
-    approved: 1,
-    system_suggested: 2,
-    user_suggested: 3,
-    in_cart: 4,
-  };
-  const getCurrentStatus = (item) => {
-    return item.statuses?.[item.statuses.length - 1];
-  };
-  console.log(items.map(item => ({
-    name: item.productName,
-    productId: item.productId
-  })));
   return (
     <div className="shopping-list-items">
       {sortedCategories.map((category) => (
@@ -63,8 +51,8 @@ const ShoppingListItems = ({
 
           {[...groupedItems[category]]
             .sort((a, b) => {
-              const statusA = getCurrentStatus(a);
-              const statusB = getCurrentStatus(b);
+              const statusA = getItemStatus(a);
+              const statusB = getItemStatus(b);
 
               return (
                 (statusOrder[statusA] ?? 99) - (statusOrder[statusB] ?? 99)
@@ -75,7 +63,6 @@ const ShoppingListItems = ({
                 key={item._id}
                 item={item}
                 permissions={getItemPermissions(item)}
-                getItemPermissions={getItemPermissions}
                 onIncrease={onIncrease}
                 onDecrease={onDecrease}
                 onMarkAsInCart={onMarkAsInCart}
