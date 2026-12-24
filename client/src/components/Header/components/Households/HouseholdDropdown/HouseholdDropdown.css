@@ -96,13 +96,6 @@
     font-size: 12px;
     font-weight: bold;
 }
-@media (max-width: 899px) {
-    .header > .household-dropdown .dropdown-menu {
-        left: auto;
-        right: 0;
-    }
-}
-
 .household-dropdown .household-chevron {
     flex-shrink: 0;
 }

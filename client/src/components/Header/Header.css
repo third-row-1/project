@@ -11,11 +11,27 @@
     color: var(--color-paper);
 }
 
-.header-nav {
+.header-panel {
+    flex: 1;
+    min-width: 0;
+}
+
+.header-panel,
+.header-nav,
+.header-account {
     display: flex;
-    justify-content: center;
+    align-items: center;
     gap: 4px;
+}
+
+.header-nav {
+    justify-content: center;
     margin-inline: auto;
+}
+
+.header-account {
+    min-width: 0;
+    gap: 8px;
 }
 
 .header-nav a,
@@ -35,8 +51,10 @@
     text-decoration: none;
 }
 
-.header-nav svg {
-    flex-shrink: 0;
+.header :is(.header-nav a, .header-user, .logout-button) .notebook-art {
+    padding: 3px;
+    border-radius: 8px;
+    background-color: var(--color-paper);
 }
 
 .header-nav a.active,
@@ -49,21 +67,21 @@
 .header-user {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
     min-width: 0;
-    font-size: .85rem;
+    font-size: .875rem;
 }
 
 .header-user span {
     max-width: 8rem;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.header > .household-dropdown {
-    max-width: min(200px, 100%);
-    min-width: 0;
+.header-account > .household-dropdown {
+    max-width: min(170px, 100%);
 }
 
 .header-menu-toggle {
@@ -85,31 +103,56 @@
         display: inline-flex;
     }
 
-    .header-nav {
+    .header-panel {
         display: none;
         grid-column: 1 / -1;
-        grid-row: 3;
-        width: 100%;
-        padding-block-start: 6px;
+        grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 10px;
+        padding-block: 8px 2px;
         border-block-start: 1px solid #ffffff55;
     }
 
-    .header-nav[data-open="true"] {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: start;
+    .header-panel[data-open="true"] {
+        display: grid;
     }
 
-    .header > .household-dropdown {
-        grid-column: 1 / -1;
-        justify-self: center;
+    .header-nav,
+    .header-account {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .header-nav {
+        margin: 0;
+        padding-inline-end: 8px;
+        border-inline-end: 1px solid #ffffff55;
+    }
+
+    .header-nav a,
+    .header .logout-button {
+        justify-content: flex-start;
+        padding: 4px 6px;
+        font-size: .875rem;
+        line-height: 1.25;
+        text-align: start;
+    }
+
+    .header-account > .household-dropdown {
+        max-width: 100%;
+    }
+
+    .header-account .dropdown-toggle {
+        width: 100%;
+        gap: 4px;
+        padding-inline: 6px;
+        font-size: .875rem;
     }
 
     .header-user {
-        grid-column: 1 / -1;
-    }
-
-    .header-nav[data-open="false"] ~ .header-user {
-        display: none;
+        min-height: 44px;
+        padding-inline: 6px;
     }
 }
