@@ -86,15 +86,15 @@ const Item = ({
 
   return (
     <div
-      className={`item ${
-        currentStatus === "in_cart" ? "item-in-cart" : ""
-      }`}
+      id={!isAddMode ? `shopping-item-${item._id}` : undefined}
+      className={`item ${currentStatus === "in_cart" ? "item-in-cart" : ""
+        }`}
     >
       <div className="item-main-row">
         <div className="item-product">
           <h3>{item.productName}</h3>
 
-          {!isAddMode &&permissions?.showShoppingActions && (
+          {!isAddMode && permissions?.showShoppingActions && (
             <span className="item-status">
               {statusLabels[currentStatus] || "סטטוס לא ידוע"}
             </span>

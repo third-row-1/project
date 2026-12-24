@@ -41,6 +41,19 @@ const ShoppingList = ({ list, title, embedded = false }) => {
       block: "center"
     });
 
+    element.animate(
+  [
+    { outline: "3px solid transparent" },
+    { outline: "3px solid #e8a52b", offset: 0.2 },
+    { outline: "3px solid #e8a52b", offset: 0.7 },
+    { outline: "3px solid transparent" }
+  ],
+  {
+    duration: 2000,
+    easing: "ease-in-out"
+  }
+);
+
     setScrollTargetId(null);
   }, [scrollTargetId, items]);
 
@@ -134,7 +147,11 @@ const ShoppingList = ({ list, title, embedded = false }) => {
         productId: product
       }
     ]);
+
+    setScrollTargetId(newItem._id);
   };
+
+
 
   //קבלת שם משתמש
   const getUserName = async (_id) => {
