@@ -1,6 +1,8 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const notImplemented = require('../middleware/notImplemented.js');
+const uploadReceipt = require('../middleware/uploadReceipt.middleware.js');
+const { analyzeReceiptHandler } = require('../controllers/receipts.controller.js');
 const auth = require('../middleware/auth.middleware.js');
 const {
   ROLES,
@@ -62,8 +64,6 @@ router.post('/households/:householdId/lists/special', specialListAdmin, postSpec
 router.post('/households/:householdId/smart-list/refresh', auth, requireHouseholdAdmin, notImplemented);
 //-----------------------------------------------------------------------יתכן ונרצה לשלוח למידלוואר של התחברות ושל בדיקה האם הוא חבר במשק הבית וכן שליפת הID של משק הבית
 router.post('/households/:householdId/receipts/analyze', auth, requireHouseholdMember, uploadReceipt, analyzeReceiptHandler);
-router.post('/households/:householdId/receipts/apply', auth, requireHouseholdAdmin, applyReceiptHandler);
-
 router.get('/lists/:listId', auth, listMember, notImplemented);
 router.patch('/lists/:listId', auth, listAdmin, notImplemented);
 router.delete('/lists/:listId', auth, listAdmin, deleteShoppingList);
