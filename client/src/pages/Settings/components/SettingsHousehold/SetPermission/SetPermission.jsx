@@ -1,3 +1,4 @@
+import NotebookDialog from "../../../../../components/NotebookDialog/NotebookDialog";
 import { useState } from "react";
 import { useAuth } from "../../../../../context/AuthContext";
 import { useHousehold } from "../../../../../context/HouseholdContext";
@@ -49,54 +50,17 @@ function SetPermission({ member, onClose, onPermissionChanged }) {
     }
 
     return (
-        <div className="set-permission">
-            <h3>שינוי הרשאת משתמש</h3>
-
+        <NotebookDialog openOnMount title="שינוי הרשאת משתמש"
+            onClose={onClose} onSubmit={isSuccess ? undefined : handleSetPermission}
+            busy={isLoading} error={formError} cancelLabel={isSuccess ? "סגירה" : "ביטול"}
+            confirmLabel="אישור שינוי" pendingLabel="מעדכן הרשאה…">
             {isSuccess ? (
-                <>
-                    <p role="status">
-                        ההרשאה של {member.userName} שונתה בהצלחה: {newRoleLabel}.
-                    </p>
-
-                    <div className="household-modal-actions">
-                        <button type="button" onClick={onClose}>
-                            סגור
-                        </button>
-                    </div>
-                </>
+                <p role="status">ההרשאה של {member.userName} שונתה בהצלחה: {currentRoleLabel}.</p>
             ) : (
-                <>
-                    <p>
-                        ההרשאה הנוכחית של {member.userName}: {currentRoleLabel}.
-                        האם לשנות את ההרשאה ל"{newRoleLabel}"?
-                    </p>
-
-                    {formError && (
-                        <p className="error" role="alert">
-                            {formError}
-                        </p>
-                    )}
-
-                    <div className="household-modal-actions">
-                        <button
-                            type="button"
-                            onClick={handleSetPermission}
-                            disabled={isLoading}
-                        >
-                            {isLoading ? "מעדכן הרשאה..." : "אישור שינוי"}
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            disabled={isLoading}
-                        >
-                            ביטול
-                        </button>
-                    </div>
-                </>
+                <p>ההרשאה הנוכחית של {member.userName}: {currentRoleLabel}.
+                    האם לשנות את ההרשאה ל״{newRoleLabel}״?</p>
             )}
-        </div>
+        </NotebookDialog>
     );
 }
 

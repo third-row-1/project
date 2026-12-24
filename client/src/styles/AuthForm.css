@@ -1,118 +1,91 @@
-/* פריסה משותפת למסכי התחברות והרשמה */
+.auth-header {
+    display: flex;
+    align-items: center;
+    min-height: 58px;
+    padding: 8px clamp(16px, 4vw, 36px);
+    background: var(--color-primary);
+    color: var(--color-paper);
+}
+
 .auth-page {
-    min-height: 100vh;
-    min-height: 100dvh;
-    padding: 24px 16px;
-    display: flex;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     align-items: center;
+    gap: clamp(24px, 6vw, 80px);
+    max-width: 940px;
 }
 
-.auth-page > .login-registration-form-container {
-    width: min(100%, 432px);
-    min-height: 0;
-    margin: 0;
+.auth-content {
+    min-width: 0;
+    width: min(100%, 540px);
+    justify-self: center;
 }
 
-.login-registration-form-container > .notebook-title {
-    margin-bottom: 8px;
-    text-align: center;
+.auth-illustration {
+    width: min(100%, 212px);
+    justify-self: center;
 }
 
-.auth-logo {
-    display: block;
-    width: 84px;
-    height: 76px;
-    object-fit: contain;
-    margin: 0 auto 12px;
+.auth-form {
+    display: grid;
+    gap: 14px;
 }
 
-/* הטופס והשדות */
-.login-register-form {
-    display: flex;
-    flex-direction: column;
+.auth-form > .notebook-primary {
+    margin-block-start: 8px;
 }
 
-.auth-subtitle {
-    margin: 10px 0 24px;
-    text-align: center;
-    font-size: 15px;
-    color: var(--color-muted);
-}
-
-.login-register-form label[for] {
-    margin-top: 16px;
-    margin-bottom: 8px;
-    font-size: 15px;
+.auth-link {
+    justify-self: center;
     font-weight: 700;
-}
-
-.login-register-form input {
-    width: 100%;
-    min-height: 48px;
-    padding: 12px 14px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-small);
-    background-color: var(--color-surface);
-    color: var(--color-text);
-    font-size: 16px;
-}
-
-.login-register-form input::placeholder {
-    color: var(--color-muted);
-    opacity: 1;
-}
-
-.login-register-form input:focus {
-    border-color: var(--color-primary);
-}
-
-/* פעולות וקישורים */
-.login-register-form > a {
-    align-self: flex-end;
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    margin-top: 4px;
-    font-size: 14px;
-}
-
-.login-register-form .full-button {
-    width: 100%;
-    min-height: 48px;
-    margin-top: 20px;
+    text-decoration: underline;
 }
 
 .auth-footer {
-    margin: 22px 0 0;
+    margin-block: 20px 0;
+    padding-block-start: 12px;
+    border-block-start: 1px solid var(--color-rule);
     text-align: center;
-    color: var(--color-muted);
-    font-size: 15px;
 }
 
 .auth-footer a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 100px;
+    background: var(--color-soft);
     font-weight: 700;
 }
 
-/* הודעות שגיאה */
-.login-registration-form-container .error-label {
-    display: block;
-    margin: 6px 0 0;
-    font-size: 13px;
-    color: var(--color-error);
+.auth-actions {
+    display: flex;
+    gap: 8px 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-block-start: 12px;
 }
 
-.login-registration-form-container > .error-label {
-    margin-top: 14px;
-    text-align: center;
+.auth-lead,
+.auth-step {
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
 }
 
-@media (min-width: 600px) {
-    .login-register-form input,
-    .login-register-form .full-button {
-        min-height: 54px;
+.auth-step {
+    margin: 0;
+    font-size: .875rem;
+}
+
+.auth-success {
+    color: var(--color-success);
+}
+
+@media (max-width: 640px) {
+    .auth-page {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .auth-illustration {
+        width: 94px;
+        margin-block: 0 10px;
     }
 }

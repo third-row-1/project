@@ -1,0 +1,84 @@
+import { X } from "lucide-react";
+import NotebookArt from "../Notebook/NotebookArt";
+import { useId, useLayoutEffect, useRef } from "react";
+import "./NotebookDialog.css";
+
+export default function NotebookDialog({
+  dialogRef,
+  openOnMount = false,
+  title,
+  illustration,
+  noValidate = false,
+  cancelLabel = "ביטול",
+  children,
+  error,
+  busy,
+  confirmLabel,
+  pendingLabel,
+  onSubmit,
+  confirmDisabled = false,
+  onClose,
+  focusCancel = false,
+}) {
+  const titleId = useId();
+  const internalRef = useRef(null);
+  const ref = dialogRef ?? internalRef;
+
+  useLayoutEffect(() => {
+    if (openOnMount && ref.current && !ref.current.open) {
+      ref.current.showModal();
+    }
+  }, [openOnMount, ref]);
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (!busy && !confirmDisabled) onSubmit?.(event);
+  }
+
+  return (
+    <dialog
+      ref={ref}
+      className="notebook-dialog"
+      dir="rtl"
+      aria-labelledby={titleId}
+      onClose={onClose}
+      onCancel={(event) => {
+        if (busy) event.preventDefault();
+      }}
+    >
+      <form onSubmit={handleSubmit} aria-busy={busy} noValidate={noValidate}>
+        <h2 id={titleId} className="notebook-title notebook-dialog__title">
+          {illustration && <NotebookArt name={illustration} width={54} height={54} />}
+          {title}
+        </h2>
+
+        <fieldset className="notebook-dialog__body" disabled={busy}>
+          {children}
+          {error && <p className="notebook-dialog__error" role="alert">{error}</p>}
+        </fieldset>
+
+        <div className="notebook-dialog__actions">
+          <button
+            type="button"
+            className="notebook-secondary"
+            disabled={busy}
+            autoFocus={focusCancel}
+            onClick={() => ref.current?.close()}
+          >
+            {cancelLabel}
+          </button>
+
+          {onSubmit && (
+            <button type="submit" className="notebook-primary" disabled={busy || confirmDisabled}>
+              {busy ? pendingLabel : confirmLabel}
+            </button>
+          )}
+        </div>
+        <button type="button" className="notebook-dialog__close" aria-label="סגירת חלון"
+          disabled={busy} onClick={() => ref.current?.close()}>
+          <X size={21} aria-hidden="true" />
+        </button>
+      </form>
+    </dialog>
+  );
+}

@@ -1,14 +1,20 @@
-import logo from '../../assets/nerd-cart-notebook-logo.webp';
+import NotebookArt from '../Notebook/NotebookArt';
+import NotebookBrand from '../Notebook/NotebookBrand';
 import '../../styles/AuthForm.css';
 
-export default function AuthNotebook({ title, children }) {
+export default function AuthNotebook({ title, illustration = 'bag', children }) {
     return (
-        <main className="auth-page">
-            <div className="notebook-page login-registration-form-container">
-                <img className="auth-logo" src={logo} alt="Nerd Cart" />
-                <h1 className="notebook-title">{title}</h1>
-                {children}
-            </div>
-        </main>
+        <>
+            <header className="auth-header"><NotebookBrand /></header>
+            <main className="notebook-page auth-page">
+                <div className="auth-content">
+                    <h1 className="notebook-title">{title}</h1>
+                    {children}
+                </div>
+                <div className="notebook-sticker auth-illustration">
+                    <NotebookArt name={illustration} />
+                </div>
+            </main>
+        </>
     );
 }

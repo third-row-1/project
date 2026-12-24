@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../../../../context/AuthContext";
 import { getAllProducts } from "../../../../services/productsService";
@@ -68,7 +69,10 @@ const AddProductAndSearch = ({
 
   return (
     <div className="search-container">
+      <Search className="shopping-list-search-icon" size={21} aria-hidden="true" />
       <input
+        aria-label="חיפוש מוצר להוספה"
+        className="notebook-input"
         type="text"
         placeholder="הוספת מוצר..."
         value={searchText}

@@ -1,5 +1,15 @@
+import { Apple, CupSoda, Package, ShoppingBasket, Wheat } from "lucide-react";
 import React from "react";
 import Item from "../Item/Item";
+import { getItemStatus, statusOrder } from "../itemStatus";
+
+function categoryIcon(category) {
+  if (/ירק|פירות|פרי/.test(category)) return Apple;
+  if (/משקאות|שתייה|שתיה/.test(category)) return CupSoda;
+  if (/מזווה|בסיס|דגנים|אפייה/.test(category)) return Wheat;
+  if (/חלב|ביצים/.test(category)) return Package;
+  return ShoppingBasket;
+}
 
 const ShoppingListItems = ({
   items,
@@ -42,54 +52,43 @@ const ShoppingListItems = ({
   const sortedCategories = Object.keys(groupedItems).sort((a, b) =>
     a.localeCompare(b, "he")
   );
-  const statusOrder = {
-    approved: 1,
-    system_suggested: 2,
-    user_suggested: 3,
-    in_cart: 4,
-  };
-  const getCurrentStatus = (item) => {
-    return item.statuses?.[item.statuses.length - 1];
-  };
-  console.log(items.map(item => ({
-    name: item.productName,
-    productId: item.productId
-  })));
   return (
     <div className="shopping-list-items">
-      {sortedCategories.map((category) => (
-        <div key={category} className="shopping-list-category">
-          <h3 className="shopping-list-category-title">{category}</h3>
+      {sortedCategories.map((category) => {
+        const Icon = categoryIcon(category);
+        return (
+          <div key={category} className="shopping-list-category">
+            <h2 className="shopping-list-category-title"><span><Icon size={20} aria-hidden="true" />{category}</span></h2>
 
-          {[...groupedItems[category]]
-            .sort((a, b) => {
-              const statusA = getCurrentStatus(a);
-              const statusB = getCurrentStatus(b);
+            {[...groupedItems[category]]
+              .sort((a, b) => {
+                const statusA = getItemStatus(a);
+                const statusB = getItemStatus(b);
 
-              return (
-                (statusOrder[statusA] ?? 99) - (statusOrder[statusB] ?? 99)
-              );
-            })
-            .map((item) => (
-              <Item
-                key={item._id}
-                item={item}
-                permissions={getItemPermissions(item)}
-                getItemPermissions={getItemPermissions}
-                onIncrease={onIncrease}
-                onDecrease={onDecrease}
-                onMarkAsInCart={onMarkAsInCart}
-                onApprove={onApprove}
-                onReturnToSuggestion={onReturnToSuggestion}
-                onUpdateNotes={onUpdateNotes}
-                onDelete={onDelete}
-                onGetName={onGetName}
-                onChangeUnit={onChangeUnit}
-                onChangePackageSize={onChangePackageSize}
-              />
-            ))}
-        </div>
-      ))}
+                return (
+                  (statusOrder[statusA] ?? 99) - (statusOrder[statusB] ?? 99)
+                );
+              })
+              .map((item) => (
+                <Item
+                  key={item._id}
+                  item={item}
+                  permissions={getItemPermissions(item)}
+                  onIncrease={onIncrease}
+                  onDecrease={onDecrease}
+                  onMarkAsInCart={onMarkAsInCart}
+                  onApprove={onApprove}
+                  onReturnToSuggestion={onReturnToSuggestion}
+                  onUpdateNotes={onUpdateNotes}
+                  onDelete={onDelete}
+                  onGetName={onGetName}
+                  onChangeUnit={onChangeUnit}
+                  onChangePackageSize={onChangePackageSize}
+                />
+              ))}
+          </div>
+        );
+      })}
     </div>
   );
 };
