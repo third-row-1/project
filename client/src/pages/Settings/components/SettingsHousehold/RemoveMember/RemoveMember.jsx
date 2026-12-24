@@ -1,3 +1,4 @@
+import NotebookDialog from "../../../../../components/NotebookDialog/NotebookDialog";
 import { useState } from "react";
 import { useAuth } from "../../../../../context/AuthContext";
 import { useHousehold } from "../../../../../context/HouseholdContext";
@@ -43,38 +44,11 @@ function RemoveMember({ member, onClose, onMemberRemoved }) {
     }
 
     return (
-        <div className="remove-member">
-            <h3>הסרת משתמש ממשק הבית</h3>
-
-            <p>
-                האם להסיר את {member.userName} ממשק הבית?
-            </p>
-
-            {formError && (
-                <p className="error" role="alert">
-                    {formError}
-                </p>
-            )}
-
-            <div className="household-modal-actions">
-                <button
-                    type="button"
-                    className="household-remove-button"
-                    onClick={handleRemoveMember}
-                    disabled={isLoading}
-                >
-                    {isLoading ? "מסיר משתמש..." : "הסר משתמש"}
-                </button>
-
-                <button
-                    type="button"
-                    onClick={onClose}
-                    disabled={isLoading}
-                >
-                    ביטול
-                </button>
-            </div>
-        </div>
+        <NotebookDialog openOnMount title="הסרת משתמש ממשק הבית"
+            onClose={onClose} onSubmit={handleRemoveMember} busy={isLoading} error={formError}
+            confirmLabel="הסר משתמש" pendingLabel="מסיר משתמש…">
+            <p>האם להסיר את {member.userName} ממשק הבית?</p>
+        </NotebookDialog>
     );
 }
 

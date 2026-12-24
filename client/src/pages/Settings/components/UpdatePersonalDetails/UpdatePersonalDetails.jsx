@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
-import { UserRound, LockKeyhole, Save } from "lucide-react";
+import { UserRound, Save } from "lucide-react";
 import { useAuth } from "../../../../context/AuthContext";
 import { updateUser, changePassword } from "../../../../services/usersService";
+import NotebookArt from "../../../../components/Notebook/NotebookArt";
+import NotebookField from "../../../../components/Notebook/NotebookField";
 import "./UpdatePersonalDetails.css";
 
 const UpdatePersonalDetails = () => {
@@ -18,10 +20,13 @@ const UpdatePersonalDetails = () => {
   const [newPasswordError, setNewPasswordError] = useState("");
   const [confirmPasswordError, setConfirmPasswordError] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  const [nameStatus, setNameStatus] = useState("");
+  const [passwordStatus, setPasswordStatus] = useState("");
 
   async function handleUpdateName(e) {
     e.preventDefault();
     setNameError("");
+    setNameStatus("");
 
     const trimmedName = userName.trim();
     if (!trimmedName) {
@@ -32,7 +37,7 @@ const UpdatePersonalDetails = () => {
     try {
       await updateUser({ userName: trimmedName }, token);
       updateUserContext({ ...user, userName: trimmedName });
-      alert("הפרטים עודכנו בהצלחה");
+      setNameStatus("הפרטים עודכנו בהצלחה");
     } catch {
       setNameError("אירעה שגיאה בעדכון הפרטים");
     }
@@ -45,6 +50,7 @@ const UpdatePersonalDetails = () => {
     setNewPasswordError("");
     setConfirmPasswordError("");
     setPasswordError("");
+    setPasswordStatus("");
 
     if (!oldPassword) setOldPasswordError("שדה חובה");
     if (!newPassword) setNewPasswordError("שדה חובה");
@@ -63,9 +69,8 @@ const UpdatePersonalDetails = () => {
       setOldPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      alert("הסיסמה עודכנה בהצלחה");
+      setPasswordStatus("הסיסמה עודכנה בהצלחה");
     } catch (error) {
-      alert("אירעה שגיאה בעדכון הסיסמה");
       console.error(error);
 
       const message = error.message?.toLowerCase() ?? "";
@@ -78,110 +83,46 @@ const UpdatePersonalDetails = () => {
   }
 
   return (
-    <div className="notebook-page personal-details-container">
-      <h1 className="notebook-title personal-details-title">
-        עדכון פרטים אישיים
-        <UserRound size={30} aria-hidden="true" />
-      </h1>
-
-      <form className="details-form" onSubmit={handleUpdateName}>
-        <h2>
-          <UserRound size={22} aria-hidden="true" />
-          עדכון שם משתמש
-        </h2>
-
-        <div className="form-field">
-          <label htmlFor="profile-user-name">שם משתמש</label>
-          <input
-            id="profile-user-name"
-            type="text"
-            autoComplete="username"
-            value={userName}
-            onChange={(e) => {
-              setUserName(e.target.value);
-              setNameError("");
-            }}
-            placeholder="הזנת שם משתמש..."
-          />
-          {nameError && <p className="error-message">{nameError}</p>}
-        </div>
-
-        <button className="notebook-primary save-button" type="submit">
-          <Save size={17} aria-hidden="true" />
-          עדכון שם
+    <section className="notebook-page personal-details-container">
+      <h1 className="notebook-title">עדכון פרטים אישיים</h1>
+      <form className="details-form details-name" onSubmit={handleUpdateName}>
+        <NotebookField label="שם משתמש" icon={UserRound} autoComplete="username"
+          value={userName} error={nameError} onChange={(event) => {
+            setUserName(event.target.value);
+            setNameError("");
+            setNameStatus("");
+          }} />
+        <button className="notebook-primary" type="submit">
+          <Save size={17} aria-hidden="true" /> עדכון שם
         </button>
+        {nameStatus && <p className="details-status" role="status">{nameStatus}</p>}
       </form>
 
-      <form className="details-form" onSubmit={handleUpdatePassword}>
-        <h2>
-          <LockKeyhole size={22} aria-hidden="true" />
-          שינוי סיסמה
-        </h2>
-
-        <div className="form-field">
-          <label htmlFor="profile-current-password">סיסמה נוכחית</label>
-          <input
-            id="profile-current-password"
-            type="password"
-            autoComplete="current-password"
-            value={oldPassword}
-            onChange={(e) => {
-              setOldPassword(e.target.value);
-              setOldPasswordError("");
-            }}
-            placeholder="הזנת סיסמה נוכחית..."
-          />
-          {oldPasswordError && (
-            <p className="error-message">{oldPasswordError}</p>
-          )}
-        </div>
-
-        <div className="form-field">
-          <label htmlFor="profile-new-password">סיסמה חדשה</label>
-          <input
-            id="profile-new-password"
-            type="password"
-            autoComplete="new-password"
-            value={newPassword}
-            onChange={(e) => {
-              setNewPassword(e.target.value);
-              setNewPasswordError("");
-            }}
-            placeholder="הזנת סיסמה חדשה..."
-          />
-          {newPasswordError && (
-            <p className="error-message">{newPasswordError}</p>
-          )}
-        </div>
-
-        <div className="form-field">
-          <label htmlFor="profile-confirm-password">אימות סיסמה חדשה</label>
-          <input
-            id="profile-confirm-password"
-            type="password"
-            autoComplete="new-password"
-            value={confirmPassword}
-            onChange={(e) => {
-              setConfirmPassword(e.target.value);
-              setConfirmPasswordError("");
-            }}
-            placeholder="הזנת סיסמה נוספת..."
-          />
-          {confirmPasswordError && (
-            <p className="error-message">{confirmPasswordError}</p>
-          )}
-        </div>
-
-        {passwordError && <p className="error-message">{passwordError}</p>}
-
-        <button className="notebook-primary save-button" type="submit">
-          <Save size={17} aria-hidden="true" />
-          עדכון סיסמה
+      <form className="details-form details-password" onSubmit={handleUpdatePassword}>
+        <h2><NotebookArt name="key" width={33} height={33} /> שינוי סיסמה</h2>
+        <NotebookField label="סיסמה נוכחית" type="password" autoComplete="current-password"
+          value={oldPassword} error={oldPasswordError} onChange={(event) => {
+            setOldPassword(event.target.value);
+            setOldPasswordError("");
+          }} />
+        <NotebookField label="סיסמה חדשה" type="password" autoComplete="new-password"
+          value={newPassword} error={newPasswordError} onChange={(event) => {
+            setNewPassword(event.target.value);
+            setNewPasswordError("");
+          }} />
+        <NotebookField label="אימות סיסמה חדשה" type="password" autoComplete="new-password"
+          value={confirmPassword} error={confirmPasswordError} onChange={(event) => {
+            setConfirmPassword(event.target.value);
+            setConfirmPasswordError("");
+          }} />
+        {passwordError && <p className="notebook-error" role="alert">{passwordError}</p>}
+        {passwordStatus && <p className="details-status" role="status">{passwordStatus}</p>}
+        <button className="notebook-primary" type="submit">
+          <Save size={17} aria-hidden="true" /> עדכון סיסמה
         </button>
-
-        <NavLink to="/forgotPassword">שכחתי סיסמה</NavLink>
+        <NavLink className="details-recovery-link" to="/forgot-password">שכחתי סיסמה</NavLink>
       </form>
-    </div>
+    </section>
   );
 };
 

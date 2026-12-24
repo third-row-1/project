@@ -1,6 +1,7 @@
 
-import React, { useState, useEffect } from "react";
-import "./AddProductToDB.css";
+import { useState, useEffect } from "react";
+import NotebookDialog from "../../../../NotebookDialog/NotebookDialog";
+import NotebookField from "../../../../Notebook/NotebookField";
 import {
   getProductCategories,
   getProductUnits,
@@ -22,7 +23,7 @@ const AddProductToDB = ({ onClose }) => {
   const [unitType, setUnitType] = useState("");
 
   const [isSaving, setIsSaving] = useState(false);
-const [error, setError] = useState("");
+  const [error, setError] = useState("");
   useEffect(() => {
     async function fetchOptions() {
       try {
@@ -35,6 +36,7 @@ const [error, setError] = useState("");
         setUnitTypes(unitsData);
       } catch (error) {
         console.error("Failed to fetch product options:", error);
+        setError("לא ניתן לטעון קטגוריות ויחידות מידה");
       }
     }
 
@@ -43,8 +45,12 @@ const [error, setError] = useState("");
     }
   }, [token]);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
+    if (isSaving) return;
+    if (!productName.trim()) {
+      setError("יש להזין שם מוצר");
+      return;
+    }
   
     setIsSaving(true);
     setError("");
@@ -63,9 +69,7 @@ const [error, setError] = useState("");
     };
   
     try {
-      const response = await createProduct(newProduct, token);
-  
-      console.log("המוצר נשמר בהצלחה:", response);
+      await createProduct(newProduct, token);
   
       onClose();
   
@@ -83,81 +87,28 @@ const [error, setError] = useState("");
   };
 
   return (
-    <div className="add-product-overlay">
-      <div className="add-product-popup">
-        <button type="button" onClick={onClose}>
-          סגירה
-        </button>
-
-        <h2>יצירת מוצר חדש</h2>
-
-        <form onSubmit={handleSubmit}>
-          <div>
-            <input
-              type="text"
-              placeholder="הכנס שם מוצר"
-              value={productName}
-              onChange={(e) => setProductName(e.target.value)}
-              required
-            />
-          </div>
-
-          <br />
-
-          <div>
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              required
-            >
-              <option value="" disabled>
-                בחרי קטגוריה
-              </option>
-
-              {categories.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <br />
-
-          <div>
-            <select
-              value={unitType}
-              onChange={(e) => setUnitType(e.target.value)}
-              required
-            >
-              <option value="" disabled>
-                בחרי יחידת מידה
-              </option>
-
-              {unitTypes.map((unit) => (
-                <option key={unit} value={unit}>
-                  {unit}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <br />
-
-          <div className="submit-container">
-  <button type="submit" disabled={isSaving}>
-    {isSaving ? "שומרת..." : "יצירת המוצר"}
-  </button>
-
-  {error && (
-    <span className="error-message">
-      {error}
-    </span>
-  )}
-</div>
-        </form>
-      </div>
-    </div>
+    <NotebookDialog openOnMount title="יצירת מוצר חדש" illustration="bag"
+      onClose={onClose} onSubmit={handleSubmit} busy={isSaving} error={error}
+      confirmLabel="יצירת המוצר" pendingLabel="שומרת…">
+      <NotebookField label="שם מוצר" value={productName}
+        onChange={(event) => setProductName(event.target.value)} required />
+      <label className="notebook-field">
+        קטגוריה
+        <select className="notebook-input" value={category}
+          onChange={(event) => setCategory(event.target.value)} required>
+          <option value="" disabled>בחירת קטגוריה</option>
+          {categories.map((option) => <option key={option}>{option}</option>)}
+        </select>
+      </label>
+      <label className="notebook-field">
+        יחידת מידה
+        <select className="notebook-input" value={unitType}
+          onChange={(event) => setUnitType(event.target.value)} required>
+          <option value="" disabled>בחירת יחידת מידה</option>
+          {unitTypes.map((option) => <option key={option}>{option}</option>)}
+        </select>
+      </label>
+    </NotebookDialog>
   );
 };
 

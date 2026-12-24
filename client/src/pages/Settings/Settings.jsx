@@ -1,23 +1,25 @@
-import { House, Pencil } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import NotebookArt from '../../components/Notebook/NotebookArt';
 import './Settings.css';
+
+const settings = [
+    { to: '/settings-household', label: 'הגדרות משק בית', illustration: 'house' },
+    { to: '/update-personal-details', label: 'עדכון פרטים אישיים', illustration: 'pencil', tone: 'warm' },
+];
 
 export default function Settings() {
     return (
-        <div className="notebook-page">
+        <section className="notebook-page">
             <h1 className="notebook-title">הגדרות</h1>
-
-            <div className="settings-links">
-                <Link className="settings-link" to="/settings-household">
-                    <House size={24} aria-hidden="true" />
-                    <span>הגדרות משק בית</span>
-                </Link>
-
-                <Link className="settings-link" to="/update-personal-details">
-                    <Pencil size={24} aria-hidden="true" />
-                    <span>עדכון פרטים אישיים</span>
-                </Link>
+            <div className="notebook-card-grid">
+                {settings.map(({ to, label, illustration, tone }) => (
+                    <Link key={to} className="notebook-card settings-link" data-tone={tone} to={to}>
+                        <NotebookArt name={illustration} width={58} height={58} />
+                        <span>{label}<ChevronLeft size={19} aria-hidden="true" /></span>
+                    </Link>
+                ))}
             </div>
-        </div>
+        </section>
     );
 }

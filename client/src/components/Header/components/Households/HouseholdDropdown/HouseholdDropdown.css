@@ -96,3 +96,16 @@
     font-size: 12px;
     font-weight: bold;
 }
+.household-dropdown .household-chevron {
+    flex-shrink: 0;
+}
+
+.household-dropdown [aria-expanded="true"] .household-chevron {
+    transform: rotate(180deg);
+}
+
+.household-dropdown :is(.dropdown-item.invitation, .create-household-button) {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}

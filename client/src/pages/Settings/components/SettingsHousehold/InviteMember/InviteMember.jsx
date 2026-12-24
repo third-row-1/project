@@ -1,3 +1,5 @@
+import NotebookField from "../../../../../components/Notebook/NotebookField";
+import NotebookDialog from "../../../../../components/NotebookDialog/NotebookDialog";
 import { useState } from "react";
 import { useAuth } from "../../../../../context/AuthContext";
 import { useHousehold } from "../../../../../context/HouseholdContext";
@@ -14,8 +16,7 @@ function InviteMember({ onClose, onInvited }) {
     const [formError, setFormError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
 
-    async function handleInvite(e) {
-        e.preventDefault();
+    async function handleInvite() {
 
         if (isLoading) return;
 
@@ -75,57 +76,17 @@ function InviteMember({ onClose, onInvited }) {
     }
 
     return (
-        <div className="invite-member">
-            <h3>הזמנת חבר חדש למשק הבית</h3>
-
-            <form onSubmit={handleInvite} noValidate>
-                <label htmlFor="inviteEmail">כתובת מייל</label>
-
-                <input
-                    id="inviteEmail"
-                    type="email"
-                    placeholder="הכנס מייל להזמנה"
-                    value={email}
-                    onChange={(e) => {
-                        setEmail(e.target.value);
-                        setEmailError("");
-                        setFormError("");
-                    }}
-                    disabled={isLoading}
-                    required
-                    aria-invalid={!!emailError}
-                    aria-describedby={
-                        emailError ? "inviteEmailError" : undefined
-                    }
-                />
-
-                {emailError && (
-                    <p id="inviteEmailError" className="error" role="alert">
-                        {emailError}
-                    </p>
-                )}
-
-                {formError && (
-                    <p className="error" role="alert">
-                        {formError}
-                    </p>
-                )}
-
-                <div className="household-modal-actions">
-                    <button type="submit" disabled={isLoading}>
-                        {isLoading ? "שולח הזמנה..." : "שלח הזמנה"}
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        disabled={isLoading}
-                    >
-                        ביטול
-                    </button>
-                </div>
-            </form>
-        </div>
+        <NotebookDialog openOnMount noValidate title="הזמנת חבר חדש" illustration="mail"
+            onClose={onClose} onSubmit={handleInvite} busy={isLoading} error={formError}
+            confirmLabel="שליחת הזמנה" pendingLabel="שולח הזמנה…">
+            <NotebookField label="כתובת מייל" type="email" dir="ltr"
+                error={emailError} value={email} autoComplete="email"
+                onChange={(event) => {
+                    setEmail(event.target.value);
+                    setEmailError("");
+                    setFormError("");
+                }} />
+        </NotebookDialog>
     );
 }
 

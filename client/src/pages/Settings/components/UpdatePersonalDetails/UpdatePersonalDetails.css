@@ -1,63 +1,58 @@
 .personal-details-container {
     display: grid;
-    justify-items: start;
-    gap: 16px;
+    gap: 18px;
 }
 
-.personal-details-title,
-.details-form h2 {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+.personal-details-container > .notebook-title {
+    margin: 0;
 }
 
 .details-form {
     display: grid;
-    gap: 14px;
-    width: min(100%, 520px);
-    padding: clamp(16px, 3vw, 24px);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface);
-    box-shadow: var(--shadow-card);
+    gap: 12px;
+    align-items: end;
 }
 
-.details-form h2 {
+.details-name {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.details-name .details-status {
+    grid-column: 1 / -1;
+}
+
+.details-password {
+    padding: clamp(12px, 3vw, 24px);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: repeating-linear-gradient(var(--color-paper) 0 25px, #eae5d5 25px 26px);
+}
+
+.details-password > * {
+    width: min(100%, 540px);
+    justify-self: center;
+}
+
+.details-password h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     margin: 0;
     color: var(--color-primary);
 }
 
-.details-form .form-field {
-    display: grid;
-    gap: 6px;
-}
-
-.details-form label {
-    color: var(--color-muted);
-    font-weight: 600;
-}
-
-.details-form input {
-    width: 100%;
-    min-height: 44px;
-    padding: 10px 12px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-small);
-    background-color: var(--color-surface);
-    color: var(--color-text);
-}
-
-.details-form .save-button {
-    justify-self: start;
-}
-
-.details-form .error-message {
+.details-status {
     margin: 0;
-    color: var(--color-error);
+    color: var(--color-success);
 }
 
-@media (max-width: 550px) {
-    .details-form .save-button {
-        width: 100%;
+.details-recovery-link {
+    text-align: center;
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .details-name {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
