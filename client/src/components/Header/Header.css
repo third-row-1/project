@@ -63,7 +63,7 @@
 .header :is(.header-nav a, .logout-button) .notebook-art {
     padding: 3px;
     border-radius: 8px;
-    background-color: #fff0e7;
+    background-color: var(--color-paper);
 }
 
 .header-nav a.active,
