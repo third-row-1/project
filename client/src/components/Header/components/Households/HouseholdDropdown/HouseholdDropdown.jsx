@@ -1,3 +1,5 @@
+import { ChevronDown, Plus } from "lucide-react";
+import NotebookArt from "../../../../Notebook/NotebookArt";
 import { useState, useEffect, useRef, useCallback } from "react";
 import "./HouseholdDropdown.css";
 import { useHousehold } from "../../../../../context/HouseholdContext";
@@ -19,7 +21,7 @@ const HouseholdDropdown = () => {
     const [selectedInvitation, setSelectedInvitation] = useState(null);
 
     const { selectedHousehold, setSelectedHousehold } = useHousehold();
-    const { user, token } = useAuth();
+    const { token } = useAuth();
 
     const lastFetchTime = useRef(0);
 
@@ -115,6 +117,7 @@ const HouseholdDropdown = () => {
                 onClick={handleToggleDropdown}
                 aria-expanded={isOpen}
             >
+                <NotebookArt name="house" width={23} height={23} />
                 <span className="dropdown-label">
                     {selectedHousehold ? selectedHousehold.name : "משקי בית"}
                 </span>
@@ -129,7 +132,7 @@ const HouseholdDropdown = () => {
                     </span>
                 )}
 
-                <span>{isOpen ? "▴" : "▾"}</span>
+                <ChevronDown className="household-chevron" size={16} aria-hidden="true" />
             </button>
 
             {isOpen && (
@@ -153,7 +156,7 @@ const HouseholdDropdown = () => {
                             key={invitation.householdId}
                             onClick={() => handleSelectInvitation(invitation)}
                         >
-                            {invitation.name} ❗
+                            <NotebookArt name="mail" width={24} height={24} />{invitation.name}
                         </button>
                     ))}
 
@@ -162,7 +165,7 @@ const HouseholdDropdown = () => {
                         className="create-household-button"
                         onClick={handleOpenCreateHousehold}
                     >
-                        + יצירת משק בית
+                        <Plus size={18} aria-hidden="true" /> יצירת משק בית
                     </button>
 
                 </div>

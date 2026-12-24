@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { CalendarDays, ChevronLeft, Heart, Plus, ShoppingBasket, Trash2 } from "lucide-react";
+import { ChevronLeft, Plus, Trash2 } from "lucide-react";
 import "./SavedLists.css";
 import { useAuth } from "../../context/AuthContext";
 import { useHousehold } from "../../context/HouseholdContext";
+import NotebookArt from "../../components/Notebook/NotebookArt";
 import NotebookDialog from "../../components/NotebookDialog/NotebookDialog";
 import {
   createSpecialList,
@@ -12,9 +13,9 @@ import {
 } from "../../services/shoppingListService";
 
 const listSections = [
-  { type: "current_week", title: "השבוע הנוכחי", icon: ShoppingBasket, path: "/current-shopping-list" },
-  { type: "previous_week", title: "שבועות קודמים", icon: CalendarDays, path: "/previous-shopping-list", tone: "warm" },
-  { type: "special", title: "רשימות מיוחדות", icon: Heart, path: "/special-shopping-list", tone: "warm" },
+  { type: "current_week", title: "השבוע הנוכחי", illustration: "produce", path: "/current-shopping-list" },
+  { type: "previous_week", title: "שבועות קודמים", illustration: "calendar", path: "/previous-shopping-list", tone: "warm" },
+  { type: "special", title: "רשימות מיוחדות", illustration: "heart", path: "/special-shopping-list", tone: "warm" },
 ];
 
 function HouseholdLists({ householdId, isAdmin }) {
@@ -129,10 +130,12 @@ function HouseholdLists({ householdId, isAdmin }) {
   return (
     <>
       <div className="notebook-card-grid saved-lists-grid">
-        {sections.map(({ type, title, icon: Icon, path, tone, lists }) => (
+        {sections.map(({ type, title, illustration, path, tone, lists }) => (
           <section key={type} className="notebook-card" data-list-type={type} data-tone={tone}>
             <header className="saved-list-card-header">
-              <h2 className="notebook-card-title"><Icon size={24} aria-hidden="true" />{title}</h2>
+              <h2 className="notebook-card-title">
+                <NotebookArt name={illustration} width={34} height={34} />{title}
+              </h2>
               {type === "special" && isAdmin && (
                 <button type="button" className="notebook-primary saved-list-add" onClick={openCreateDialog}>
                   <Plus size={20} aria-hidden="true" /> הוספת רשימה חדשה
@@ -163,6 +166,7 @@ function HouseholdLists({ householdId, isAdmin }) {
       <NotebookDialog
         dialogRef={createDialogRef}
         title="הוספת רשימה חדשה"
+        illustration="heart"
         error={createError}
         busy={isCreating}
         confirmLabel="הוספה"

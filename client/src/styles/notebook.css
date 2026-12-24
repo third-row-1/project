@@ -237,3 +237,36 @@
         background-size: 12px 24px;
     }
 }
+
+.notebook-art {
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+svg.lucide {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+svg.lucide:not([stroke-width="2.6"]) {
+    stroke-width: 2.25;
+}
+
+:is(.notebook-page, .notebook-dialog) :where(svg.lucide) {
+    filter: drop-shadow(0 1px 0 var(--color-rule));
+}
+
+:is(.notebook-primary, .header-nav) :where(svg.lucide) {
+    filter: none;
+}
+
+@keyframes notebook-icon-pop {
+    50% { scale: 1.12; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :is(a, button):not(:disabled):is(:hover, :focus-visible) :is(.notebook-art, svg.lucide),
+    :is(.notebook-card-title, .shopping-list-category-title, .item-status-group):hover .notebook-art {
+        animation: notebook-icon-pop 240ms ease-out;
+    }
+}

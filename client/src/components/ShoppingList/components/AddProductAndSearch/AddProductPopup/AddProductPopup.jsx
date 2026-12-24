@@ -1,3 +1,4 @@
+import categoryIllustration from "../../categoryIllustration";
 import { useState } from "react";
 import Item from "../../Item/Item";
 import NotebookDialog from "../../../../NotebookDialog/NotebookDialog";
@@ -69,7 +70,7 @@ function AddProductPopup({ product, onClose, onConfirm }) {
         <NotebookDialog
             openOnMount
             title={product.productName || product.Name || "הוספת מוצר"}
-            illustration="bag"
+            illustration={categoryIllustration(product.category)}
             busy={isAdding}
             error={addError}
             confirmLabel="הוספה לרשימה"
