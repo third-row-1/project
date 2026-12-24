@@ -9,6 +9,7 @@ const { saveCheckoutHistory } = require('../services/checkout.service.js');
 
 const express = require('express');
 const notImplemented = require('../middleware/notImplemented.js');
+const { checkoutHistory } = require('../controllers/checkout.controller.js');
 
 const router = express.Router();
 
@@ -19,7 +20,12 @@ const checkoutAdmin = requireHouseholdRole([ROLES.ADMIN], async (req) => {
     throw new AppError('Invalid list ID.', 400, 'INVALID_LIST_ID');
   }
 
-  const list = await ShoppingList.findById(listId).select('householdId').lean();
+  const list = await ShoppingList.findOne({
+    _id: listId,
+    householdId: req.params.householdId,
+  })
+    .select('householdId')
+    .lean();
 
   if (!list) {
     throw new AppError('Shopping list not found.', 404, 'LIST_NOT_FOUND');
@@ -29,18 +35,7 @@ const checkoutAdmin = requireHouseholdRole([ROLES.ADMIN], async (req) => {
 });
 
 router.post('/households/:householdId/smart-list/refresh', notImplemented);
-router.post('/lists/:listId/checkout', checkoutAdmin, async (req, res, next) => {
-  try {
-    const result = await saveCheckoutHistory({
-      listId: req.params.listId,
-      householdId: req.householdId,
-    });
-
-    return res.status(200).json(result);
-  } catch (error) {
-    return next(error);
-  }
-});
+router.post('/households/:householdId/lists/:listId/checkout', checkoutAdmin, checkoutHistory);
 
 module.exports = router;
 

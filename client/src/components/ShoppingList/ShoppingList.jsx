@@ -11,21 +11,38 @@ import "./ShoppingList.css";
 import { getPermissions } from "./components/getPermissions/getPermissions";
 import { useHousehold } from "../../context/HouseholdContext";
 import { getUserByID } from "../../services/usersService";
-// ספרייה לאייקונים
-import { ShoppingCart } from "lucide-react"; 
-const ShoppingList = ({ list }) => {
+import { checkout } from "../../services/checkoutService";
+
+const ShoppingList = ({ list, title, embedded = false }) => {
   const { token, user } = useAuth();
   const { selectedHousehold } = useHousehold();
   const listId = list._id;
-
   const role = selectedHousehold?.role;
-
+  const [isLoading, setIsLoading] = useState(false);
   const permissions = getPermissions(list.type, role);
   const getItemPermissions = (item) => {
     return getPermissions(list.type, role, item, user?._id);
   };
   const [items, setItems] = useState(list.items);
   const [updateError, setUpdateError] = useState("");
+  async function checkoutList() {
+    if (isLoading) return;
+    try {
+                setIsLoading(true);
+
+      const result = await checkout(selectedHousehold.householdId, listId, token)
+      setItems((prevItems) =>
+        prevItems.filter(
+          (item) => item.statuses.at(-1) !== "in_cart"
+        )
+      );
+    } catch (error) {
+      console.error("Failed to checkout shopping list:", error);
+      setUpdateError("לא ניתן לסיים את הקנייה");
+    }finally {
+    setIsLoading(false);
+  }
+  }
   // עדכון במסד נתונים
   const saveUpdateItem = async (itemId, data) => {
     try {
@@ -223,11 +240,9 @@ const ShoppingList = ({ list }) => {
   };
 
   return (
-    <div className="shoopping-list">
- <h1>
-  <ShoppingCart className="shopping-cart-icon" />
-   רשימת הקניות 
-</h1>
+   <div className={embedded ? "shoopping-list" : "notebook-page shoopping-list"}>
+     {title && <h1 className="notebook-title">{title}</h1>}
+
 
       {permissions.canRequestProduct && (
         <AddProductAndSearch onAddProduct={addItem} />
@@ -250,7 +265,7 @@ const ShoppingList = ({ list }) => {
       />
 
       {permissions.canFinishCheckout && (
-        <button type="button">
+        <button type="button" onClick={checkoutList}>
           סיימתי קניות
         </button>
       )}

@@ -5,7 +5,7 @@ import { getHouseholdById } from "../../../../services/householdService";
 import "./SettingsHousehold.css";
 
 import InviteMember from "./InviteMember/InviteMember";
-import LeaveHousehold from "./leaveHousehold/leaveHousehold";
+import LeaveHousehold from "./LeaveHousehold/LeaveHousehold";
 import RemoveMember from "./RemoveMember/RemoveMember";
 import SetPermission from "./SetPermission/SetPermission";
 
@@ -128,8 +128,9 @@ function SettingsHousehold() {
   }
 
   return (
-    <section className="settings-household" dir="rtl">
-      <h2>{selectedHousehold.name}</h2>
+      <section className="notebook-page settings-household" dir="rtl">
+        <h1 className="notebook-title">הגדרות משק בית</h1>
+        <h2>{selectedHousehold.name}</h2>
 
       <h3>חברי משק הבית</h3>
 
@@ -210,9 +211,9 @@ function SettingsHousehold() {
       )}
 
       {isAdmin && (
-        <button
+               <button
           type="button"
-          className="household-invite-button"
+          className="household-invite-button notebook-primary"
           onClick={handleInviteMember}
         >
           + הזמנת חבר חדש

@@ -41,9 +41,14 @@ export function deleteList(listId, token) {
 export function createSpecialList(householdId, name, token) {
     return post(`/households/${householdId}/lists/special`, { name }, token);
 }
-// export function refreshSmartList(householdId) {
-//     return post(`/households/${householdId}/smart-list/refresh`);
-// }
+
+export function refreshSmartList(householdId, token) {
+    return post(
+        `/households/${householdId}/smart-list/refresh`,
+        {},
+        token
+    );
+}
 
 // export function checkoutList(listId) {
 //     return post(`/lists/${listId}/checkout`);

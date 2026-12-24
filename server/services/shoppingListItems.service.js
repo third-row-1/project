@@ -55,18 +55,18 @@ async function addItemToList({
   }
 
   const existingItem = await ShoppingList.exists({
-  _id: list._id,
-  householdId: list.householdId,
-  "items.productId": productId,
-});
+    _id: list._id,
+    householdId: list.householdId,
+    "items.productId": productId,
+  });
 
-if (existingItem) {
-  throw new AppError( "Product already exists in the shopping list.", 409, "PRODUCT_ALREADY_EXISTS" );
-}
+  if (existingItem) {
+    throw new AppError("Product already exists in the shopping list.", 409, "PRODUCT_ALREADY_EXISTS");
+  }
 
   const selectedUnit = product.unit.find(
     (option) => option.name === unit
-);
+  );
 
   if (!selectedUnit) {
     throw new AppError(
@@ -92,13 +92,34 @@ if (existingItem) {
   };
 
   const result = await ShoppingList.updateOne(
-    { _id: list._id, householdId: list.householdId },
+    {
+      _id: list._id,
+      householdId: list.householdId,
+      "items.productId": { $ne: productId }
+    },
     { $push: { items: item } },
     { runValidators: true }
   );
 
   if (result.matchedCount === 0) {
-    throw new AppError("Shopping list not found.", 404, "LIST_NOT_FOUND");
+    const listExists = await ShoppingList.exists({
+      _id: list._id,
+      householdId: list.householdId
+    });
+
+    if (!listExists) {
+      throw new AppError(
+        "Shopping list not found.",
+        404,
+        "LIST_NOT_FOUND"
+      );
+    }
+
+    throw new AppError(
+      "Product already exists in the shopping list.",
+      409,
+      "PRODUCT_ALREADY_EXISTS"
+    );
   }
 
   return item;
@@ -146,7 +167,7 @@ async function updateShoppingListItem({
     householdId,
     type: { $in: ['current_week', 'special'] },
     items: { $elemMatch: itemFilter },
-};
+  };
 
   const editableList = await ShoppingList.findOne(editFilter)
     .select({ items: { $elemMatch: itemFilter } })
@@ -231,11 +252,11 @@ async function updateShoppingListItem({
   // עדכון היסטוריית סטטוסים
   if (changes.statuses !== undefined) {
     if (membership.role !== 'admin') {
-        throw new AppError(
-            'Only admins can change item statuses.',
-            403,
-            'INSUFFICIENT_ROLE'
-        );
+      throw new AppError(
+        'Only admins can change item statuses.',
+        403,
+        'INSUFFICIENT_ROLE'
+      );
     }
 
 
@@ -250,63 +271,63 @@ async function updateShoppingListItem({
 
     // אישור הצעה
     if (
-        ['user_suggested', 'system_suggested'].includes(currentStatus) &&
-        requestedStatus === 'approved'
+      ['user_suggested', 'system_suggested'].includes(currentStatus) &&
+      requestedStatus === 'approved'
     ) {
-        expectedStatuses = [...statuses, 'approved'];
-        fieldsToSet['items.$.approver'] = userId;
+      expectedStatuses = [...statuses, 'approved'];
+      fieldsToSet['items.$.approver'] = userId;
     }
 
 
     // הוספה לעגלה
     else if (
-        currentStatus === 'approved' &&
-        requestedStatus === 'in_cart'
+      currentStatus === 'approved' &&
+      requestedStatus === 'in_cart'
     ) {
-        expectedStatuses = [...statuses, 'in_cart'];
+      expectedStatuses = [...statuses, 'in_cart'];
     }
 
 
     // הוצאה מהעגלה
     else if (
-        currentStatus === 'in_cart' &&
-        previousStatus === 'approved' &&
-        requestedStatus === 'approved'
+      currentStatus === 'in_cart' &&
+      previousStatus === 'approved' &&
+      requestedStatus === 'approved'
     ) {
-        expectedStatuses = statuses.slice(0, -1);
+      expectedStatuses = statuses.slice(0, -1);
     }
 
 
     // החזרה למצב הצעה
     else if (
-        currentStatus === 'approved' &&
-        ['user_suggested', 'system_suggested'].includes(previousStatus) &&
-        requestedStatus === previousStatus
+      currentStatus === 'approved' &&
+      ['user_suggested', 'system_suggested'].includes(previousStatus) &&
+      requestedStatus === previousStatus
     ) {
-        expectedStatuses = statuses.slice(0, -1);
-        fieldsToSet['items.$.approver'] = null;
+      expectedStatuses = statuses.slice(0, -1);
+      fieldsToSet['items.$.approver'] = null;
     }
 
 
     // בדיקה שהמערך שנשלח מהלקוח אכן תקין
     if (
-        !expectedStatuses ||
-        expectedStatuses.length !== changes.statuses.length ||
-        !expectedStatuses.every(
-            (status, index) => status === changes.statuses[index]
-        )
+      !expectedStatuses ||
+      expectedStatuses.length !== changes.statuses.length ||
+      !expectedStatuses.every(
+        (status, index) => status === changes.statuses[index]
+      )
     ) {
-        throw new AppError(
-            'Invalid status transition.',
-            409,
-            'INVALID_STATUS_TRANSITION'
-        );
+      throw new AppError(
+        'Invalid status transition.',
+        409,
+        'INVALID_STATUS_TRANSITION'
+      );
     }
 
 
     editFilter.items.$elemMatch.statuses = statuses;
     fieldsToSet['items.$.statuses'] = expectedStatuses;
-}
+  }
 
   if (Object.keys(fieldsToSet).length === 0) {
     throw new AppError("No fields to update.", 400, "EMPTY_ITEM_UPDATE");
@@ -395,7 +416,7 @@ async function setShoppingListItemInCart({
     _id: listId,
     householdId,
     type: { $in: ['current_week', 'special'] },
-};
+  };
   const list = await ShoppingList.findOne({
     ...listFilter,
     items: { $elemMatch: visibleItem },
