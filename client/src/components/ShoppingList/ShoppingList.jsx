@@ -17,7 +17,7 @@ const ShoppingList = ({ list }) => {
   const { token, user } = useAuth();
   const { selectedHousehold } = useHousehold();
   const listId = list._id;
-
+  const isSpecialList = list.type === "special";
   const role = selectedHousehold?.role;
 
   const permissions = getPermissions(list.type, role);
@@ -243,6 +243,7 @@ const ShoppingList = ({ list }) => {
         onGetName={getUserName}
         onChangeUnit={changeUnit}
         onChangePackageSize={changePackageSize}
+        listType={list.type}
       />
 
       {permissions.canFinishCheckout && (

@@ -15,7 +15,8 @@ const ShoppingListItems = ({
     onDelete,
     onGetName,
     onChangeUnit,
-    onChangePackageSize
+    onChangePackageSize,
+    listType
 }) => {
     if (!items || items.length === 0) {
         return (
@@ -70,6 +71,7 @@ const ShoppingListItems = ({
                             onGetName={onGetName}
                             onChangeUnit={onChangeUnit}
                             onChangePackageSize={onChangePackageSize}
+                            listType={listType}
                         />
                     ))}
 

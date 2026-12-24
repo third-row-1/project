@@ -18,6 +18,7 @@ const Item = ({
   onGetName,
   onChangeUnit,
   onChangePackageSize,
+  listType,
 }) => {
   const isAddMode = mode === "add";
 
@@ -47,6 +48,7 @@ const Item = ({
   const [approverName, setApproverName] = useState("");
   const [draftNotes, setDraftNotes] = useState(item.notes || "");
 
+  const isSpecialList = listType === "special";
   // עדכון הערות כאשר המוצר משתנה
   useEffect(() => {
     setDraftNotes(item.notes || "");
@@ -101,7 +103,7 @@ const Item = ({
           )}
         </div>
 
-        {!isAddMode && (
+        {!isAddMode &&  !isSpecialList &&(
           <div className="item-actions">
             {permissions?.canApproveProduct &&
               (currentStatus === "system_suggested" ||
