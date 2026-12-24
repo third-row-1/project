@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { register } from '../../services/authService';
 import { useAuth } from '../../context/AuthContext';
-import '../../styles/AuthForm.css';
+import AuthNotebook from '../../components/AuthNotebook/AuthNotebook';
 import logo from '../../assets/nerd-cart-notebook-logo.webp';
 
 function Registration() {
@@ -110,68 +110,50 @@ function Registration() {
         }
     };
 
-    return (
-        <main className="auth-page">
-            <div className="login-registration-form-container">
-                <form onSubmit={handleRegistration} className="login-register-form" noValidate>
-                    <img className="auth-logo" src={logo} alt="Nerd Cart" />
-                    <h2>יצירת חשבון</h2>
-                    <p className="auth-subtitle">הרשמה לעוזר הקניות שלך</p>
-                    <label htmlFor="fullName">שם מלא</label>
-                    <input
-                        id="fullName"
-                        type="text"
-                        placeholder="שם מלא"
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                    />
-                    {fullNameError && <label className="error-label">{fullNameError}</label>}
-                    <label htmlFor="email">כתובת מייל</label>
-                    <input
-                        id="email"
-                        type="email"
-                        dir="ltr"
-                        placeholder="name@example.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                    />
-                    {emailError && <label className="error-label">{emailError}</label>}
-                    <label htmlFor="password">סיסמא</label>
-                    <input
-                        id="password"
-                        type="password"
-                        placeholder="סיסמה"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                    />
-                    {passwordError && <label className="error-label">{passwordError}</label>}
+        return (
+        <AuthNotebook title="התחברות">
+            <form onSubmit={handleLogin} className="login-register-form" noValidate>
+                <p className="auth-subtitle">התחברות לרשימת הקניות שלך</p>
 
-                    <label htmlFor="passwordVerify">אימות סיסמה</label>
-                    <input
-                        id="passwordVerify"
-                        type="password"
-                        placeholder="אימות סיסמה"
-                        value={passwordVerify}
-                        onChange={(e) => setPasswordVerify(e.target.value)}
-                    />
-                    {passwordVerifyError && <label className="error-label">{passwordVerifyError}</label>}
+                <label htmlFor="email">כתובת מייל</label>
+                <input
+                    id="email"
+                    type="email"
+                    dir="ltr"
+                    placeholder="name@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                />
+                {emailError && <label className="error-label">{emailError}</label>}
 
-                    <button type="submit" className="full-button" disabled={isLoading}>
-                        {isLoading ? 'יוצר חשבון...' : 'יצירת חשבון'}
-                    </button>
+                <label htmlFor="password">סיסמה</label>
+                <input
+                    id="password"
+                    type="password"
+                    placeholder="סיסמה"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                />
+                {passwordError && <label className="error-label">{passwordError}</label>}
 
-                </form>
+                <NavLink to="/forgotPassword">שכחתי סיסמה</NavLink>
 
+                <button
+                    type="submit"
+                    className="notebook-primary full-button"
+                    disabled={isLoading}
+                >
+                    {isLoading ? 'מתחבר...' : 'התחברות'}
+                </button>
+            </form>
 
-                {formError && (
-                    <label className="error-label">{formError}</label>
-                )}
+            {formError && <label className="error-label">{formError}</label>}
 
-                <p className="auth-footer">כבר יש לך חשבון? <NavLink to="/login">התחברות</NavLink></p>
-            </div>
-        </main>
-
-    )
+            <p className="auth-footer">
+                עוד לא נרשמת? <NavLink to="/register">הרשמה כאן</NavLink>
+            </p>
+        </AuthNotebook>
+    );
 }
 
 export default Registration;
