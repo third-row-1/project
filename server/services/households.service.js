@@ -6,6 +6,8 @@ const PurchaseHistory = require('../models/purchaseHistory.model.js');
 const { AppError } = require('../middleware/error.middleware.js');
 const { sendHouseholdInvitationEmail } = require('./sendHouseholdInvitationEmail');
 const HouseholdInvitation = require('../models/householdInvitation.model');
+const { validEmail } = require("../utils/emailValidation.js");
+
 function createHousehold({ name, userId }) {
   return mongoose.connection.transaction(async (session) => {
     const [household] = await Household.create(
@@ -54,108 +56,108 @@ function createHousehold({ name, userId }) {
   });
 }
 
-    async function inviteUserToHousehold(householdId, email, invitingId) {
-      if (!email || typeof email !== 'string' || !email.trim()) {
-        throw new AppError('Valid email is required', 400);
-    }
-      const normalizedEmail = email.trim().toLowerCase();
-  
-      // בדיקת המשתמש המזמין
-      const invitingUser = await User.findById(invitingId);
-  
-      if (!invitingUser) {
-          throw new AppError('Inviting user not found', 404);
-      }
-  
-      // בדיקת הרשאות מנהל
-      if (!invitingUser.householdList.some(
-          h => h.householdId.toString() === householdId && h.role === 'admin'
-      )) {
-          throw new AppError(
-              'Inviting user is not an admin of this household',
-              403
-          );
-      }
-  
-      // בדיקת קיום המשק
-      const household = await Household.findById(householdId);
-  
-      if (!household) {
-          throw new AppError('Household not found', 404);
-      }
-  
-      // בדיקה אם כבר קיימת הזמנה לכתובת המייל
-      const existingInvitation = await HouseholdInvitation.findOne({
-        householdId,
-        email: normalizedEmail,
-        status: 'pending'
-    });
-  
-      if (existingInvitation) {
-          throw new AppError(
-              'User already invited',
-              409,
-              'USER_ALREADY_INVITED'
-          );
-      }
-  
-      // בדיקה אם המשתמש כבר רשום
-      const user = await User.findOne({ email: normalizedEmail });
-  
-      // אם המשתמש קיים, נבדוק אם הוא כבר חבר במשק
-      if (user) {
-          const isMember = household.users.some(
-              userId => userId.equals(user._id)
-          );
-  
-          if (isMember) {
-              throw new AppError(
-                  'User already belongs to this household',
-                  409,
-                  'USER_ALREADY_MEMBER'
-              );
-          }
-      }
-  
-      // יצירת ההזמנה
-      const invitation = await HouseholdInvitation.create({
-          householdId,
-          userId: user ? user._id : null,
-          email: normalizedEmail
-      });
-  
-      try {
-          // שליחת מייל בהתאם למצב המשתמש
-          await sendHouseholdInvitationEmail({
-              to: normalizedEmail,
-              householdName: household.name,
-              inviterName: invitingUser.userName,
-              isRegistered: !!user
-          });
-      } catch (error) {
-          // אם המייל נכשל, מאפשרים לנסות לשלוח הזמנה מחדש
-          await HouseholdInvitation.deleteOne({
-              _id: invitation._id
-          });
-  
-          throw error;
-      }
-  
-      return invitation;
+async function inviteUserToHousehold(householdId, email, invitingId) {
+  if (!validEmail(email)) {
+    throw new AppError('Invalid email address', 400);
   }
+  const normalizedEmail = email.trim().toLowerCase();
+
+  // בדיקת המשתמש המזמין
+  const invitingUser = await User.findById(invitingId);
+
+  if (!invitingUser) {
+    throw new AppError('Inviting user not found', 404);
+  }
+
+  // בדיקת הרשאות מנהל
+  if (!invitingUser.householdList.some(
+    h => h.householdId.toString() === householdId && h.role === 'admin'
+  )) {
+    throw new AppError(
+      'Inviting user is not an admin of this household',
+      403
+    );
+  }
+
+  // בדיקת קיום המשק
+  const household = await Household.findById(householdId);
+
+  if (!household) {
+    throw new AppError('Household not found', 404);
+  }
+
+  // בדיקה אם כבר קיימת הזמנה לכתובת המייל
+  const existingInvitation = await HouseholdInvitation.findOne({
+    householdId,
+    email: normalizedEmail,
+    status: 'pending'
+  });
+
+  if (existingInvitation) {
+    throw new AppError(
+      'User already invited',
+      409,
+      'USER_ALREADY_INVITED'
+    );
+  }
+
+  // בדיקה אם המשתמש כבר רשום
+  const user = await User.findOne({ email: normalizedEmail });
+
+  // אם המשתמש קיים, נבדוק אם הוא כבר חבר במשק
+  if (user) {
+    const isMember = household.users.some(
+      userId => userId.equals(user._id)
+    );
+
+    if (isMember) {
+      throw new AppError(
+        'User already belongs to this household',
+        409,
+        'USER_ALREADY_MEMBER'
+      );
+    }
+  }
+
+  // יצירת ההזמנה
+  const invitation = await HouseholdInvitation.create({
+    householdId,
+    userId: user ? user._id : null,
+    email: normalizedEmail
+  });
+
+  try {
+    // שליחת מייל בהתאם למצב המשתמש
+    await sendHouseholdInvitationEmail({
+      to: normalizedEmail,
+      householdName: household.name,
+      inviterName: invitingUser.userName,
+      isRegistered: !!user
+    });
+  } catch (error) {
+    // אם המייל נכשל, מאפשרים לנסות לשלוח הזמנה מחדש
+    await HouseholdInvitation.deleteOne({
+      _id: invitation._id
+    });
+
+    throw error;
+  }
+
+  return invitation;
+}
 
 async function linkPendingInvitationsToUser(user) {
   await HouseholdInvitation.updateMany(
-      {
-          email: user.email,
-          userId: null,
-          status: 'pending'
-      },
-      {
-          $set: {
-              userId: user._id
-          }
+    {
+      email: user.email,
+      userId: null,
+      status: 'pending'
+    },
+    {
+      $set: {
+        userId: user._id
       }
+    }
   );
 }
 async function getAllHouseholdsById(userId) {
@@ -692,4 +694,4 @@ async function removeMember(householdId, adminId, memberId) {
     }
   });
 }
-module.exports = { createHousehold, getAllHouseholdsById, getHouseholdById, leave, inviteUserToHousehold, leaveAndDelete, acceptInvite,  declineInvite, deleteInvite, updatePermissions, removeMember, linkPendingInvitationsToUser };
+module.exports = { createHousehold, getAllHouseholdsById, getHouseholdById, leave, inviteUserToHousehold, leaveAndDelete, acceptInvite, declineInvite, deleteInvite, updatePermissions, removeMember, linkPendingInvitationsToUser };
