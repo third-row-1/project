@@ -17,17 +17,24 @@ const ShoppingListItems = ({
   onGetName,
   onChangeUnit,
   onChangePackageSize,
+  listType,
 }) => {
+
   if (!items || items.length === 0) {
     return (
       <div className="empty-shopping-list">
         <NotebookArt name="bag" width={48} height={48} />
-        רשימת הקניות ריקה כרגע
-        <p>אפשר להוסיף מוצרים באמצעות החיפוש למעלה.</p>
+  
+        {listType === "previous_week"
+          ? "עדיין לא בוצעה קנייה"
+          : "רשימת הקניות ריקה כרגע"}
+  
+        {listType !== "previous_week" && (
+          <p>אפשר להוסיף מוצרים באמצעות החיפוש למעלה.</p>
+        )}
       </div>
     );
   }
-
   // קיבוץ המוצרים לפי קטגוריות
   const groupedItems = items.reduce((groups, item) => {
     const category = item.productId?.category || "ללא קטגוריה";
