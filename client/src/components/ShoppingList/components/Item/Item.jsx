@@ -86,6 +86,7 @@ const Item = ({
 
   return (
     <div
+      id={!isAddMode ? `shopping-item-${item._id}` : undefined}
       className="item"
       data-mode={mode}
       data-status={showShoppingActions || (!isAddMode && isInCart) ? currentStatus : undefined}

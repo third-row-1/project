@@ -5,7 +5,10 @@ import { getAllProducts } from "../../../../services/productsService";
 import AddProductPopup from "./AddProductPopup/AddProductPopup";
 import AddProductToDB from "./AddProductToDB/AddProductToDB";
 
-const AddProductAndSearch = ({ onAddProduct }) => {
+const AddProductAndSearch = ({
+  onAddProduct,
+  onExistingProduct
+}) => {
   const { token } = useAuth();
 
   const [productsDatabase, setProductsDatabase] = useState([]);
@@ -86,8 +89,11 @@ const AddProductAndSearch = ({ onAddProduct }) => {
               key={product._id || product.idProduct || product.id}
               className="search-result"
               onClick={() => {
-                setSelectedProduct(product);
                 setSearchText("");
+
+                if (!onExistingProduct(product)) {
+                  setSelectedProduct(product);
+                }
               }}
             >
               <span>{product.productName || product.Name}</span>
