@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, Plus, Trash2, BellRing } from "lucide-react";
@@ -25,13 +26,18 @@ const listSections = [
 
 function HouseholdLists({ householdId, isAdmin }) {
   const { token } = useAuth();
-  const { notifySpecialListsChanged } = useHousehold();
+
+  const {
+    specialLists,
+    specialListsLoading,
+    specialListsError,
+    notifySpecialListsChanged,
+  } = useHousehold();
 
   const [sections, setSections] = useState(null);
   const [loadError, setLoadError] = useState("");
 
   const [scheduledDate, setScheduledDate] = useState("");
-
   const [newListName, setNewListName] = useState("");
   const [createError, setCreateError] = useState("");
   const [isCreating, setIsCreating] = useState(false);
@@ -42,16 +48,26 @@ function HouseholdLists({ householdId, isAdmin }) {
   const [isDeleting, setIsDeleting] = useState(false);
   const deleteDialogRef = useRef(null);
 
+  // טעינת שתי הרשימות הרגילות בלבד
   useEffect(() => {
     let active = true;
 
+    setSections(null);
+    setLoadError("");
+
     Promise.all(
-      listSections.map(async (section) => ({
-        ...section,
-        lists: await getHouseholdListsByType(householdId, section.type, token),
-      }))
+      listSections
+        .filter(section => section.type !== "special")
+        .map(async section => ({
+          ...section,
+          lists: await getHouseholdListsByType(
+            householdId,
+            section.type,
+            token
+          ),
+        }))
     )
-      .then((results) => {
+      .then(results => {
         if (active) setSections(results);
       })
       .catch(() => {
@@ -84,22 +100,14 @@ function HouseholdLists({ householdId, isAdmin }) {
     setCreateError("");
 
     try {
-      const newList = await createSpecialList(
+      await createSpecialList(
         householdId,
         name,
         scheduledDate || null,
         token
       );
+
       notifySpecialListsChanged();
-
-      setSections((previousSections) =>
-        previousSections.map((section) =>
-          section.type === "special"
-            ? { ...section, lists: [newList, ...section.lists] }
-            : section
-        )
-      );
-
       createDialogRef.current?.close();
     } catch {
       setCreateError("לא הצלחנו ליצור את הרשימה. נסי שוב.");
@@ -118,6 +126,7 @@ function HouseholdLists({ householdId, isAdmin }) {
     if (!deleteTarget || isDeleting) return;
 
     const listId = deleteTarget._id;
+
     setIsDeleting(true);
     setDeleteError("");
 
@@ -126,14 +135,8 @@ function HouseholdLists({ householdId, isAdmin }) {
 
       notifySpecialListsChanged();
 
-      setSections((previousSections) =>
-        previousSections.map((section) => ({
-          ...section,
-          lists: section.lists.filter((list) => list._id !== listId),
-        }))
-      );
-
       deleteDialogRef.current?.close();
+      setDeleteTarget(null);
     } catch {
       setDeleteError("לא הצלחנו למחוק את הרשימה. נסי שוב.");
     } finally {
@@ -141,17 +144,27 @@ function HouseholdLists({ householdId, isAdmin }) {
     }
   }
 
-  if (loadError) return <p role="alert">{loadError}</p>;
-  if (!sections) return <p role="status">טוענת רשימות…</p>;
+  if (loadError || specialListsError) {
+    return <p role="alert">לא הצלחנו לטעון את הרשימות.</p>;
+  }
 
-  const displayedSections = sections.map((section) => {
+  if (!sections || specialListsLoading) {
+    return <p role="status">טוענת רשימות…</p>;
+  }
+
+  // שילוב הרשימות הרגילות עם הרשימות המיוחדות מה-Context
+  const displayedSections = listSections.map(section => {
+    const lists = section.type === "special"
+      ? specialLists
+      : sections.find(item => item.type === section.type)?.lists ?? [];
+
     if (section.type !== "special") {
-      return section;
+      return { ...section, lists };
     }
 
     return {
       ...section,
-      lists: [...section.lists].sort((a, b) => {
+      lists: [...lists].sort((a, b) => {
         const daysA =
           getUpcomingSpecialListDays(a.scheduledDate)
           ?? Number.MAX_SAFE_INTEGER;
@@ -181,15 +194,21 @@ function HouseholdLists({ householdId, isAdmin }) {
                   )
                 }
               </h2>
+
               {type === "special" && isAdmin && (
-                <button type="button" className="notebook-primary saved-list-add" onClick={openCreateDialog}>
+                <button
+                  type="button"
+                  className="notebook-primary saved-list-add"
+                  onClick={openCreateDialog}
+                >
                   <Plus size={20} aria-hidden="true" /> הוספת רשימה חדשה
                 </button>
               )}
             </header>
+
             {lists.length === 0 ? <p>אין רשימות מסוג זה.</p> : (
               <ul className="saved-list-entries">
-                {lists.map((list) => (
+                {lists.map(list => (
                   <li key={list._id}>
                     <Link to={path} state={{ shoppingList: list }}>
                       <span className="saved-list-name">
@@ -214,11 +233,16 @@ function HouseholdLists({ householdId, isAdmin }) {
                           )
                         }
                       </span>
+
                       <ChevronLeft size={18} aria-hidden="true" />
                     </Link>
+
                     {type === "special" && isAdmin && (
-                      <button type="button" aria-label={`מחיקת הרשימה ${list.name}`}
-                        onClick={() => openDeleteDialog(list)}>
+                      <button
+                        type="button"
+                        aria-label={`מחיקת הרשימה ${list.name}`}
+                        onClick={() => openDeleteDialog(list)}
+                      >
                         <Trash2 size={18} aria-hidden="true" />
                       </button>
                     )}
@@ -245,7 +269,7 @@ function HouseholdLists({ householdId, isAdmin }) {
           id="new-list-name"
           className="notebook-input"
           value={newListName}
-          onChange={(event) => setNewListName(event.target.value)}
+          onChange={event => setNewListName(event.target.value)}
           disabled={isCreating}
           required
         />
@@ -258,10 +282,9 @@ function HouseholdLists({ householdId, isAdmin }) {
           className="notebook-input"
           type="date"
           value={scheduledDate}
-          onChange={(event) => setScheduledDate(event.target.value)}
+          onChange={event => setScheduledDate(event.target.value)}
           disabled={isCreating}
         />
-
       </NotebookDialog>
 
       <NotebookDialog
