@@ -7,7 +7,7 @@ import {
 } from "../../services/shoppingListService";
 import ShoppingListItems from "./components/ShoppingListItem/ShoppingListItems";
 import AddProductAndSearch from "./components/AddProductAndSearch/AddProductAndSearch";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
 import "./ShoppingList.css";
 import { getPermissions } from "./components/getPermissions/getPermissions";
@@ -26,6 +26,40 @@ const ShoppingList = ({ list, title, embedded = false }) => {
     return getPermissions(list.type, role, item, user?._id);
   };
   const [items, setItems] = useState(list.items);
+
+  const [scrollTargetId, setScrollTargetId] = useState(null);
+
+  useEffect(() => {
+    if (!scrollTargetId) return;
+
+    const element = document.getElementById(
+      `shopping-item-${scrollTargetId}`
+    );
+
+    if (!element) return;
+
+    element.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+
+    element.animate(
+      [
+        { outline: "3px solid transparent" },
+        { outline: "3px solid #e8a52b", offset: 0.2 },
+        { outline: "3px solid #e8a52b", offset: 0.7 },
+        { outline: "3px solid transparent" }
+      ],
+      {
+        duration: 2000,
+        easing: "ease-in-out"
+      }
+    );
+
+    setScrollTargetId(null);
+  }, [scrollTargetId, items]);
+
+
   const [updateError, setUpdateError] = useState("");
   async function checkoutList() {
     if (isLoading) return;
@@ -78,6 +112,20 @@ const ShoppingList = ({ list, title, embedded = false }) => {
     }
   };
 
+  const scrollToExistingProduct = (product) => {
+    const existingItem = items.find(
+      (item) =>
+        String(item.productId?._id ?? item.productId) ===
+        String(product._id)
+    );
+
+    if (!existingItem) return false;
+
+    setScrollTargetId(existingItem._id);
+
+    return true;
+  };
+
   const addItem = async (product, draftItem) => {
     if (!permissions.canRequestProduct) {
       throw new Error("אין הרשאה להוסיף מוצר לרשימה");
@@ -101,7 +149,11 @@ const ShoppingList = ({ list, title, embedded = false }) => {
         productId: product
       }
     ]);
+
+    setScrollTargetId(newItem._id);
   };
+
+
 
   //קבלת שם משתמש
   const getUserName = async (_id) => {
@@ -251,7 +303,11 @@ const ShoppingList = ({ list, title, embedded = false }) => {
               {!embedded && <NotebookArt name="bag" width={48} height={48} />}
             </h1>
           )}
-          {permissions.canRequestProduct && <AddProductAndSearch onAddProduct={addItem} />}
+          {permissions.canRequestProduct &&
+            <AddProductAndSearch
+              onAddProduct={addItem}
+              onExistingProduct={scrollToExistingProduct}
+            />}
         </div>
       )}
 
