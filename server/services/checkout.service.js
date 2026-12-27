@@ -6,6 +6,7 @@ const { updatePurchaseHistory } = require('./prediction.service.js');
 
 async function saveCheckoutHistory({ listId, householdId }) {
   return mongoose.connection.transaction(async (session) => {
+    const purchaseDate = new Date();
     const list = await ShoppingList.findOne({
       _id: listId,
       householdId,
@@ -42,23 +43,36 @@ async function saveCheckoutHistory({ listId, householdId }) {
       type: 'previous_week',
     }).session(session);
 
-    // 3. אם הרשימה קיימת – הוספת המוצרים שנרכשו
-    if (listLastWeek) {
-      await ShoppingList.updateOne({
-        _id: listLastWeek._id,
-        householdId,
-        type: 'previous_week',
-      }, {
-        $set: {
-          items: cartItems,
-          date: new Date(),
-        },
-      }, {
-        session
-      });
-    } else {
-      throw new AppError('Shopping list of last week not found.', 404, 'LIST_NOT_FOUND');
+    // 3. העברת המוצרים שנרכשו לרשימת השבוע הקודם
+if (listLastWeek) {
+  const purchasedItems = cartItems.map((item) => ({
+    ...item,
+    statuses: [...item.statuses, 'approved'],
+  }));
+
+  await ShoppingList.updateOne(
+    {
+      _id: listLastWeek._id,
+      householdId,
+      type: 'previous_week',
+    },
+    {
+      $set: {
+        items: purchasedItems,
+        date: purchaseDate,
+      },
+    },
+    {
+      session,
     }
+  );
+} else {
+  throw new AppError(
+    'Shopping list of last week not found.',
+    404,
+    'LIST_NOT_FOUND'
+  );
+}
 
     // 4. הסרת המוצרים שנרכשו מהרשימה הנוכחית
     const purchasedProductIds = cartItems.map(item => item.productId);

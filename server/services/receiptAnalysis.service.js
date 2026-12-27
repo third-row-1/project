@@ -4,6 +4,7 @@ const { listProducts } = require('./products.service.js');
 
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const TIMEOUT_MS = 180 * 1000;
+const MAX_ATTEMPTS = 4;
 
 async function analyzeReceipt(file) {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -33,17 +34,24 @@ async function analyzeReceipt(file) {
   };
 
   let res;
-  try {
-    res = await fetch(`${API_BASE}/${encodeURIComponent(model)}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-  } catch (err) {
-    console.error('Receipt AI request failed:', err.message);
-    throw new AppError('Receipt analysis service is unavailable', 502, 'AI_UNAVAILABLE');
-  }
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    try {
+        res = await fetch(`${API_BASE}/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+        });
+    } catch (err) {
+        console.error('Receipt AI request failed:', err.message);
+        throw new AppError('Receipt analysis service is unavailable', 502, 'AI_UNAVAILABLE');
+    }
+
+    if (res.status !== 503 || attempt === MAX_ATTEMPTS) break;
+
+    console.warn(`Gemini is busy, attempt ${attempt} of ${MAX_ATTEMPTS}`);
+    await new Promise((resolve) => setTimeout(resolve, attempt * 10 * 1000));
+    }
 
   if (!res.ok) {
     const detail = await res.text().catch(() => '');

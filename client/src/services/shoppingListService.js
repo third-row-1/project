@@ -38,8 +38,14 @@ export function deleteList(listId, token) {
     return deleteRequest(`/lists/${listId}`, token);
 }
 
-export function createSpecialList(householdId, name, token) {
-    return post(`/households/${householdId}/lists/special`, { name }, token);
+export function createSpecialList(
+    householdId, name, scheduledDate, token
+) {
+    return post(
+        `/households/${householdId}/lists/special`,
+        { name, scheduledDate },
+        token
+    );
 }
 
 export function refreshSmartList(householdId, token) {
