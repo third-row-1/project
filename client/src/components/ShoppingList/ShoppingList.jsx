@@ -70,6 +70,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
       );
       setShowCheckoutConfirmation(false);
     } catch (error) {
+      setShowCheckoutConfirmation(false);
       console.error("Failed to checkout shopping list:", error);
       setUpdateError("לא ניתן לסיים את הקנייה");
     } finally {
