@@ -51,23 +51,43 @@ const HouseholdDropdown = () => {
     }, [loadHouseholds]);
 
     useEffect(() => {
-        if (!user?._id) return;
+        if (!user?._id || !token) return;
+
+
         const loadUser = async () => {
             try {
                 const userCurrent = await getUserByID(user._id, token);
-                const householdId = userCurrent.lastSelectedHouseholdId
-                const household = await getHouseholdById(householdId, token)
-                setSelectedHousehold(household);
+                const householdId = userCurrent.lastSelectedHouseholdId;
+                if (!householdId) {
+                    setSelectedHousehold(null);
+                    return;
+                }
+                const household = await getHouseholdById(householdId, token);
+                const membership = household.members.find(
+                    member => member.userId === user._id
+                );
+                if (!membership) {
+                    setSelectedHousehold(null);
+                    return;
+                }
+                setSelectedHousehold({
+                    householdId: household.householdId,
+                    name: household.name,
+                    role: membership.role
+                });
             } catch (error) {
+                if (error.status === 403 || error.status === 404) {
+                    setSelectedHousehold(null);
+                    return;
+                }
                 console.error("Error loading last selected household:", error);
             }
         };
         loadUser();
-    }, [user?._id]);
+    }, [user?._id, token]);
 
     useEffect(() => {
         if (!isOpen) return;
-
         function handleClickOutside(event) {
             if (
                 dropdownRef.current &&
@@ -76,9 +96,7 @@ const HouseholdDropdown = () => {
                 setIsOpen(false);
             }
         }
-
         document.addEventListener('pointerdown', handleClickOutside);
-
         return () => {
             document.removeEventListener('pointerdown', handleClickOutside);
         };
@@ -88,30 +106,28 @@ const HouseholdDropdown = () => {
     const handleToggleDropdown = () => {
         if (!isOpen) {
             const timePassed = Date.now() - lastFetchTime.current;
-
             if (timePassed >= FETCH_INTERVAL) {
                 loadHouseholds();
             }
         }
-
         setIsOpen(prev => !prev);
     };
 
     const handleSelectHousehold = async (household) => {
-         console.log("Selected household:", household);
-    console.log("ID sent to server:", household.householdId);
+        console.log("Selected household:", household);
+        console.log("ID sent to server:", household.householdId);
         setSelectedHousehold(household);
         setIsOpen(false);
         try {
-        const result = await updateLastSelectedHousehold(
-            household.householdId,
-            token
-        );
+            const result = await updateLastSelectedHousehold(
+                household.householdId,
+                token
+            );
 
-        console.log("Update result:", result);
-    } catch (error) {
-        console.error("Error updating last selected household:", error);
-    }
+            console.log("Update result:", result);
+        } catch (error) {
+            console.error("Error updating last selected household:", error);
+        }
     };
 
     const handleOpenCreateHousehold = () => {
@@ -127,7 +143,7 @@ const HouseholdDropdown = () => {
         });
 
         setIsCreateHouseholdOpen(false);
-        await updateLastSelectedHousehold(household.householdId, token)
+        await updateLastSelectedHousehold(household._id, token)
         loadHouseholds();
     };
 

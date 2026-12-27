@@ -2,7 +2,7 @@ const { randomUUID } = require('node:crypto');
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/user.model.js");
-
+const Household = require("../models/household.model.js");
 const { AppError } = require("../middleware/error.middleware");
 
 const {
@@ -20,33 +20,33 @@ const validEmail = (e) => typeof e === "string" && /^\S+@\S+\.\S+$/.test(e.trim(
 
 async function register({ userName, email, password }) {
   if (!userName || !validEmail(email)) {
-      throw new AppError("userName and valid email are required");
+    throw new AppError("userName and valid email are required");
   }
 
   if (!validPassword(password)) {
-      throw new AppError("Password must be at least 8 characters");
+    throw new AppError("Password must be at least 8 characters");
   }
 
   const normalizedEmail = email.trim().toLowerCase();
 
   if (await User.findOne({ email: normalizedEmail })) {
-      throw new AppError("Email already exists", 409);
+    throw new AppError("Email already exists", 409);
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
 
   const user = await User.create({
-      userName,
-      email: normalizedEmail,
-      passwordHash
+    userName,
+    email: normalizedEmail,
+    passwordHash
   });
 
   // חיבור הזמנות קיימות למשתמש החדש
   await linkPendingInvitationsToUser(user);
 
   return {
-      user,
-      token: signToken(user)
+    user,
+    token: signToken(user)
   };
 }
 
@@ -107,10 +107,28 @@ function getById(userId) {
 }
 
 async function saveLastHousehold(userId, householdId) {
-  const user = await User.findById(userId);
-  user.lastSelectedHouseholdId = householdId
-  await user.save()
-  return user
+  if (!/^[a-fA-F0-9]{24}$/.test(householdId)) {
+    throw new AppError("Invalid household ID", 400);
+  }
+  const household = await Household.exists({
+    _id: householdId,
+    users: userId
+  });
+  if (!household) {
+    throw new AppError("User is not a member of this household", 403);
+  }
+  const result = await User.updateOne(
+    {
+      _id: userId,
+      "householdList.householdId": householdId
+    },
+    {
+      $set: { lastSelectedHouseholdId: householdId }
+    }
+  );
+  if (result.matchedCount !== 1) {
+    throw new AppError("Household membership not found", 403);
+  }
 }
 
 module.exports = { register, login, updateProfile, changePassword, deleteUser, getById, saveLastHousehold };
