@@ -34,7 +34,7 @@ export default function Header() {
     const profile = useRef(null);
     const MenuIcon = menuOpen ? X : Menu;
     const userName = user?.userName || 'החשבון שלי';
-
+    const headerRef = useRef(null);
     useEffect(() => {
         if (!profileOpen) return;
 
