@@ -8,6 +8,8 @@ export function HouseholdProvider({ children }) {
 
     const userId = token ? user?.idUser ?? null : null;
 
+
+
     return (
         <HouseholdStateProvider
             key={userId ?? "guest"}
@@ -19,6 +21,12 @@ export function HouseholdProvider({ children }) {
 }
 
 function HouseholdStateProvider({ userId, children }) {
+
+    const [specialListsRevision, setSpecialListsRevision] = useState(0);
+
+    function notifySpecialListsChanged() {
+        setSpecialListsRevision(prev => prev + 1);
+    }
 
     const [selectedHousehold, setSelectedHouseholdState] = useState(() => {
         if (!userId) return null;
@@ -60,7 +68,9 @@ function HouseholdStateProvider({ userId, children }) {
         <HouseholdContext.Provider
             value={{
                 selectedHousehold,
-                setSelectedHousehold
+                setSelectedHousehold,
+                specialListsRevision,
+                notifySpecialListsChanged
             }}
         >
             {children}

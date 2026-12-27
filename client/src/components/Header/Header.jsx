@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Menu, X } from 'lucide-react';
+import { ChevronDown, Menu, X, BellRing } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import NotebookArt from '../Notebook/NotebookArt';
 import NotebookBrand from '../Notebook/NotebookBrand';
 import HouseholdDropdown from './components/Households/HouseholdDropdown/HouseholdDropdown';
+import { useHousehold } from '../../context/HouseholdContext';
+import { getHouseholdListsByType } from '../../services/shoppingListService';
+import { isUpcomingSpecialList } from '../../utils/specialListReminder';
 import './Header.css';
 
 const navigation = [
@@ -14,7 +17,13 @@ const navigation = [
 const settingsPaths = ['/settings', '/settings-household', '/update-personal-details'];
 
 export default function Header() {
-    const { user, logout } = useAuth();
+    const { user, logout, token } = useAuth();
+
+    const { selectedHousehold, specialListsRevision } = useHousehold();
+    const householdId = selectedHousehold?.householdId;
+
+    const [hasUpcomingSpecialLists, setHasUpcomingSpecialLists] = useState(false);
+
     const location = useLocation();
     const pathname = location.pathname.replace(/\/+$/, '') || '/';
     const [menuOpen, setMenuOpen] = useState(false);
@@ -24,6 +33,43 @@ export default function Header() {
     const profile = useRef(null);
     const MenuIcon = menuOpen ? X : Menu;
     const userName = user?.userName || 'החשבון שלי';
+
+
+    useEffect(() => {
+        let active = true;
+
+        setHasUpcomingSpecialLists(false);
+
+        if (!householdId || !token) {
+            return;
+        }
+
+        async function loadSpecialLists() {
+            try {
+                const lists = await getHouseholdListsByType(
+                    householdId,
+                    "special",
+                    token
+                );
+
+                if (active) {
+                    setHasUpcomingSpecialLists(
+                        lists.some(list =>
+                            isUpcomingSpecialList(list.scheduledDate)
+                        )
+                    );
+                }
+            } catch (error) {
+                console.error("Failed to load special lists", error);
+            }
+        }
+
+        loadSpecialLists();
+
+        return () => {
+            active = false;
+        };
+    }, [householdId, token, specialListsRevision]);
 
     useEffect(() => {
         if (!profileOpen) return;
@@ -104,6 +150,13 @@ export default function Header() {
                         <Link key={path} to={path} aria-current={current} onClick={closeMenus}>
                             <NotebookArt name={illustration} width={24} height={24} />
                             {label}
+                            {path === '/saved-lists' && hasUpcomingSpecialLists && (
+                                <BellRing
+                                    size={18}
+                                    aria-label="קנייה מיוחדת מתקרבת"
+                                    role="img"
+                                />
+                            )}
                         </Link>
                     );
                 })}
