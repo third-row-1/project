@@ -45,7 +45,8 @@
     position: absolute;
     inset: 100% 0 auto;
     z-index: 10;
-    overflow: hidden;
+    max-height: min(50vh, 22rem);
+    overflow-y: auto;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-small);
     background: var(--color-surface);
@@ -96,11 +97,17 @@
 }
 
 .shopping-list-toolbar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 20;
     display: flex;
     align-items: start;
     flex-wrap: wrap;
     gap: 12px 20px;
     margin-block-end: 16px;
+    padding-block: 8px;
+    background-color: var(--color-paper);
+    box-shadow: 0 1px 0 var(--color-rule);
 }
 
 .shopping-list-toolbar > .notebook-title {
@@ -176,11 +183,6 @@
 .empty-shopping-list .notebook-art {
     display: block;
     margin: 0 auto 8px;
-}
-.shopping-list-toolbar {
-    position: sticky;
-    top: 0;
-    z-index: 100;
 }
 .checkout-modal-overlay {
     position: fixed;

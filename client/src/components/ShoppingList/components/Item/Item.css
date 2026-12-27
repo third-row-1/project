@@ -203,17 +203,41 @@
     font-size: .875rem;
 }
 
-.item-notes textarea {
+.item-notes-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     flex: 1;
+    min-width: 0;
+}
+
+.item-notes-field textarea,
+.item-notes-field::after {
+    box-sizing: border-box;
+    grid-area: 1 / 1;
     min-width: 0;
     min-height: 44px;
     padding: 8px;
-    resize: vertical;
-    border: 1px solid var(--item-border);
+    border: 1px solid transparent;
+    font-size: max(16px, 1em);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.item-notes-field::after {
+    /* Preserve the height of a final blank line without adding visible text. */
+    content: attr(data-value) " ";
+    visibility: hidden;
+}
+
+.item-notes-field textarea {
+    width: 100%;
+    align-self: stretch;
+    overflow: hidden;
+    resize: none;
+    border-color: var(--item-border);
     border-radius: 8px;
     background: #fffdf7;
     color: inherit;
-    font-size: max(16px, 1em);
 }
 
 .item-notes p {
@@ -278,8 +302,4 @@ details.item-notes summary {
 details.item-notes summary:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
-}
-
-details.item-notes textarea {
-    width: 100%;
 }

@@ -20,10 +20,6 @@
     margin: 0;
 }
 
-.notebook-title.saved-lists-title::after {
-    content: none;
-}
-
 .saved-list-add {
     width: 100%;
 }
