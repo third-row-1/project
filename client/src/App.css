@@ -1,3 +1,12 @@
+@font-face {
+    font-family: "Noto Sans Hebrew";
+    src: url("./assets/fonts/NotoSansHebrew-Bold.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    unicode-range: U+0590-05FF, U+FB1D-FB4F;
+}
+
 /* Shared colors and basic styles for the entire application */
 :root {
     --color-bg: #EDF6E4;
@@ -36,6 +45,11 @@ body {
     line-height: 1.5;
     color: var(--color-text);
     background-color: var(--color-bg);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: "Noto Sans Hebrew", Arial, sans-serif;
+    font-weight: 700;
 }
 
 #root {

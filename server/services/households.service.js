@@ -6,6 +6,8 @@ const PurchaseHistory = require('../models/purchaseHistory.model.js');
 const { AppError } = require('../middleware/error.middleware.js');
 const { sendHouseholdInvitationEmail } = require('./sendHouseholdInvitationEmail');
 const HouseholdInvitation = require('../models/householdInvitation.model');
+const { validEmail } = require("../utils/emailValidation.js");
+
 function createHousehold({ name, userId }) {
   return mongoose.connection.transaction(async (session) => {
     const [household] = await Household.create(
@@ -55,8 +57,9 @@ function createHousehold({ name, userId }) {
 }
 
 async function inviteUserToHousehold(householdId, email, invitingId) {
-  if (!email || typeof email !== 'string' || !email.trim()) {
-    throw new AppError('Valid email is required', 400);
+
+  if (!validEmail(email)) {
+    throw new AppError('Invalid email address', 400);
   }
   const normalizedEmail = email.trim().toLowerCase();
 

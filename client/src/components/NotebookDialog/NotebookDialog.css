@@ -25,10 +25,6 @@
     font-size: clamp(21px, 4vw, 28px);
 }
 
-.notebook-dialog__title::after {
-    display: none;
-}
-
 .notebook-dialog__title img {
     flex-shrink: 0;
     object-fit: contain;

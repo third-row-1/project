@@ -83,8 +83,7 @@
 }
 
 .item-actions,
-.item-quantity-row,
-.quantity-controls {
+.item-quantity-row {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -98,16 +97,22 @@
 
 .item-quantity-row {
     grid-area: quantity;
-    gap: 8px;
-    font-size: .875rem;
+    align-items: start;
+    gap: 8px 12px;
 }
 
-.item-quantity-row > div:not(.quantity-controls) {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
+.item-measure {
+    display: grid;
     gap: 4px;
     min-width: 0;
+    max-width: 100%;
+    font-size: .875rem;
+    font-weight: 700;
+}
+
+.item-measure-value {
+    font-size: 1rem;
+    overflow-wrap: anywhere;
 }
 
 .item :is(button, select, textarea) {
@@ -138,7 +143,8 @@
     font-weight: 700;
 }
 
-.item :is(.secondary-btn, .quantity-controls button, select) {
+.item :is(.secondary-btn, select),
+.quantity-controls {
     border: 1px solid var(--item-border);
     border-radius: 9px;
     background: #fffdf7;
@@ -177,21 +183,49 @@
     transform: translate(2px, -4px) rotate(-9deg);
 }
 
-.item .quantity-controls button {
-    min-width: 44px;
-    padding: 0;
+.quantity-controls {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
 }
 
-.item .quantity-value {
-    min-width: 1.25em;
-    text-align: center;
+.item .quantity-controls button {
+    display: grid;
+    place-items: center;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: var(--color-soft);
+    color: var(--color-primary);
+    font-size: 1.4rem;
     font-weight: 700;
+    line-height: 1;
+}
+
+.item .quantity-controls button:hover:not(:disabled) {
+    background: var(--color-rule);
+}
+
+.item .quantity-controls button:disabled {
+    background: transparent;
+    color: var(--color-muted);
+    opacity: 1;
+}
+
+.quantity-value {
+    min-width: 2rem;
+    padding-inline: 4px;
+    font-size: 1rem;
+    text-align: center;
 }
 
 .item select {
-    min-height: 44px;
+    min-height: 36px;
     max-width: 100%;
     padding-inline: 6px;
+    font-size: 1rem;
 }
 
 .item-notes {
@@ -203,17 +237,41 @@
     font-size: .875rem;
 }
 
-.item-notes textarea {
+.item-notes-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     flex: 1;
+    min-width: 0;
+}
+
+.item-notes-field textarea,
+.item-notes-field::after {
+    box-sizing: border-box;
+    grid-area: 1 / 1;
     min-width: 0;
     min-height: 44px;
     padding: 8px;
-    resize: vertical;
-    border: 1px solid var(--item-border);
+    border: 1px solid transparent;
+    font-size: max(16px, 1em);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.item-notes-field::after {
+    /* Preserve the height of a final blank line without adding visible text. */
+    content: attr(data-value) " ";
+    visibility: hidden;
+}
+
+.item-notes-field textarea {
+    width: 100%;
+    align-self: stretch;
+    overflow: hidden;
+    resize: none;
+    border-color: var(--item-border);
     border-radius: 8px;
     background: #fffdf7;
     color: inherit;
-    font-size: max(16px, 1em);
 }
 
 .item-notes p {
@@ -278,8 +336,4 @@ details.item-notes summary {
 details.item-notes summary:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
-}
-
-details.item-notes textarea {
-    width: 100%;
 }
