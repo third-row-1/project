@@ -347,6 +347,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
         onGetName={getUserName}
         onChangeUnit={changeUnit}
         onChangePackageSize={changePackageSize}
+        listType={list.type}
       />
 
       {permissions.canFinishCheckout && (
