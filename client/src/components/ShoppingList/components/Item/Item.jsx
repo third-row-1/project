@@ -46,6 +46,7 @@ const Item = ({
   const [suggesterName, setSuggesterName] = useState("");
   const [approverName, setApproverName] = useState("");
   const [draftNotes, setDraftNotes] = useState(item.notes || "");
+  const visibleNotes = isAddMode ? item.notes || "" : draftNotes;
 
   // עדכון הערות כאשר המוצר משתנה
   useEffect(() => {
@@ -241,37 +242,40 @@ const Item = ({
         <NotesContainer className="item-notes" {...noteContainerProps}>
           {collapseNotes ? <summary>הערות</summary> : <span>הערות:</span>}
           {canEditNotes ? (
-            <textarea
-              aria-label="הערות"
-              value={isAddMode ? item.notes || "" : draftNotes}
-              onChange={(e) => {
-                if (isAddMode) {
-                  onUpdateNotes(item._id, e.target.value);
-                } else {
-                  setDraftNotes(e.target.value);
-                }
-              }}
-              onBlur={async () => {
-                if (isAddMode) return;
+            <div className="item-notes-field" data-value={visibleNotes}>
+              <textarea
+                rows={1}
+                aria-label="הערות"
+                value={visibleNotes}
+                onChange={(e) => {
+                  if (isAddMode) {
+                    onUpdateNotes(item._id, e.target.value);
+                  } else {
+                    setDraftNotes(e.target.value);
+                  }
+                }}
+                onBlur={async () => {
+                  if (isAddMode) return;
 
-                const notesToSave = draftNotes.trim();
+                  const notesToSave = draftNotes.trim();
 
-                if (notesToSave === (item.notes || "")) {
-                  setDraftNotes(notesToSave);
-                  return;
-                }
+                  if (notesToSave === (item.notes || "")) {
+                    setDraftNotes(notesToSave);
+                    return;
+                  }
 
-                const success = await onUpdateNotes(
-                  item._id,
-                  notesToSave
-                );
+                  const success = await onUpdateNotes(
+                    item._id,
+                    notesToSave
+                  );
 
-                if (!success) {
-                  setDraftNotes(item.notes || "");
-                }
-              }}
-              placeholder="הוספת הערה..."
-            />
+                  if (!success) {
+                    setDraftNotes(item.notes || "");
+                  }
+                }}
+                placeholder="הוספת הערה..."
+              />
+            </div>
           ) : (
             item.notes && <p>{item.notes}</p>
           )}
