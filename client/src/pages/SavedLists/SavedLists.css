@@ -1,3 +1,9 @@
+.saved-lists-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
 .notebook-card-grid.saved-lists-grid {
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
