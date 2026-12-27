@@ -43,7 +43,7 @@ async function validateCheckout({ listId, householdId }) {
   };
 }
 
-async function saveCheckoutHistory({ listId, householdId }) {
+async function saveCheckoutHistory({ listId, householdId, purchaseDate = new Date() }) {
   return mongoose.connection.transaction(async (session) => {
     const purchaseDate = new Date();
     const list = await ShoppingList.findOne({
