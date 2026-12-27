@@ -86,9 +86,10 @@ function createHousehold({ name, userId }) {
   
       // בדיקה אם כבר קיימת הזמנה לכתובת המייל
       const existingInvitation = await HouseholdInvitation.findOne({
-          householdId,
-          email: normalizedEmail
-      });
+        householdId,
+        email: normalizedEmail,
+        status: 'pending'
+    });
   
       if (existingInvitation) {
           throw new AppError(
@@ -388,7 +389,8 @@ async function acceptInvite(userId, householdId) {
 
     const invitation = await HouseholdInvitation.findOne({
       householdId,
-      userId
+      userId,
+      status: 'pending'
     }).session(session);
 
 
@@ -419,7 +421,7 @@ async function acceptInvite(userId, householdId) {
 
 
     await HouseholdInvitation.deleteOne(
-      { householdId, userId },
+      { _id: invitation._id },
       { session }
     );
 
@@ -545,7 +547,9 @@ async function deleteInvite(householdId, invitationId, userId) {
   if (!invitation) {
     throw new AppError('Invitation not found', 404);
   }
-
+  if (invitation.status !== 'declined') {
+    throw new AppError('Only declined invitations can be deleted', 400);
+  }
   await HouseholdInvitation.deleteOne({
     _id: invitationId,
     householdId

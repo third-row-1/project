@@ -30,8 +30,11 @@ const householdInvitationSchema = new Schema({
 });
 
 householdInvitationSchema.index(
-    { householdId: 1, email: 1 },
-    { unique: true }
+  { householdId: 1, email: 1 },
+  {
+      unique: true,
+      partialFilterExpression: { status: 'pending' }
+  }
 );
 
 module.exports = mongoose.model(
