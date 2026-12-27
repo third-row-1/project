@@ -4,11 +4,12 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import "./HouseholdDropdown.css";
 import { useHousehold } from "../../../../../context/HouseholdContext";
 import { useAuth } from "../../../../../context/AuthContext";
-import { getAllHouseholds } from "../../../../../services/householdService";
+import { getAllHouseholds, getHouseholdById } from "../../../../../services/householdService";
 import ApproveInvitation from "../ApproveInvitation/ApproveInvitation";
 
 
 import CreateHousehold from "../CreateHousehold/CreateHousehold";
+import { getUserByID, updateLastSelectedHousehold } from "../../../../../services/usersService";
 
 const HouseholdDropdown = () => {
 
@@ -21,7 +22,7 @@ const HouseholdDropdown = () => {
     const [selectedInvitation, setSelectedInvitation] = useState(null);
 
     const { selectedHousehold, setSelectedHousehold } = useHousehold();
-    const { token } = useAuth();
+    const { token, user } = useAuth();
 
     const lastFetchTime = useRef(0);
 
@@ -48,6 +49,21 @@ const HouseholdDropdown = () => {
         lastFetchTime.current = 0;
         loadHouseholds();
     }, [loadHouseholds]);
+
+    useEffect(() => {
+        if (!user?._id) return;
+        const loadUser = async () => {
+            try {
+                const userCurrent = await getUserByID(user._id, token);
+                const householdId = userCurrent.lastSelectedHouseholdId
+                const household = await getHouseholdById(householdId, token)
+                setSelectedHousehold(household);
+            } catch (error) {
+                console.error("Error loading last selected household:", error);
+            }
+        };
+        loadUser();
+    }, [user?._id]);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -81,9 +97,21 @@ const HouseholdDropdown = () => {
         setIsOpen(prev => !prev);
     };
 
-    const handleSelectHousehold = (household) => {
+    const handleSelectHousehold = async (household) => {
+         console.log("Selected household:", household);
+    console.log("ID sent to server:", household.householdId);
         setSelectedHousehold(household);
         setIsOpen(false);
+        try {
+        const result = await updateLastSelectedHousehold(
+            household.householdId,
+            token
+        );
+
+        console.log("Update result:", result);
+    } catch (error) {
+        console.error("Error updating last selected household:", error);
+    }
     };
 
     const handleOpenCreateHousehold = () => {
@@ -91,7 +119,7 @@ const HouseholdDropdown = () => {
         setIsCreateHouseholdOpen(true);
     };
 
-    const handleHouseholdCreated = (household) => {
+    const handleHouseholdCreated = async (household) => {
         setSelectedHousehold({
             householdId: household._id,
             name: household.name,
@@ -99,7 +127,7 @@ const HouseholdDropdown = () => {
         });
 
         setIsCreateHouseholdOpen(false);
-
+        await updateLastSelectedHousehold(household.householdId, token)
         loadHouseholds();
     };
 

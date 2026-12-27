@@ -80,7 +80,14 @@ async function deleteUser(userId) {
 }
 
 function getById(userId) {
-    return User.findById(userId);
+  return User.findById(userId);
 }
 
-module.exports = { register, login, updateProfile, changePassword, deleteUser, getById };
+async function saveLastHousehold(userId, householdId) {
+  const user = await User.findById(userId);
+  user.lastSelectedHouseholdId = householdId
+  await user.save()
+  return user
+}
+
+module.exports = { register, login, updateProfile, changePassword, deleteUser, getById, saveLastHousehold };
