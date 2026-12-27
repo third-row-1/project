@@ -177,3 +177,8 @@
     display: block;
     margin: 0 auto 8px;
 }
+.shopping-list-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
