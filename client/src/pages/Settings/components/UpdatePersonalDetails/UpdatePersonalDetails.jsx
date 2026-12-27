@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
-import { UserRound, LockKeyhole, Save } from "lucide-react";
+import { UserRound, Save } from "lucide-react";
 import { useAuth } from "../../../../context/AuthContext";
 import { updateUser, changePassword } from "../../../../services/usersService";
+import NotebookArt from "../../../../components/Notebook/NotebookArt";
 import NotebookField from "../../../../components/Notebook/NotebookField";
 import "./UpdatePersonalDetails.css";
 
@@ -98,7 +99,7 @@ const UpdatePersonalDetails = () => {
       </form>
 
       <form className="details-form details-password" onSubmit={handleUpdatePassword}>
-        <h2><LockKeyhole size={23} aria-hidden="true" /> שינוי סיסמה</h2>
+        <h2><NotebookArt name="key" width={33} height={33} /> שינוי סיסמה</h2>
         <NotebookField label="סיסמה נוכחית" type="password" autoComplete="current-password"
           value={oldPassword} error={oldPasswordError} onChange={(event) => {
             setOldPassword(event.target.value);

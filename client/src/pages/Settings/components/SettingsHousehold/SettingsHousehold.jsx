@@ -1,5 +1,6 @@
-import { House, Mail, Plus, Trash2, UserRound } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useState, useEffect } from "react";
+import NotebookArt from "../../../../components/Notebook/NotebookArt";
 import { useAuth } from "../../../../context/AuthContext";
 import { useHousehold } from "../../../../context/HouseholdContext";
 import { getHouseholdById } from "../../../../services/householdService";
@@ -128,7 +129,7 @@ function SettingsHousehold() {
   return (
       <section className="notebook-page settings-household" dir="rtl">
         <h1 className="notebook-title">הגדרות משק בית</h1>
-        <h2 className="household-selected"><House size={22} aria-hidden="true" />{selectedHousehold.name}</h2>
+        <h2 className="household-selected"><NotebookArt name="house" width={33} height={33} />{selectedHousehold.name}</h2>
 
       <h2 className="household-section-title">חברי משק הבית</h2>
 
@@ -143,7 +144,7 @@ function SettingsHousehold() {
               key={member.userId}
             >
               <div className="household-member-info">
-                <strong><UserRound size={20} aria-hidden="true" />
+                <strong><NotebookArt name="person" width={30} height={30} />
                   {member.userName}
                   {isCurrentUser && " (אני)"}
                 </strong>
@@ -188,7 +189,7 @@ function SettingsHousehold() {
         <>
           <hr className="household-divider" />
 
-          <h2 className="household-section-title"><Mail size={21} aria-hidden="true" /> הזמנות בהמתנה</h2>
+          <h2 className="household-section-title"><NotebookArt name="mail" width={31} height={31} /> הזמנות בהמתנה</h2>
 
           {invitations.length === 0 ? (
             <p>אין הזמנות ממתינות</p>
