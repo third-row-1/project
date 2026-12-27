@@ -23,6 +23,9 @@
 }
 
 .notebook-shell > .header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 120;
     border-radius: calc(var(--notebook-shell-radius) - 2px) calc(var(--notebook-shell-radius) - 2px) 0 0;
 }
 

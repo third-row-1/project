@@ -64,7 +64,7 @@ export default function Header() {
     }
 
     return (
-        <header className="header" data-menu-open={menuOpen} onKeyDown={handleEscape}>
+        <header ref={headerRef} className="header" data-menu-open={menuOpen} onKeyDown={handleEscape}>
             <NotebookBrand />
 
             <div className="header-controls">

@@ -1,9 +1,40 @@
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import "./Item.css";
 import NotebookArt from "../../../Notebook/NotebookArt";
 import { Check, Trash2 } from "lucide-react";
 import { getItemStatus, statusLabels } from "../itemStatus";
+
+function ItemMeasurement({ label, value, options, editable, onChange }) {
+  const choices = options ?? [];
+  const selectedName = typeof value === "string" ? value : value?.name ?? "";
+
+  if (!selectedName && !choices.length) return null;
+
+  if (!editable || !choices.length) {
+    return (
+      <div className="item-measure">
+        <span>{label}</span>
+        <span className="item-measure-value">{selectedName || "לא נבחר"}</span>
+      </div>
+    );
+  }
+
+  return (
+    <label className="item-measure">
+      <span>{label}</span>
+      <select value={selectedName} onChange={(event) => {
+        const option = choices.find(({ name }) => name === event.target.value);
+        if (option) onChange(option);
+      }}>
+        {!choices.some(({ name }) => name === selectedName) && (
+          <option value={selectedName} disabled>{selectedName || "בחירה"}</option>
+        )}
+        {choices.map(({ name }) => <option key={name} value={name}>{name}</option>)}
+      </select>
+    </label>
+  );
+}
 
 const Item = ({
   item,
@@ -109,76 +140,38 @@ const Item = ({
       </div>}
 
       <div className="item-quantity-row">
-        <span className="quantity-label">כמות:</span>
-
-        <div className="quantity-controls">
-          {canChangeQuantity && (
-            <button type="button" aria-label="הגדלת כמות" onClick={() => onIncrease(item._id)}>
-              +
-            </button>
-          )}
-          <span className="quantity-value">{item.quantity}</span>
-          {canChangeQuantity && (
-            <button type="button" aria-label="הפחתת כמות"
-              onClick={() => onDecrease(item._id)} disabled={item.quantity <= 1}>
-              −
-            </button>
-          )}
+        <div className="item-measure">
+          <span>כמות</span>
+          <div className={canChangeQuantity ? "quantity-controls" : "item-measure-value"}>
+            {canChangeQuantity && (
+              <button type="button" aria-label="הגדלת כמות" onClick={() => onIncrease(item._id)}>
+                +
+              </button>
+            )}
+            <span className="quantity-value">{item.quantity}</span>
+            {canChangeQuantity && (
+              <button type="button" aria-label="הפחתת כמות"
+                onClick={() => onDecrease(item._id)} disabled={item.quantity <= 1}>
+                −
+              </button>
+            )}
+          </div>
         </div>
 
-        {item.productId?.packageSizes?.length > 0 && (
-          <div>
-            <span>גודל אריזה:</span>
-
-            <select
-              aria-label="גודל אריזה"
-              value={item.packageSize?.name || ""}
-              onChange={(e) => {
-                const selected = item.productId.packageSizes.find(
-                  (p) => p.name === e.target.value
-                );
-
-                if (selected) {
-                  onChangePackageSize(item._id, selected);
-                }
-              }}
-              disabled={!canChangeQuantity}
-            >
-              {item.productId.packageSizes.map((p) => (
-                <option key={p.name} value={p.name}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        {item.productId?.unit?.length > 0 && (
-          <div>
-            <span>יחידת מידה:</span>
-
-            <select
-              aria-label="יחידת מידה"
-              value={item.unit?.name || ""}
-              onChange={(e) => {
-                const selected = item.productId.unit.find(
-                  (u) => u.name === e.target.value
-                );
-
-                if (selected) {
-                  onChangeUnit(item._id, selected);
-                }
-              }}
-              disabled={!canChangeQuantity}
-            >
-              {item.productId.unit.map((u) => (
-                <option key={u.name} value={u.name}>
-                  {u.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
+        <ItemMeasurement
+          label="יחידת מידה"
+          value={item.unit}
+          options={item.productId?.unit}
+          editable={canChangeQuantity}
+          onChange={(unit) => onChangeUnit(item._id, unit)}
+        />
+        <ItemMeasurement
+          label="גודל אריזה"
+          value={item.packageSize}
+          options={item.productId?.packageSizes}
+          editable={canChangeQuantity}
+          onChange={(packageSize) => onChangePackageSize(item._id, packageSize)}
+        />
       </div>
 
       {showShoppingActions && (

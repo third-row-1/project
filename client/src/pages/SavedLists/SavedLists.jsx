@@ -309,7 +309,10 @@ export default function SavedLists() {
 
   return (
     <section className="notebook-page">
-      <h1 className="notebook-title saved-lists-title">הרשימות שלך</h1>
+      <h1 className="notebook-title saved-lists-title">
+        <NotebookArt name="bookmark" width={38} height={38} />
+        הרשימות שלך
+      </h1>
 
       {householdId ? (
         <HouseholdLists
