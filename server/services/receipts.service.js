@@ -37,7 +37,11 @@ async function clearPreviousWeekList(householdId) {
 
 // הפונקציה המזמנת: כל התהליך עבור 3 הקבלות
 async function processReceipts({ householdId, userId, files }) {
-  const receiptLists = await Promise.all(files.map((file) => analyzeReceipt(file)));
+  const receiptLists = [];
+  
+  for (const file of files) {
+    receiptLists.push(await analyzeReceipt(file));
+  }
 
   receiptLists.sort((a, b) => new Date(a.date) - new Date(b.date));
 

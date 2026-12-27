@@ -1,4 +1,16 @@
-const { createHousehold, getAllHouseholdsById,getHouseholdById, leave, inviteUserToHousehold, leaveAndDelete, acceptInvite, updatePermissions, deleteInvite, removeMember } = require('../services/households.service.js');
+const {
+  createHousehold,
+  getAllHouseholdsById,
+  getHouseholdById,
+  leave,
+  inviteUserToHousehold,
+  leaveAndDelete,
+  acceptInvite,
+  declineInvite,
+  updatePermissions,
+  deleteInvite,
+  removeMember
+} = require('../services/households.service.js');
 const { AppError } = require('../middleware/error.middleware.js');
 async function postHousehold(req, res, next) {
   try {
@@ -98,15 +110,32 @@ async function accept(req, res, next) {
     next(error);
   }
 }
-
-async function deleteinvite(req, res, next) {
+async function decline(req, res, next) {
   try {
     const userId = req.user?._id;
     const householdId = req.params?.householdId;
-    await deleteInvite(householdId, userId)
-    return res.status(200).json({ message: 'Successfully deleted the invaite' });
+
+    await declineInvite(userId, householdId);
+
+    return res.status(200).json({
+      message: 'Invitation declined successfully.'
+    });
+  } catch (error) {
+    next(error);
   }
-  catch (error) {
+}
+
+async function deleteinvite(req, res, next) {
+  try {
+    const householdId = req.params?.householdId;
+    const invitationId = req.params?.invitationId;
+
+    await deleteInvite(householdId, invitationId, req.user?._id);
+
+    return res.status(200).json({
+      message: 'Successfully deleted the invitation'
+    });
+  } catch (error) {
     next(error);
   }
 }
@@ -137,4 +166,16 @@ async function removeHouseholdMember(req, res, next) {
     next(error);
   }
 }
-module.exports = { postHousehold, getAllHouseholds,getHousehold, invaiteUser, leaveHousehold, leaveAndDeleteHousehold, accept, deleteinvite, permissions, removeHouseholdMember };
+module.exports = {
+  postHousehold,
+  getAllHouseholds,
+  getHousehold,
+  invaiteUser,
+  leaveHousehold,
+  leaveAndDeleteHousehold,
+  accept,
+  decline,
+  deleteinvite,
+  permissions,
+  removeHouseholdMember
+};
