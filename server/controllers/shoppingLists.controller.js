@@ -97,16 +97,40 @@ async function getListsByType(req, res, next) {
 
 async function postSpecialShoppingList(req, res, next) {
   try {
-    const { name } = req.body ?? {};
+    const { name, scheduledDate } = req.body ?? {};
 
     if (typeof name !== 'string' || !name.trim()) {
-      throw new AppError('List name is required.', 400, 'INVALID_LIST_NAME');
+      throw new AppError(
+        'List name is required.',
+        400,
+        'INVALID_LIST_NAME'
+      );
+    }
+
+    let parsedDate = null;
+
+    if (scheduledDate != null && scheduledDate !== '') {
+      parsedDate = new Date(scheduledDate);
+
+      if (
+        typeof scheduledDate !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(scheduledDate) ||
+        Number.isNaN(parsedDate.getTime()) ||
+        parsedDate.toISOString().slice(0, 10) !== scheduledDate
+      ) {
+        throw new AppError(
+          'Invalid scheduled date.',
+          400,
+          'INVALID_SCHEDULED_DATE'
+        );
+      }
     }
 
     const list = await ShoppingList.create({
       householdId: req.householdId,
       name: name.trim(),
       type: 'special',
+      scheduledDate: parsedDate,
       items: [],
     });
 

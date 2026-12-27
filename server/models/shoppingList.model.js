@@ -21,19 +21,19 @@ const shoppingListItemSchema = new Schema({
   productId: { type: Schema.Types.ObjectId, ref: 'Product', required: true },
   productName: { type: String, required: true, trim: true },
   checkedOutAt: { type: Date, default: null },
-//  status: {
-//   type: String,
-//   enum: ITEM_STATUSES,
-//   required: true,
-// },
-statuses: {
-  type: [{ type: String, enum: ITEM_STATUSES, required: true }],
-  default: undefined,
-  validate: {
-    validator: (value) => Array.isArray(value) && value.length > 0,
-    message: 'Status history must contain at least one status.',
+  //  status: {
+  //   type: String,
+  //   enum: ITEM_STATUSES,
+  //   required: true,
+  // },
+  statuses: {
+    type: [{ type: String, enum: ITEM_STATUSES, required: true }],
+    default: undefined,
+    validate: {
+      validator: (value) => Array.isArray(value) && value.length > 0,
+      message: 'Status history must contain at least one status.',
+    },
   },
-},
   suggester: { type: Schema.Types.ObjectId, ref: 'User', default: null },
   approver: { type: Schema.Types.ObjectId, ref: 'User', default: null },
   quantity: { type: Number, min: 0, required: true },
@@ -59,6 +59,7 @@ const shoppingListSchema = new Schema({
     required: true,
   },
   date: { type: Date, default: Date.now },
+  scheduledDate: { type: Date, default: null },
   items: { type: [shoppingListItemSchema], default: [] },
 });
 

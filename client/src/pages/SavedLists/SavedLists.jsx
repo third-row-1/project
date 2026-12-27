@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, Plus, Trash2 } from "lucide-react";
+import { ChevronLeft, Plus, Trash2, BellRing } from "lucide-react";
 import "./SavedLists.css";
 import { useAuth } from "../../context/AuthContext";
 import { useHousehold } from "../../context/HouseholdContext";
@@ -12,6 +12,11 @@ import {
   getHouseholdListsByType,
 } from "../../services/shoppingListService";
 
+import {
+  isUpcomingSpecialList,
+  getUpcomingSpecialListDays,
+} from "../../utils/specialListReminder";
+
 const listSections = [
   { type: "current_week", title: "השבוע הנוכחי", illustration: "produce", path: "/current-shopping-list" },
   { type: "previous_week", title: "שבועות קודמים", illustration: "calendar", path: "/previous-shopping-list", tone: "warm" },
@@ -20,9 +25,12 @@ const listSections = [
 
 function HouseholdLists({ householdId, isAdmin }) {
   const { token } = useAuth();
+  const { notifySpecialListsChanged } = useHousehold();
 
   const [sections, setSections] = useState(null);
   const [loadError, setLoadError] = useState("");
+
+  const [scheduledDate, setScheduledDate] = useState("");
 
   const [newListName, setNewListName] = useState("");
   const [createError, setCreateError] = useState("");
@@ -57,6 +65,7 @@ function HouseholdLists({ householdId, isAdmin }) {
 
   function openCreateDialog() {
     setNewListName("");
+    setScheduledDate("");
     setCreateError("");
     createDialogRef.current.showModal();
   }
@@ -75,7 +84,13 @@ function HouseholdLists({ householdId, isAdmin }) {
     setCreateError("");
 
     try {
-      const newList = await createSpecialList(householdId, name, token);
+      const newList = await createSpecialList(
+        householdId,
+        name,
+        scheduledDate || null,
+        token
+      );
+      notifySpecialListsChanged();
 
       setSections((previousSections) =>
         previousSections.map((section) =>
@@ -109,6 +124,8 @@ function HouseholdLists({ householdId, isAdmin }) {
     try {
       await deleteList(listId, token);
 
+      notifySpecialListsChanged();
+
       setSections((previousSections) =>
         previousSections.map((section) => ({
           ...section,
@@ -127,14 +144,42 @@ function HouseholdLists({ householdId, isAdmin }) {
   if (loadError) return <p role="alert">{loadError}</p>;
   if (!sections) return <p role="status">טוענת רשימות…</p>;
 
+  const displayedSections = sections.map((section) => {
+    if (section.type !== "special") {
+      return section;
+    }
+
+    return {
+      ...section,
+      lists: [...section.lists].sort((a, b) => {
+        const daysA =
+          getUpcomingSpecialListDays(a.scheduledDate)
+          ?? Number.MAX_SAFE_INTEGER;
+
+        const daysB =
+          getUpcomingSpecialListDays(b.scheduledDate)
+          ?? Number.MAX_SAFE_INTEGER;
+
+        return daysA - daysB;
+      }),
+    };
+  });
+
   return (
     <>
       <div className="notebook-card-grid saved-lists-grid">
-        {sections.map(({ type, title, illustration, path, tone, lists }) => (
+        {displayedSections.map(({ type, title, illustration, path, tone, lists }) => (
           <section key={type} className="notebook-card" data-list-type={type} data-tone={tone}>
             <header className="saved-list-card-header">
               <h2 className="notebook-card-title">
-                <NotebookArt name={illustration} width={34} height={34} />{title}
+                <NotebookArt name={illustration} width={34} height={34} />
+                {title}
+
+                {type === "special" &&
+                  lists.some(list => isUpcomingSpecialList(list.scheduledDate)) && (
+                    <BellRing size={20} />
+                  )
+                }
               </h2>
               {type === "special" && isAdmin && (
                 <button type="button" className="notebook-primary saved-list-add" onClick={openCreateDialog}>
@@ -147,7 +192,29 @@ function HouseholdLists({ householdId, isAdmin }) {
                 {lists.map((list) => (
                   <li key={list._id}>
                     <Link to={path} state={{ shoppingList: list }}>
-                      <span>{list.name}</span><ChevronLeft size={18} aria-hidden="true" />
+                      <span className="saved-list-name">
+                        {list.name}
+
+                        {type === "special" && list.scheduledDate && (
+                          <span className="special-list-date">
+                            {new Date(list.scheduledDate).toLocaleDateString("he-IL", {
+                              day: "numeric",
+                              month: "long",
+                              timeZone: "UTC"
+                            })}
+                          </span>
+                        )}
+
+                        {type === "special" &&
+                          isUpcomingSpecialList(list.scheduledDate) && (
+                            <span className="special-list-reminder">
+                              <BellRing size={16} />
+                              מועד הקנייה מתקרב
+                            </span>
+                          )
+                        }
+                      </span>
+                      <ChevronLeft size={18} aria-hidden="true" />
                     </Link>
                     {type === "special" && isAdmin && (
                       <button type="button" aria-label={`מחיקת הרשימה ${list.name}`}
@@ -182,6 +249,19 @@ function HouseholdLists({ householdId, isAdmin }) {
           disabled={isCreating}
           required
         />
+
+        <label htmlFor="scheduled-date">
+          תאריך הקנייה (אופציונלי)
+        </label>
+        <input
+          id="scheduled-date"
+          className="notebook-input"
+          type="date"
+          value={scheduledDate}
+          onChange={(event) => setScheduledDate(event.target.value)}
+          disabled={isCreating}
+        />
+
       </NotebookDialog>
 
       <NotebookDialog
