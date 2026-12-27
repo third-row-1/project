@@ -2,6 +2,7 @@ const { randomUUID } = require('node:crypto');
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/user.model.js");
+const { validEmail } = require("../utils/emailValidation.js");
 
 const { AppError } = require("../middleware/error.middleware");
 
@@ -14,45 +15,51 @@ const signToken = (user) =>
   });
 
 const validPassword = (p) => typeof p === "string" && p.length >= 8;
-const validEmail = (e) => typeof e === "string" && /^\S+@\S+\.\S+$/.test(e.trim());
-
 
 
 async function register({ userName, email, password }) {
-  if (!userName || !validEmail(email)) {
-      throw new AppError("userName and valid email are required");
+  if (!userName) {
+    throw new AppError("Username is required", 400);
+  }
+
+  if (!validEmail(email)) {
+    throw new AppError("Invalid email address", 400);
   }
 
   if (!validPassword(password)) {
-      throw new AppError("Password must be at least 8 characters");
+    throw new AppError("Password must be at least 8 characters");
   }
 
   const normalizedEmail = email.trim().toLowerCase();
 
   if (await User.findOne({ email: normalizedEmail })) {
-      throw new AppError("Email already exists", 409);
+    throw new AppError("Email already exists", 409);
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
 
   const user = await User.create({
-      userName,
-      email: normalizedEmail,
-      passwordHash
+    userName,
+    email: normalizedEmail,
+    passwordHash
   });
 
   // חיבור הזמנות קיימות למשתמש החדש
   await linkPendingInvitationsToUser(user);
 
   return {
-      user,
-      token: signToken(user)
+    user,
+    token: signToken(user)
   };
 }
 
 async function login({ email, password }) {
-  if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
-    throw new AppError("Email and password are required");
+  if (!validEmail(email)) {
+    throw new AppError("Invalid email address", 400);
+  }
+
+  if (typeof password !== "string" || !password) {
+    throw new AppError("Password is required", 400);
   }
 
   const user = await User.findOne({ email: email.trim().toLowerCase() })
@@ -103,7 +110,7 @@ async function deleteUser(userId) {
 }
 
 function getById(userId) {
-    return User.findById(userId);
+  return User.findById(userId);
 }
 
 module.exports = { register, login, updateProfile, changePassword, deleteUser, getById };

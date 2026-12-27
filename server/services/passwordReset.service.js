@@ -5,6 +5,7 @@ const User = require('../models/user.model');
 const PasswordReset = require('../models/passwordReset.model');
 const { AppError } = require('../middleware/error.middleware');
 const { sendMail } = require('./mail.service');
+const { validEmail } = require("../utils/emailValidation.js");
 
 const CODE_TTL_MS = 10 * 60 * 1000;
 const RESEND_COOLDOWN_MS = 60 * 1000
@@ -16,7 +17,7 @@ const hashCode = (userId, code) =>
   crypto.createHmac('sha256', secret()).update(`${userId}:${code}`).digest('hex');
 
 const normalizeEmail = (e) => (typeof e === 'string' ? e.trim().toLowerCase() : null);
-const validEmail = (e) => typeof e === 'string' && /^\S+@\S+\.\S+$/.test(e);
+
 const validPassword = (p) => typeof p === 'string' && p.length >= 8;
 
 async function requestReset({ email }) {
