@@ -30,11 +30,18 @@ const userSchema = new mongoose.Schema({
   },
 
   householdList: { type: [householdSchema], default: [] },
-  passwordHash: { type: String, required: true, select: false },
+  passwordHash: {
+    type: String,
+    required: function () { return !this.googleId; },
+    select: false,
+  },
+  googleId: { type: String, unique: true, sparse: true },
+  // Legacy fields are read only during migration on login.
   hashedPassword: { type: String, select: false },
   name: { type: String, select: false },
   authUserId: { type: String },
   dateAccountCreated: { type: Date, default: Date.now },
+  lastSelectedHouseholdId: { type: String, default: null }
 });
 
 userSchema.set("toJSON", {
@@ -42,6 +49,7 @@ userSchema.set("toJSON", {
     delete ret.passwordHash;
     delete ret.hashedPassword;
     delete ret.name;
+    delete ret.googleId;
     delete ret.__v;
     return ret;
   },

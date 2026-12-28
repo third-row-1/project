@@ -16,3 +16,7 @@ export function getUserByID(id, token) {
   return getById("/user", id, token);
 }
 
+
+export function updateLastSelectedHousehold(householdId, userToken) {
+    return patch( `/user/last-selected-household/${householdId}`,{}, userToken);
+}

@@ -4,6 +4,7 @@ const auth = require('../middleware/auth.middleware.js');
 
 router.post("/register", c.register);
 router.post("/login", c.login);
+router.post("/google", c.loginWithGoogle);
 router.post("/forgot-password", c.forgotPassword);
 router.post("/verify-reset-code", c.verifyResetCode);
 router.post("/reset-password", c.resetPassword);
