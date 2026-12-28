@@ -138,4 +138,4 @@ async function saveLastHousehold(userId, householdId) {
   }
 }
 
-module.exports = { register, login, updateProfile, changePassword, deleteUser, getById, saveLastHousehold };
+module.exports = { register, login, loginWithGoogle, updateProfile, changePassword, deleteUser, getById, saveLastHousehold };
