@@ -158,9 +158,34 @@
 }
 
 .shopping-list-checkout {
-    display: flex;
-    justify-content: center;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
     margin-block-start: 18px;
+}
+
+.shopping-list-checkout button[aria-disabled="true"] {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+.shopping-list-stamp:not(.visually-hidden) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 7px 13px;
+    border: 2px dashed var(--color-success);
+    border-radius: var(--radius-small);
+    background: var(--color-success-bg);
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .shopping-list-stamp:not(.visually-hidden) {
+        animation: notebook-stamp-in var(--notebook-motion-standard) var(--notebook-motion-ease);
+    }
 }
 
 @media (max-width: 899px) {

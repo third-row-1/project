@@ -11,9 +11,6 @@ export default function closeNotebookDialog(dialog) {
         if (dialog.open) dialog.close();
     }
 
-    if (exit) {
-        exit.finished.then(finish, finish);
-    } else {
-        finish();
-    }
+    if (exit) return exit.finished.then(finish, finish);
+    finish();
 }

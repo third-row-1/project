@@ -112,3 +112,9 @@
     font-weight: 500;
     color: #b45309;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+    .saved-list-entry-new {
+        animation: notebook-paper-in var(--notebook-motion-standard) var(--notebook-motion-ease);
+    }
+}

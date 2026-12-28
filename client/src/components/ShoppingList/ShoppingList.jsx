@@ -3,7 +3,8 @@ import NotebookDialog from "../NotebookDialog/NotebookDialog";
 import closeNotebookDialog from "../NotebookDialog/closeNotebookDialog";
 import NotebookFeedback from "../Notebook/NotebookFeedback";
 import useStickyHeight from "../../hooks/useStickyHeight";
-import useCartRowMotion from "./useCartRowMotion";
+import useNotebookListMotion from "../../hooks/useNotebookListMotion";
+import { fadeOutNotebookEntries, prefersReducedMotion } from "../../utils/notebookMotion";
 import NotebookArt from "../Notebook/NotebookArt";
 import {
   updateShoppingListItem,
@@ -26,6 +27,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
   const toolbarRef = useRef(null);
   const checkoutButtonRef = useRef(null);
   const checkoutDialogRef = useRef(null);
+  const deletingItems = useRef(new Set());
   const listId = list._id;
   const role = selectedHousehold?.role;
   const [isLoading, setIsLoading] = useState(false);
@@ -37,10 +39,15 @@ const ShoppingList = ({ list, title, embedded = false }) => {
     return getPermissions(list.type, role, item, user?._id);
   };
   const [items, setItems] = useState(list.items);
-  const captureCartMove = useCartRowMotion(items, shoppingListRef);
+  const captureListChange = useNotebookListMotion(
+    items,
+    shoppingListRef,
+    ".shopping-list-category-title, .shopping-list-category > .item"
+  );
 
   const [scrollTargetId, setScrollTargetId] = useState(null);
   const [statusMessage, setStatusMessage] = useState("");
+  const [checkoutCompleted, setCheckoutCompleted] = useState(false);
 
   useEffect(() => {
     if (!scrollTargetId) return;
@@ -49,7 +56,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
 
     if (!element) return;
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reducedMotion = prefersReducedMotion();
     if (scrollTargetId.focus) element.focus({ preventScroll: true });
     element.scrollIntoView({
       behavior: reducedMotion ? "instant" : "smooth",
@@ -84,11 +91,15 @@ const ShoppingList = ({ list, title, embedded = false }) => {
     setCheckoutError("");
     try {
       await checkout(selectedHousehold.householdId, listId, token);
+      await closeNotebookDialog(checkoutDialogRef.current);
+
+      const purchasedRows = shoppingListRef.current?.querySelectorAll('.shopping-list-category > .item[data-status="in_cart"]');
+      await fadeOutNotebookEntries(Array.from(purchasedRows ?? []));
+      captureListChange();
       setItems((prevItems) =>
         prevItems.filter((item) => item.statuses.at(-1) !== "in_cart")
       );
-      closeNotebookDialog(checkoutDialogRef.current);
-      setStatusMessage("הקנייה הסתיימה");
+      setCheckoutCompleted(true);
     } catch (error) {
       console.error("Failed to checkout shopping list:", error);
       setCheckoutError("לא ניתן לסיים את הקנייה");
@@ -106,6 +117,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
       await validateCheckout(selectedHousehold.householdId, listId, token);
 
       setCheckoutError("");
+      setCheckoutCompleted(false);
       checkoutDialogRef.current?.showModal();
     } catch (error) {
       console.error("Failed to validate checkout:", error);
@@ -122,7 +134,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
     }
   }
   // עדכון במסד נתונים
-  const saveUpdateItem = async (itemId, data, { animateCartMove = false } = {}) => {
+  const saveUpdateItem = async (itemId, data) => {
     try {
       setUpdateError("");
 
@@ -133,7 +145,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
         token
       );
 
-      if (animateCartMove) captureCartMove(itemId);
+      if (data.statuses) captureListChange(document.getElementById(`shopping-item-${itemId}`));
 
       setItems((prevItems) =>
         prevItems.map((item) =>
@@ -194,6 +206,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
       },
     ]);
 
+    setCheckoutCompleted(false);
     setScrollTargetId({ id: newItem._id });
     setStatusMessage(`${product.productName || product.Name} נוסף לרשימה`);
   };
@@ -211,14 +224,31 @@ const ShoppingList = ({ list, title, embedded = false }) => {
   // מחיקת מוצר
   const deleteItem = async (_id) => {
     const item = items.find((item) => item._id === _id);
-    if (!item || !getItemPermissions(item).canDeleteProduct) return;
+    if (!item || !getItemPermissions(item).canDeleteProduct || deletingItems.current.has(_id)) return;
 
+    deletingItems.current.add(_id);
+    setUpdateError("");
     try {
       await removeShoppingListItem(listId, _id, token);
 
+      const row = document.getElementById(`shopping-item-${_id}`);
+      if (row && shoppingListRef.current?.contains(row)) {
+        if (row.contains(document.activeElement)) {
+          const nextButton = row.nextElementSibling?.querySelector(".delete-btn")
+            ?? row.previousElementSibling?.querySelector(".delete-btn");
+          (nextButton ?? shoppingListRef.current).focus({ preventScroll: true });
+        }
+
+        await fadeOutNotebookEntries([row]);
+      }
+
+      captureListChange();
       setItems((prevItems) => prevItems.filter((item) => item._id !== _id));
     } catch (error) {
       console.error("Failed to delete shopping list item:", error);
+      setUpdateError("לא ניתן למחוק את המוצר");
+    } finally {
+      deletingItems.current.delete(_id);
     }
   };
 
@@ -268,7 +298,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
 
     await saveUpdateItem(_id, {
       statuses: updatedStatuses,
-    }, { animateCartMove: true });
+    });
   };
 
   //אישור הצעות והכנסה לרשימת קניות
@@ -339,7 +369,8 @@ const ShoppingList = ({ list, title, embedded = false }) => {
   return (
     <div
       ref={shoppingListRef}
-      className={embedded ? "shoopping-list" : "notebook-page shoopping-list"}
+      tabIndex={-1}
+      className={`shoopping-list notebook-page-enter${embedded ? "" : " notebook-page"}`}
     >
       {(title || permissions.canRequestProduct) && (
         <div className="shopping-list-toolbar" ref={toolbarRef}>
@@ -377,13 +408,15 @@ const ShoppingList = ({ list, title, embedded = false }) => {
 
       {permissions.canFinishCheckout && (
         <div className="shopping-list-checkout">
+          <NotebookFeedback className="shopping-list-stamp">
+            {checkoutCompleted && <><Check size={21} aria-hidden="true" /> הקנייה הושלמה</>}
+          </NotebookFeedback>
           <button
             type="button"
             className="notebook-primary"
             ref={checkoutButtonRef}
             onClick={openCheckoutConfirmation}
             aria-disabled={isValidating || isLoading || items.length === 0}
-            disabled={items.length === 0}
           >
             <Check size={20} aria-hidden="true" />
             {isValidating ? "בודקת..." : "סיימתי קניות"}

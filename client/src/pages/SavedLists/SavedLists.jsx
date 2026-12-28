@@ -8,6 +8,8 @@ import NotebookLoader from "../../components/Notebook/NotebookLoader";
 import NotebookArt from "../../components/Notebook/NotebookArt";
 import NotebookDialog from "../../components/NotebookDialog/NotebookDialog";
 import closeNotebookDialog from "../../components/NotebookDialog/closeNotebookDialog";
+import useNotebookListMotion from "../../hooks/useNotebookListMotion";
+import { fadeOutNotebookEntries } from "../../utils/notebookMotion";
 import {
   createSpecialList,
   deleteList,
@@ -30,6 +32,9 @@ function HouseholdLists({ householdId, isAdmin }) {
   const { notifySpecialListsChanged } = useHousehold();
 
   const [sections, setSections] = useState(null);
+  const [createdListId, setCreatedListId] = useState(null);
+  const specialEntriesRef = useRef(null);
+  const captureListChange = useNotebookListMotion(sections, specialEntriesRef, ":scope > li");
   const [loadError, setLoadError] = useState("");
 
   const [scheduledDate, setScheduledDate] = useState("");
@@ -95,7 +100,10 @@ function HouseholdLists({ householdId, isAdmin }) {
         token
       );
       notifySpecialListsChanged();
+      await closeNotebookDialog(createDialogRef.current);
 
+      captureListChange();
+      setCreatedListId(newList._id);
       setSections((previousSections) =>
         previousSections.map((section) =>
           section.type === "special"
@@ -103,8 +111,6 @@ function HouseholdLists({ householdId, isAdmin }) {
             : section
         )
       );
-
-      closeNotebookDialog(createDialogRef.current);
     } catch {
       setCreateError("לא הצלחנו ליצור את הרשימה. נסי שוב.");
     } finally {
@@ -130,16 +136,21 @@ function HouseholdLists({ householdId, isAdmin }) {
       await deleteList(listId, token);
 
       notifySpecialListsChanged();
+      deleted.current = true;
+      await closeNotebookDialog(deleteDialogRef.current);
 
+      const entry = document.getElementById(`saved-list-${listId}`);
+      if (entry && specialEntriesRef.current?.contains(entry)) {
+        await fadeOutNotebookEntries([entry]);
+      }
+
+      captureListChange();
       setSections((previousSections) =>
         previousSections.map((section) => ({
           ...section,
           lists: section.lists.filter((list) => list._id !== listId),
         }))
       );
-
-      deleted.current = true;
-      closeNotebookDialog(deleteDialogRef.current);
     } catch {
       setDeleteError("לא הצלחנו למחוק את הרשימה. נסי שוב.");
     } finally {
@@ -173,7 +184,7 @@ function HouseholdLists({ householdId, isAdmin }) {
 
   return (
     <>
-      <div className="notebook-card-grid saved-lists-grid">
+      <div className="notebook-card-grid saved-lists-grid notebook-page-enter">
         {displayedSections.map(({ type, title, illustration, path, tone, lists }) => (
           <section key={type} className="notebook-card" data-list-type={type} data-tone={tone}>
             <header className="saved-list-card-header">
@@ -196,10 +207,11 @@ function HouseholdLists({ householdId, isAdmin }) {
               )}
             </header>
             {lists.length === 0 ? <p>אין רשימות מסוג זה.</p> : (
-              <ul className="saved-list-entries">
+              <ul className="saved-list-entries" ref={type === "special" ? specialEntriesRef : undefined}>
                 {lists.map((list) => (
-                  <li key={list._id}>
-                    <Link to={path} state={{ shoppingList: list }}>
+                  <li key={list._id} id={`saved-list-${list._id}`}
+                    className={list._id === createdListId ? "saved-list-entry-new" : undefined}>
+                    <Link to={path} state={{ shoppingList: list, householdId }}>
                       <span className="saved-list-name">
                         {list.name}
 
