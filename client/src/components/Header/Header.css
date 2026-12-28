@@ -1,5 +1,6 @@
 .header {
     display: grid;
+    reading-flow: grid-rows;
     grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-areas:
         "brand household controls"
@@ -183,7 +184,9 @@
     outline-color: var(--color-accent);
 }
 
-.header-profile-actions :is(a, button):focus-visible {
+.header-profile-actions :is(a, button):focus-visible,
+.header .household-dropdown :is(.dropdown-toggle, .dropdown-menu button):focus-visible {
+    outline-offset: -3px;
     outline-color: var(--color-primary);
 }
 
@@ -204,6 +207,11 @@
 
     .header[data-menu-open="false"] :is(.header-nav, .header-household) {
         display: none;
+    }
+
+    .header > .notebook-brand {
+        white-space: normal;
+        line-height: 1.2;
     }
 
     .header > .notebook-brand,

@@ -1,42 +1,59 @@
-
 import { useLayoutEffect, useRef } from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import Header from '../components/Header/Header';
 import { useAuth } from '../context/AuthContext';
+import useStickyHeight from '../hooks/useStickyHeight';
 
-function ProtectedLayout() {
-    const { isAuthenticated } = useAuth();
-    const shellRef = useRef(null);
+function ProtectedContent() {
     const headerRef = useRef(null);
+    const mainRef = useRef(null);
+    const { pathname } = useLocation();
+    const previousPath = useRef(pathname);
+    useStickyHeight(headerRef, '--notebook-header-height');
 
     useLayoutEffect(() => {
-        const shell = shellRef.current;
-        const header = headerRef.current;
-        if (!shell || !header) return;
+        if (previousPath.current === pathname) return;
+        previousPath.current = pathname;
+        window.scrollTo(0, 0);
+        mainRef.current.focus({ preventScroll: true });
+    }, [pathname]);
 
-        function updateHeaderHeight() {
-            shell.style.setProperty('--notebook-header-height', `${header.getBoundingClientRect().height}px`);
-        }
-
-        updateHeaderHeight();
-        const observer = new ResizeObserver(updateHeaderHeight);
-        observer.observe(header, { box: 'border-box' });
-        return () => observer.disconnect();
-    }, [isAuthenticated]);
-
-    // אם המשתמש לא מחובר, נעביר אותו להתחברות
-    if (!isAuthenticated) {
-        return <Navigate to="/login" replace />;
+    function skipToContent(event) {
+        event.preventDefault();
+        mainRef.current.focus();
+        window.scrollTo(0, 0);
     }
+
+    function keepFocusVisible(event) {
+        if (!event.target.matches(':focus-visible') || event.target.closest('dialog')) return;
+
+        const toolbar = mainRef.current.querySelector('.shopping-list-toolbar');
+        const stickySearch = toolbar?.querySelector('.search-container');
+        const headerBottom = headerRef.current.getBoundingClientRect().bottom;
+        const stickyBottom = event.target.closest('.shopping-list-toolbar')
+            ? headerBottom
+            : Math.max(headerBottom, toolbar?.getBoundingClientRect().bottom ?? 0,
+                stickySearch?.getBoundingClientRect().bottom ?? 0);
+        const { top, bottom } = event.target.getBoundingClientRect();
+
+        if (bottom > 0 && top < stickyBottom && top >= 0) {
+            window.scrollBy(0, top - stickyBottom - 8);
+        }
+    }
+
     return (
-        <div className="notebook-shell" ref={shellRef}>
+        <div className="notebook-shell">
+            <a className="skip-link" href="#main-content" onClick={skipToContent}>דילוג לתוכן הראשי</a>
             <Header headerRef={headerRef} />
 
-            <main>
+            <main id="main-content" ref={mainRef} tabIndex={-1} onFocus={keepFocusVisible}>
                 <Outlet />
             </main>
         </div>
     );
 }
 
-export default ProtectedLayout;
+export default function ProtectedLayout() {
+    const { isAuthenticated } = useAuth();
+    return isAuthenticated ? <ProtectedContent /> : <Navigate to="/login" replace />;
+}
