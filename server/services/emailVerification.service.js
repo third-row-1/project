@@ -4,28 +4,51 @@ const User = require("../models/user.model.js");
 const { AppError } = require("../middleware/error.middleware.js");
 const { linkPendingInvitationsToUser } = require("./households.service.js");
 async function sendEmailVerification(user) {
-  // יצירת אסימון אקראי ומאובטח
-  const verificationToken = randomBytes(32).toString("hex");
+    // יצירת אסימון אקראי ומאובטח
+    const verificationToken = randomBytes(32).toString("hex");
 
-  // שמירת גיבוב האסימון במסד הנתונים
-  const hashedToken = createHash("sha256")
-    .update(verificationToken)
-    .digest("hex");
+    // שמירת גיבוב האסימון במסד הנתונים
+    const hashedToken = createHash("sha256")
+        .update(verificationToken)
+        .digest("hex");
 
-  // תוקף האסימון: 24 שעות
-  const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    // תוקף האסימון: 24 שעות
+    const now = Date.now();
+    const expiresAt = new Date(now + 24 * 60 * 60 * 1000);
+    const cooldownLimit = new Date(now - 60 * 1000);
 
-  user.emailVerificationToken = hashedToken;
-  user.emailVerificationExpires = expiresAt;
+    const result = await User.updateOne(
+        {
+            _id: user._id,
+            emailVerified: false,
+            $or: [
+                { emailVerificationRequestedAt: { $exists: false } },
+                { emailVerificationRequestedAt: { $lte: cooldownLimit } },
+            ],
+        },
+        {
+            $set: {
+                emailVerificationToken: hashedToken,
+                emailVerificationExpires: expiresAt,
+                emailVerificationRequestedAt: new Date(now),
+            },
+        }
+    );
 
-  await user.save();
+    if (result.matchedCount !== 1) {
+        throw new AppError(
+            "Cannot send verification email at this time",
+            429,
+            "VERIFICATION_RESEND_COOLDOWN"
+        );
+    }
 
-  const siteUrl = process.env.CLIENT_URL.replace(/\/$/, "");
-  const verificationUrl = `${siteUrl}/verify-email?token=${verificationToken}`;
+    const siteUrl = process.env.CLIENT_URL.replace(/\/$/, "");
+    const verificationUrl = `${siteUrl}/verify-email?token=${verificationToken}`;
 
-  const subject = "אישור כתובת המייל שלך - Nerd Cart";
+    const subject = "אישור כתובת המייל שלך - Nerd Cart";
 
-  const text = `
+    const text = `
 שלום ${user.userName}!
 
 תודה שנרשמת ל-Nerd Cart.
@@ -39,7 +62,7 @@ ${verificationUrl}
 צוות Nerd Cart
     `;
 
-  const html = `
+    const html = `
         <div dir="rtl" style="font-family: Arial, sans-serif;">
             <h2>ברוכים הבאים ל-Nerd Cart!</h2>
             <p>שלום ${user.userName},</p>
@@ -62,12 +85,12 @@ ${verificationUrl}
         </div>
     `;
 
-  await sendMail({
-    to: user.email,
-    subject,
-    text,
-    html,
-  });
+    await sendMail({
+        to: user.email,
+        subject,
+        text,
+        html,
+    });
 }
 async function verifyEmail(verificationToken) {
     if (!verificationToken) {

@@ -29,6 +29,11 @@ const userSchema = new mongoose.Schema({
     select: false,
   },
 
+  emailVerificationRequestedAt: {
+    type: Date,
+    select: false,
+  },
+
   householdList: { type: [householdSchema], default: [] },
   passwordHash: {
     type: String,

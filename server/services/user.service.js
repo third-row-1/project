@@ -62,6 +62,38 @@ async function register({ userName, email, password }) {
 }
 
 
+async function resendEmailVerification({ email, password }) {
+  if (!validEmail(email)) {
+    throw new AppError("Invalid email address", 400);
+  }
+
+  if (typeof password !== "string" || !password) {
+    throw new AppError("Password is required", 400);
+  }
+
+  const user = await User.findOne({
+    email: email.trim().toLowerCase(),
+  }).select("+passwordHash +hashedPassword");
+
+  const passwordHash = user?.passwordHash ?? user?.hashedPassword;
+
+  if (typeof passwordHash !== "string" ||
+    !(await bcrypt.compare(password, passwordHash))) {
+    throw new AppError("Invalid email or password", 401);
+  }
+
+  if (user.emailVerified === true) {
+    throw new AppError("Email is already verified", 409);
+  }
+
+  await sendEmailVerification(user);
+
+  return {
+    message: "Verification email sent successfully",
+  };
+}
+
+
 async function login({ email, password }) {
   if (!validEmail(email)) {
     throw new AppError("Invalid email address", 400);
@@ -69,6 +101,14 @@ async function login({ email, password }) {
 
   if (typeof password !== "string" || !password) {
     throw new AppError("Password is required", 400);
+  }
+
+  if (user.emailVerified !== true) {
+    throw new AppError(
+      "Email address is not verified",
+      403,
+      "EMAIL_NOT_VERIFIED"
+    );
   }
 
   const user = await User.findOne({ email: email.trim().toLowerCase() })
@@ -155,6 +195,7 @@ async function loginWithGoogle({ credential, password }) {
     userName: name?.trim() || normalizedEmail.split("@")[0],
     email: normalizedEmail,
     googleId: sub,
+    emailVerified: true,
   });
 
   await linkPendingInvitationsToUser(user);
@@ -224,4 +265,5 @@ module.exports = {
   getById,
   saveLastHousehold,
   verifyEmail: verifyEmailToken,
+  resendEmailVerification,
 };

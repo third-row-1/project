@@ -14,8 +14,8 @@ exports.verifyEmail = asyncHandler(async (req, res) => {
   const result = await authService.verifyEmail(token);
 
   res.status(200).json({
-      success: true,
-      ...result,
+    success: true,
+    ...result,
   });
 });
 
@@ -47,4 +47,12 @@ exports.resetPassword = asyncHandler(async (req, res) => {
 exports.logout = asyncHandler(async (req, res) => {
   await revokeToken(req.authToken, req.authTokenExpiresAt);
   return res.status(204).send();
+});
+
+exports.resendEmailVerification = asyncHandler(async (req, res) => {
+  const result = await authService.resendEmailVerification(
+    req.body ?? {}
+  );
+
+  res.status(200).json(result);
 });

@@ -2,7 +2,7 @@ import { Check } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
-import { login, loginWithGoogle } from '../../services/authService.js';
+import { login, loginWithGoogle, resendEmailVerification } from '../../services/authService.js';
 import { useAuth } from '../../context/AuthContext';
 import AuthNotebook from '../../components/AuthNotebook/AuthNotebook';
 import NotebookFeedback from '../../components/Notebook/NotebookFeedback';
@@ -24,7 +24,12 @@ function Login() {
     const [passwordError, setPasswordError] = useState('');
     const [formError, setFormError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-        // מתמלא רק כשהמייל של גוגל כבר שייך לחשבון עם סיסמה
+
+    const [canResend, setCanResend] = useState(false);
+    const [isResending, setIsResending] = useState(false);
+    const [resendMessage, setResendMessage] = useState('');
+
+    // מתמלא רק כשהמייל של גוגל כבר שייך לחשבון עם סיסמה
     const [googleCredential, setGoogleCredential] = useState(null);
 
 
@@ -73,6 +78,8 @@ function Login() {
 
 
         setFormError('');
+        setCanResend(false);
+        setResendMessage('');
 
 
         if (!validate()) {
@@ -104,7 +111,10 @@ function Login() {
             console.error('Login error:', err);
 
 
-            if (err.code === 'INVALID_GOOGLE_CREDENTIAL') {
+            if (err.code === 'EMAIL_NOT_VERIFIED') {
+                setFormError('יש לאמת את כתובת המייל לפני ההתחברות');
+                setCanResend(!googleCredential);
+            } else if (err.code === 'INVALID_GOOGLE_CREDENTIAL') {
                 setGoogleCredential(null);
                 setFormError('פג תוקף החיבור לגוגל, יש ללחוץ שוב על הכפתור של גוגל');
             } else if (err.status === 401) {
@@ -119,6 +129,10 @@ function Login() {
     };
 
     const handleGoogleSuccess = async ({ credential }) => {
+        if (isLoading || isResending) return;
+
+        setCanResend(false);
+        setResendMessage('');
         setFormError('');
         setEmailError('');
         setPasswordError('');
@@ -149,6 +163,30 @@ function Login() {
         setPassword('');
         setPasswordError('');
         setFormError('');
+        setCanResend(false);
+        setResendMessage('');
+    };
+
+
+    const handleResendVerification = async () => {
+        setFormError('');
+        setResendMessage('');
+        setIsResending(true);
+
+        try {
+            await resendEmailVerification(email.trim(), password);
+
+            setResendMessage('מייל אימות חדש נשלח בהצלחה');
+            setCanResend(false);
+        } catch (err) {
+            if (err.code === 'VERIFICATION_RESEND_COOLDOWN') {
+                setFormError('יש להמתין דקה לפני שליחה חוזרת');
+            } else {
+                setFormError('שליחת מייל האימות נכשלה, נסי שוב');
+            }
+        } finally {
+            setIsResending(false);
+        }
     };
 
     return (
@@ -159,24 +197,44 @@ function Login() {
                         כבר קיים חשבון עם המייל הזה. יש להזין את הסיסמה שלו פעם אחת כדי לחבר אליו את גוגל.
                     </p>
                 ) : (
-                    <NotebookField id="email" label="כתובת מייל" type="email" dir="ltr"
+                    <NotebookField id="email" label="כתובת מייל" type="email" disabled={isLoading || isResending} dir="ltr"
                         autoComplete="email" required inputRef={emailRef} value={email} error={emailError}
                         onChange={(event) => {
                             setEmail(event.target.value);
                             setEmailError('');
                             setFormError('');
+                            setCanResend(false);
+                            setResendMessage('');
                         }} />
                 )}
-                <NotebookField id="password" label="סיסמה" type="password"
+                <NotebookField id="password" label="סיסמה" type="password" disabled={isLoading || isResending}
                     autoComplete="current-password" required inputRef={passwordRef} value={password} error={passwordError}
                     onChange={(event) => {
                         setPassword(event.target.value);
                         setPasswordError('');
                         setFormError('');
+                        setCanResend(false);
+                        setResendMessage('');
                     }} />
                 <NavLink className="auth-link" to="/forgot-password">שכחתי סיסמה</NavLink>
                 <NotebookFeedback className="notebook-error" error>{formError}</NotebookFeedback>
-                <button type="submit" className="notebook-primary" disabled={isLoading}>
+                <NotebookFeedback>
+                    {resendMessage}
+                </NotebookFeedback>
+
+                {canResend && (
+                    <button
+                        type="button"
+                        className="notebook-secondary"
+                        onClick={handleResendVerification}
+                        disabled={isResending || isLoading}
+                    >
+                        {isResending
+                            ? 'שולח מייל אימות…'
+                            : 'שליחה חוזרת של מייל האימות'}
+                    </button>
+                )}
+                <button type="submit" className="notebook-primary" disabled={isLoading || isResending}>
                     <Check size={20} aria-hidden="true" />
                     {isLoading ? 'מתחבר…' : 'התחברות'}
                 </button>
