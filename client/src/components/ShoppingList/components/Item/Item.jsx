@@ -1,9 +1,40 @@
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import "./Item.css";
 import NotebookArt from "../../../Notebook/NotebookArt";
 import { Check, Trash2 } from "lucide-react";
 import { getItemStatus, statusLabels } from "../itemStatus";
+
+function ItemMeasurement({ label, product, value, options, editable, onChange }) {
+  const choices = options ?? [];
+  const selectedName = typeof value === "string" ? value : value?.name ?? "";
+
+  if (!selectedName && !choices.length) return null;
+
+  if (!editable || !choices.length) {
+    return (
+      <div className="item-measure">
+        <span>{label}</span>
+        <span className="item-measure-value">{selectedName || "לא נבחר"}</span>
+      </div>
+    );
+  }
+
+  return (
+    <label className="item-measure">
+      <span>{label}</span>
+      <select aria-label={`${label}: ${product}`} value={selectedName} onChange={(event) => {
+        const option = choices.find(({ name }) => name === event.target.value);
+        if (option) onChange(option);
+      }}>
+        {!choices.some(({ name }) => name === selectedName) && (
+          <option value={selectedName} disabled>{selectedName || "בחירה"}</option>
+        )}
+        {choices.map(({ name }) => <option key={name} value={name}>{name}</option>)}
+      </select>
+    </label>
+  );
+}
 
 const Item = ({
   item,
@@ -21,7 +52,9 @@ const Item = ({
   onChangeUnit,
   onChangePackageSize,
 }) => {
+  const headingId = useId();
   const isAddMode = mode === "add";
+  const product = item.productName || item.productId?.productName || "מוצר";
 
   const canChangeQuantity =
     isAddMode || permissions?.canChangeQuantity;
@@ -46,6 +79,7 @@ const Item = ({
   const [suggesterName, setSuggesterName] = useState("");
   const [approverName, setApproverName] = useState("");
   const [draftNotes, setDraftNotes] = useState(item.notes || "");
+  const visibleNotes = isAddMode ? item.notes || "" : draftNotes;
 
   // עדכון הערות כאשר המוצר משתנה
   useEffect(() => {
@@ -87,12 +121,15 @@ const Item = ({
   return (
     <div
       id={!isAddMode ? `shopping-item-${item._id}` : undefined}
+      tabIndex={!isAddMode ? -1 : undefined}
+      role={!isAddMode ? "group" : undefined}
+      aria-labelledby={showProductName ? headingId : undefined}
       className="item"
       data-mode={mode}
       data-status={showShoppingActions || (!isAddMode && isInCart) ? currentStatus : undefined}
     >
       {showProductName && <div className="item-product">
-        <h3>{item.productName}</h3>
+        <h3 id={headingId}>{product}</h3>
 
         {showShoppingActions && (
           <div className="item-status-group">
@@ -108,76 +145,46 @@ const Item = ({
       </div>}
 
       <div className="item-quantity-row">
-        <span className="quantity-label">כמות:</span>
-
-        <div className="quantity-controls">
-          {canChangeQuantity && (
-            <button type="button" aria-label="הגדלת כמות" onClick={() => onIncrease(item._id)}>
-              +
-            </button>
-          )}
-          <span className="quantity-value">{item.quantity}</span>
-          {canChangeQuantity && (
-            <button type="button" aria-label="הפחתת כמות"
-              onClick={() => onDecrease(item._id)} disabled={item.quantity <= 1}>
-              −
-            </button>
-          )}
+        <div className="item-measure">
+          <span>כמות</span>
+          <div className={canChangeQuantity ? "quantity-controls" : "item-measure-value"}>
+            {canChangeQuantity && (
+              <button type="button" aria-label={`הגדלת כמות: ${product}`} onClick={() => onIncrease(item._id)}>
+                +
+              </button>
+            )}
+            <span className="quantity-value" role={canChangeQuantity ? "status" : undefined}>
+              {canChangeQuantity && <span className="visually-hidden">כמות של {product}: </span>}
+              <span>{item.quantity}</span>
+            </span>
+            {canChangeQuantity && (
+              <button type="button" aria-label={`הפחתת כמות: ${product}`}
+                aria-disabled={item.quantity <= 1}
+                onClick={() => {
+                  if (item.quantity > 1) onDecrease(item._id);
+                }}>
+                −
+              </button>
+            )}
+          </div>
         </div>
 
-        {item.productId?.packageSizes?.length > 0 && (
-          <div>
-            <span>גודל אריזה:</span>
-
-            <select
-              aria-label="גודל אריזה"
-              value={item.packageSize?.name || ""}
-              onChange={(e) => {
-                const selected = item.productId.packageSizes.find(
-                  (p) => p.name === e.target.value
-                );
-
-                if (selected) {
-                  onChangePackageSize(item._id, selected);
-                }
-              }}
-              disabled={!canChangeQuantity}
-            >
-              {item.productId.packageSizes.map((p) => (
-                <option key={p.name} value={p.name}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        {item.productId?.unit?.length > 0 && (
-          <div>
-            <span>יחידת מידה:</span>
-
-            <select
-              aria-label="יחידת מידה"
-              value={item.unit?.name || ""}
-              onChange={(e) => {
-                const selected = item.productId.unit.find(
-                  (u) => u.name === e.target.value
-                );
-
-                if (selected) {
-                  onChangeUnit(item._id, selected);
-                }
-              }}
-              disabled={!canChangeQuantity}
-            >
-              {item.productId.unit.map((u) => (
-                <option key={u.name} value={u.name}>
-                  {u.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
+        <ItemMeasurement
+          label="יחידת מידה"
+          product={product}
+          value={item.unit}
+          options={item.productId?.unit}
+          editable={canChangeQuantity}
+          onChange={(unit) => onChangeUnit(item._id, unit)}
+        />
+        <ItemMeasurement
+          label="גודל אריזה"
+          product={product}
+          value={item.packageSize}
+          options={item.productId?.packageSizes}
+          editable={canChangeQuantity}
+          onChange={(packageSize) => onChangePackageSize(item._id, packageSize)}
+        />
       </div>
 
       {showShoppingActions && (
@@ -188,6 +195,7 @@ const Item = ({
               <button
                 type="button"
                 className="approve-btn"
+                aria-label={`הוספה לרשימה: ${product}`}
                 onClick={() => onApprove(item._id)}
               >
                 הוספה לרשימה
@@ -200,6 +208,7 @@ const Item = ({
               <button
                 type="button"
                 className="secondary-btn"
+                aria-label={`חזרה להצעה: ${product}`}
                 onClick={() => onReturnToSuggestion(item._id)}
               >
                 חזרה להצעה
@@ -212,7 +221,7 @@ const Item = ({
               <button
                 type="button"
                 className="cart-btn"
-                aria-label={`סימון בעגלה: ${item.productName}`}
+                aria-label={`סימון בעגלה: ${product}`}
                 aria-pressed={isInCart}
                 title={cartAction}
                 onClick={() => onMarkAsInCart(item._id)}
@@ -229,9 +238,9 @@ const Item = ({
               className="delete-btn"
               onClick={() => onDelete(item._id)}
               title="מחיקת מוצר"
-              aria-label="מחיקת מוצר"
+              aria-label={`מחיקת מוצר: ${product}`}
             >
-              <Trash2 size={17} />
+              <Trash2 size={17} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -239,39 +248,42 @@ const Item = ({
 
       {(canEditNotes || item.notes) && (
         <NotesContainer className="item-notes" {...noteContainerProps}>
-          {collapseNotes ? <summary>הערות</summary> : <span>הערות:</span>}
+          {collapseNotes ? <summary aria-label={`הערות: ${product}`}>הערות</summary> : <span>הערות:</span>}
           {canEditNotes ? (
-            <textarea
-              aria-label="הערות"
-              value={isAddMode ? item.notes || "" : draftNotes}
-              onChange={(e) => {
-                if (isAddMode) {
-                  onUpdateNotes(item._id, e.target.value);
-                } else {
-                  setDraftNotes(e.target.value);
-                }
-              }}
-              onBlur={async () => {
-                if (isAddMode) return;
+            <div className="item-notes-field" data-value={visibleNotes}>
+              <textarea
+                rows={1}
+                aria-label={`הערות: ${product}`}
+                value={visibleNotes}
+                onChange={(e) => {
+                  if (isAddMode) {
+                    onUpdateNotes(item._id, e.target.value);
+                  } else {
+                    setDraftNotes(e.target.value);
+                  }
+                }}
+                onBlur={async () => {
+                  if (isAddMode) return;
 
-                const notesToSave = draftNotes.trim();
+                  const notesToSave = draftNotes.trim();
 
-                if (notesToSave === (item.notes || "")) {
-                  setDraftNotes(notesToSave);
-                  return;
-                }
+                  if (notesToSave === (item.notes || "")) {
+                    setDraftNotes(notesToSave);
+                    return;
+                  }
 
-                const success = await onUpdateNotes(
-                  item._id,
-                  notesToSave
-                );
+                  const success = await onUpdateNotes(
+                    item._id,
+                    notesToSave
+                  );
 
-                if (!success) {
-                  setDraftNotes(item.notes || "");
-                }
-              }}
-              placeholder="הוספת הערה..."
-            />
+                  if (!success) {
+                    setDraftNotes(item.notes || "");
+                  }
+                }}
+                placeholder="הוספת הערה..."
+              />
+            </div>
           ) : (
             item.notes && <p>{item.notes}</p>
           )}

@@ -6,6 +6,7 @@ const PurchaseHistory = require('../models/purchaseHistory.model.js');
 const { AppError } = require('../middleware/error.middleware.js');
 const { sendHouseholdInvitationEmail } = require('./sendHouseholdInvitationEmail');
 const HouseholdInvitation = require('../models/householdInvitation.model');
+const { validEmail } = require("../utils/emailValidation.js");
 
 function createHousehold(
   { name, userId },
@@ -65,8 +66,9 @@ function createHousehold(
 }
 
 async function inviteUserToHousehold(householdId, email, invitingId) {
-  if (!email || typeof email !== 'string' || !email.trim()) {
-    throw new AppError('Valid email is required', 400);
+
+  if (!validEmail(email)) {
+    throw new AppError('Invalid email address', 400);
   }
   const normalizedEmail = email.trim().toLowerCase();
 
@@ -200,6 +202,7 @@ async function getAllHouseholdsById(userId) {
       return {
         householdId: invitation.householdId,
         name: householdData?.name || ''
+
       };
     })
   );
@@ -285,6 +288,16 @@ async function leave(householdId, userId) {
     if (household.matchedCount !== 1 || user.matchedCount !== 1) {
       throw new AppError('Inconsistent household membership', 409);
     }
+    await User.updateOne(
+      {
+        _id: userId,
+        lastSelectedHouseholdId: householdId
+      },
+      {
+        $set: { lastSelectedHouseholdId: null }
+      },
+      { session }
+    );
     return { household, user };
   });
 }
@@ -346,6 +359,15 @@ async function leaveAndDelete(householdId, userId) {
     await User.updateMany(
       { 'householdList.householdId': householdId },
       { $pull: { householdList: { householdId } } },
+      { session }
+    );
+    await User.updateMany(
+      {
+        lastSelectedHouseholdId: householdId
+      },
+      {
+        $set: { lastSelectedHouseholdId: null }
+      },
       { session }
     );
 
@@ -700,6 +722,16 @@ async function removeMember(householdId, adminId, memberId) {
     if (household.matchedCount !== 1 || user.matchedCount !== 1) {
       throw new AppError('Inconsistent household membership', 409);
     }
+    await User.updateOne(
+      {
+        _id: memberId,
+        lastSelectedHouseholdId: householdId
+      },
+      {
+        $set: { lastSelectedHouseholdId: null }
+      },
+      { session }
+    );
   });
 }
 module.exports = { createHousehold, getAllHouseholdsById, getHouseholdById, leave, inviteUserToHousehold, leaveAndDelete, acceptInvite, declineInvite, deleteInvite, updatePermissions, removeMember, linkPendingInvitationsToUser };

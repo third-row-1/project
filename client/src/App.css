@@ -1,10 +1,19 @@
+@font-face {
+    font-family: "Noto Sans Hebrew";
+    src: url("./assets/fonts/NotoSansHebrew-Bold.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    unicode-range: U+0590-05FF, U+FB1D-FB4F;
+}
+
 /* Shared colors and basic styles for the entire application */
 :root {
     --color-bg: #EDF6E4;
     --color-paper: #FFFDF5;
     --color-warm: #FFF4D8;
     --color-rule: #C6D9AC;
-    --color-control: #899784;
+    --color-control: #667763;
     --color-surface: #FFFFFF;
     --color-text: #202820;
     --color-muted: #515C52;
@@ -32,10 +41,15 @@ body {
     margin: 0;
     direction: rtl;
     font-family: Arial, sans-serif;
-    font-size: 16px;
+    font-size: 1rem;
     line-height: 1.5;
     color: var(--color-text);
     background-color: var(--color-bg);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: "Noto Sans Hebrew", Arial, sans-serif;
+    font-weight: 700;
 }
 
 #root {
@@ -63,6 +77,12 @@ a {
     text-decoration: none;
 }
 
+input::placeholder,
+textarea::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+}
+
 a:hover {
     text-decoration: underline;
 }
@@ -74,4 +94,19 @@ select:focus-visible,
 textarea:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
+}
+.app-footer {
+    display: flex;
+    justify-content: center;
+    padding: 4px 12px 16px;
+}
+
+.app-footer a,
+.statement-back-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 8px;
+    font-weight: 700;
+    text-decoration: underline;
 }

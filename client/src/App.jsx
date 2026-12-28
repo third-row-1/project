@@ -1,4 +1,4 @@
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter, NavLink } from 'react-router-dom';
 import AppRoutes from './routes/AppRoutes';
 import './App.css';
 import './styles/notebook.css';
@@ -7,6 +7,9 @@ function App() {
     return (
         <BrowserRouter>
             <AppRoutes />
+      <footer className="app-footer">
+        <NavLink to="/accessibility">הצהרת נגישות</NavLink>
+      </footer>
         </BrowserRouter>
     );
 }

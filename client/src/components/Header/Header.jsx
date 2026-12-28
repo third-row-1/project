@@ -8,6 +8,7 @@ import HouseholdDropdown from './components/Households/HouseholdDropdown/Househo
 import { useHousehold } from '../../context/HouseholdContext';
 import { getHouseholdListsByType } from '../../services/shoppingListService';
 import { isUpcomingSpecialList } from '../../utils/specialListReminder';
+import useDisclosure from '../../hooks/useDisclosure';
 import './Header.css';
 
 const navigation = [
@@ -16,7 +17,7 @@ const navigation = [
 ];
 const settingsPaths = ['/settings', '/settings-household', '/update-personal-details'];
 
-export default function Header() {
+export default function Header({ headerRef }) {
     const { user, logout, token } = useAuth();
 
     const { selectedHousehold, specialListsRevision } = useHousehold();
@@ -27,10 +28,17 @@ export default function Header() {
     const location = useLocation();
     const pathname = location.pathname.replace(/\/+$/, '') || '/';
     const [menuOpen, setMenuOpen] = useState(false);
-    const [profileOpen, setProfileOpen] = useState(false);
+    const {
+        isOpen: profileOpen,
+        containerRef: profileRef,
+        triggerRef: profileButton,
+        panelId: profilePanelId,
+        onBlur: blurProfile,
+        onKeyDown: handleProfileKey,
+        close: closeProfile,
+        toggle: toggleProfile,
+    } = useDisclosure();
     const menuButton = useRef(null);
-    const profileButton = useRef(null);
-    const profile = useRef(null);
     const MenuIcon = menuOpen ? X : Menu;
     const userName = user?.userName || 'החשבון שלי';
 
@@ -71,52 +79,40 @@ export default function Header() {
         };
     }, [householdId, token, specialListsRevision]);
 
-    useEffect(() => {
-        if (!profileOpen) return;
-
-        function closeOnOutsideClick(event) {
-            if (!profile.current?.contains(event.target)) setProfileOpen(false);
-        }
-
-        document.addEventListener('pointerdown', closeOnOutsideClick);
-        return () => document.removeEventListener('pointerdown', closeOnOutsideClick);
-    }, [profileOpen]);
-
     function closeMenus() {
-        setProfileOpen(false);
+        closeProfile();
         setMenuOpen(false);
     }
 
     function handleEscape(event) {
         if (event.key !== 'Escape' || event.defaultPrevented || event.target.closest('dialog')) return;
 
-        if (profileOpen) {
-            setProfileOpen(false);
-            profileButton.current?.focus();
-        } else if (menuOpen && menuButton.current?.getClientRects().length) {
+        if (menuOpen && menuButton.current?.getClientRects().length) {
             setMenuOpen(false);
-            menuButton.current.focus();
+            menuButton.current.focus({ preventScroll: true });
         }
     }
 
     return (
-        <header className="header" data-menu-open={menuOpen} onKeyDown={handleEscape}>
+        <header ref={headerRef} className="header" data-menu-open={menuOpen} onKeyDown={handleEscape}
+            onBlur={(event) => {
+                if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
+            }}>
             <NotebookBrand />
 
             <div className="header-controls">
-                <div className="header-profile" ref={profile} onBlur={(event) => {
-                    if (!event.currentTarget.contains(event.relatedTarget)) setProfileOpen(false);
-                }}>
+                <div className="header-profile" ref={profileRef} onBlur={blurProfile} onKeyDown={handleProfileKey}>
                     <button type="button" className="header-profile-toggle" ref={profileButton}
-                        title={userName} aria-expanded={profileOpen} aria-controls="header-profile-actions"
+                        title={userName} aria-label={`חשבון של ${userName}`}
+                        aria-expanded={profileOpen} aria-controls={profilePanelId}
                         onClick={() => {
                             setMenuOpen(false);
-                            setProfileOpen((open) => !open);
+                            toggleProfile();
                         }}>
                         <bdi>{userName}</bdi>
                         <ChevronDown size={14} aria-hidden="true" />
                     </button>
-                    <div id="header-profile-actions" className="header-profile-actions" hidden={!profileOpen}>
+                    <div id={profilePanelId} className="header-profile-actions" hidden={!profileOpen}>
                         <Link to="/settings" onClick={closeMenus}
                             aria-current={pathname === '/settings' ? 'page' : settingsPaths.includes(pathname) ? 'location' : undefined}>
                             <NotebookArt name="gear" width={22} height={22} />
@@ -136,7 +132,7 @@ export default function Header() {
                     aria-label={menuOpen ? 'סגירת תפריט ניווט' : 'פתיחת תפריט ניווט'}
                     aria-expanded={menuOpen} aria-controls="header-navigation header-household"
                     onClick={() => {
-                        setProfileOpen(false);
+                        closeProfile();
                         setMenuOpen((open) => !open);
                     }}>
                     <MenuIcon size={24} aria-hidden="true" />

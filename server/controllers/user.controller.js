@@ -28,3 +28,8 @@ exports.getUserById = asyncHandler(async (req, res, next) => {
     next(error);
   }
 })
+
+exports.lastHousehold = asyncHandler(async (req, res) => {
+  await authService.saveLastHousehold(req.user._id, req.params.householdId);
+  res.status(204).send();
+});
