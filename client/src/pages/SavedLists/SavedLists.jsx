@@ -237,7 +237,7 @@ function HouseholdLists({ householdId, isAdmin }) {
                           )
                         }
                       </span>
-                      <ChevronLeft size={18} aria-hidden="true" />
+                      {type !== "special" && <ChevronLeft size={18} aria-hidden="true" />}
                     </Link>
                     {type === "special" && isAdmin && (
                       <button type="button" aria-label={`מחיקת הרשימה ${list.name}`}
