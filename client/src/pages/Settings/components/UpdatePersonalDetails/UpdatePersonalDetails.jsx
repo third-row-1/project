@@ -4,6 +4,7 @@ import { UserRound, Save } from "lucide-react";
 import { useAuth } from "../../../../context/AuthContext";
 import { updateUser, changePassword } from "../../../../services/usersService";
 import NotebookArt from "../../../../components/Notebook/NotebookArt";
+import NotebookFeedback from "../../../../components/Notebook/NotebookFeedback";
 import NotebookField from "../../../../components/Notebook/NotebookField";
 import "./UpdatePersonalDetails.css";
 
@@ -76,6 +77,8 @@ const UpdatePersonalDetails = () => {
       const message = error.message?.toLowerCase() ?? "";
       if (message.includes("incorrect") || message.includes("wrong")) {
         setOldPasswordError("הסיסמה הנוכחית אינה נכונה");
+              } else if (error.code === "PASSWORD_NOT_SET") {
+        setPasswordError('לחשבון הזה אין עדיין סיסמה. אפשר להגדיר אחת דרך "שכחתי סיסמה"');
       } else {
         setPasswordError("אירעה שגיאה בעדכון הסיסמה");
       }
@@ -95,7 +98,7 @@ const UpdatePersonalDetails = () => {
         <button className="notebook-primary" type="submit">
           <Save size={17} aria-hidden="true" /> עדכון שם
         </button>
-        {nameStatus && <p className="details-status" role="status">{nameStatus}</p>}
+        <NotebookFeedback className="details-status">{nameStatus}</NotebookFeedback>
       </form>
 
       <form className="details-form details-password" onSubmit={handleUpdatePassword}>
@@ -115,8 +118,8 @@ const UpdatePersonalDetails = () => {
             setConfirmPassword(event.target.value);
             setConfirmPasswordError("");
           }} />
-        {passwordError && <p className="notebook-error" role="alert">{passwordError}</p>}
-        {passwordStatus && <p className="details-status" role="status">{passwordStatus}</p>}
+        <NotebookFeedback className="notebook-error" error>{passwordError}</NotebookFeedback>
+        <NotebookFeedback className="details-status">{passwordStatus}</NotebookFeedback>
         <button className="notebook-primary" type="submit">
           <Save size={17} aria-hidden="true" /> עדכון סיסמה
         </button>

@@ -12,6 +12,11 @@ exports.login = asyncHandler(async (req, res) => {
   res.status(200).json({ user, token });
 });
 
+exports.loginWithGoogle = asyncHandler(async (req, res) => {
+  const { user, token } = await authService.loginWithGoogle(req.body ?? {});
+  res.status(200).json({ user, token });
+});
+
 exports.forgotPassword = asyncHandler(async (req, res) => {
   await resetService.requestReset(req.body ?? {});
   res.json({ success: true });

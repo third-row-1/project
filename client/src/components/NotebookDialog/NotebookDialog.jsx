@@ -1,4 +1,5 @@
 import { X } from "lucide-react";
+import NotebookFeedback from "../Notebook/NotebookFeedback";
 import NotebookArt from "../Notebook/NotebookArt";
 import { useId, useLayoutEffect, useRef } from "react";
 import "./NotebookDialog.css";
@@ -8,6 +9,8 @@ export default function NotebookDialog({
   openOnMount = false,
   title,
   illustration,
+  description,
+  returnFocusRef,
   noValidate = false,
   cancelLabel = "ביטול",
   children,
@@ -21,6 +24,7 @@ export default function NotebookDialog({
   focusCancel = false,
 }) {
   const titleId = useId();
+  const descriptionId = useId();
   const internalRef = useRef(null);
   const ref = dialogRef ?? internalRef;
 
@@ -41,7 +45,11 @@ export default function NotebookDialog({
       className="notebook-dialog"
       dir="rtl"
       aria-labelledby={titleId}
-      onClose={onClose}
+      aria-describedby={description ? descriptionId : undefined}
+      onClose={(event) => {
+        returnFocusRef?.current?.focus({ preventScroll: true });
+        onClose?.(event);
+      }}
       onCancel={(event) => {
         if (busy) event.preventDefault();
       }}
@@ -53,16 +61,19 @@ export default function NotebookDialog({
         </h2>
 
         <fieldset className="notebook-dialog__body" disabled={busy}>
+          {description && <p id={descriptionId}>{description}</p>}
           {children}
-          {error && <p className="notebook-dialog__error" role="alert">{error}</p>}
         </fieldset>
+        <NotebookFeedback className="notebook-dialog__error" error>{error}</NotebookFeedback>
 
         <div className="notebook-dialog__actions">
           <button
             type="button"
             className="notebook-secondary"
             disabled={busy}
-            autoFocus={focusCancel}
+            ref={(button) => {
+              if (button) button.autofocus = focusCancel;
+            }}
             onClick={() => ref.current?.close()}
           >
             {cancelLabel}

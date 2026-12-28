@@ -47,6 +47,8 @@ function HouseholdLists({ householdId, isAdmin }) {
   const [deleteError, setDeleteError] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const deleteDialogRef = useRef(null);
+  const specialListsTitleRef = useRef(null);
+  const deleted = useRef(false);
 
   // טעינת שתי הרשימות הרגילות בלבד
   useEffect(() => {
@@ -117,6 +119,7 @@ function HouseholdLists({ householdId, isAdmin }) {
   }
 
   function openDeleteDialog(list) {
+    deleted.current = false;
     setDeleteTarget(list);
     setDeleteError("");
     deleteDialogRef.current.showModal();
@@ -135,6 +138,14 @@ function HouseholdLists({ householdId, isAdmin }) {
 
       notifySpecialListsChanged();
 
+      setSections((previousSections) =>
+        previousSections.map((section) => ({
+          ...section,
+          lists: section.lists.filter((list) => list._id !== listId),
+        }))
+      );
+
+      deleted.current = true;
       deleteDialogRef.current?.close();
       setDeleteTarget(null);
     } catch {
@@ -184,7 +195,9 @@ function HouseholdLists({ householdId, isAdmin }) {
         {displayedSections.map(({ type, title, illustration, path, tone, lists }) => (
           <section key={type} className="notebook-card" data-list-type={type} data-tone={tone}>
             <header className="saved-list-card-header">
-              <h2 className="notebook-card-title">
+              <h2 className="notebook-card-title"
+                ref={type === "special" ? specialListsTitleRef : undefined}
+                tabIndex={type === "special" ? -1 : undefined}>
                 <NotebookArt name={illustration} width={34} height={34} />
                 {title}
 
@@ -289,16 +302,19 @@ function HouseholdLists({ householdId, isAdmin }) {
 
       <NotebookDialog
         dialogRef={deleteDialogRef}
+        focusCancel
         title="מחיקת רשימה"
         error={deleteError}
         busy={isDeleting}
         confirmLabel="כן, למחוק"
         pendingLabel="מוחקת…"
         onSubmit={confirmDelete}
-        onClose={() => setDeleteTarget(null)}
-      >
-        <p>למחוק את הרשימה ״{deleteTarget?.name}״?</p>
-      </NotebookDialog>
+        description={deleteTarget && `למחוק את הרשימה ״${deleteTarget.name}״?`}
+        onClose={() => {
+          setDeleteTarget(null);
+          if (deleted.current) specialListsTitleRef.current?.focus();
+        }}
+      />
     </>
   );
 }

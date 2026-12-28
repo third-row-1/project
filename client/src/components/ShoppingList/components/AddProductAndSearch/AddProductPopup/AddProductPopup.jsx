@@ -1,9 +1,10 @@
 import categoryIllustration from "../../categoryIllustration";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Item from "../../Item/Item";
 import NotebookDialog from "../../../../NotebookDialog/NotebookDialog";
 
-function AddProductPopup({ product, onClose, onConfirm }) {
+function AddProductPopup({ product, onClose, onConfirm, returnFocusRef }) {
+    const dialogRef = useRef(null);
 
     const [draftItem, setDraftItem] = useState({
         quantity: 1,
@@ -50,6 +51,7 @@ function AddProductPopup({ product, onClose, onConfirm }) {
             setAddError("");
 
             await onConfirm(draftItem);
+            dialogRef.current?.close();
 
         } catch (error) {
             console.error("Failed to add product:", error);
@@ -61,7 +63,7 @@ function AddProductPopup({ product, onClose, onConfirm }) {
     };
 
     const item = {
-        productName: product.productName,
+        productName: product.productName || product.Name,
         productId: product,
         ...draftItem
     };
@@ -69,6 +71,8 @@ function AddProductPopup({ product, onClose, onConfirm }) {
     return (
         <NotebookDialog
             openOnMount
+            dialogRef={dialogRef}
+            returnFocusRef={returnFocusRef}
             title={product.productName || product.Name || "הוספת מוצר"}
             illustration={categoryIllustration(product.category)}
             busy={isAdding}

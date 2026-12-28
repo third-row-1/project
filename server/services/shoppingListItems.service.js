@@ -4,6 +4,22 @@ const Product = require("../models/product.model.js");
 const ShoppingList = require("../models/shoppingList.model.js");
 const { AppError } = require("../middleware/error.middleware.js");
 
+function getCatalogPackageSize(product, requestedSize) {
+  const selectedSize = product.packageSizes?.find(
+    ({ name, value }) => name === requestedSize.name && value === requestedSize.value
+  );
+
+  if (!selectedSize) {
+    throw new AppError(
+      "Package size is not available for this product.",
+      400,
+      "INVALID_PACKAGE_SIZE"
+    );
+  }
+
+  return { name: selectedSize.name, value: selectedSize.value };
+}
+
 async function addItemToList({
   listId,
   userId,
@@ -11,6 +27,7 @@ async function addItemToList({
   productId,
   quantity,
   unit,
+  packageSize,
   notes,
 }) {
   if (!mongoose.isObjectIdOrHexString(listId)) {
@@ -47,7 +64,7 @@ async function addItemToList({
   );
 
   const product = await Product.findById(productId)
-    .select("productName unit")
+    .select("productName unit packageSizes")
     .lean();
 
   if (!product) {
@@ -90,6 +107,10 @@ async function addItemToList({
     unit: { name: selectedUnit.name, value: selectedUnit.value },
     notes,
   };
+
+  if (packageSize !== undefined) {
+    item.packageSize = getCatalogPackageSize(product, packageSize);
+  }
 
   const result = await ShoppingList.updateOne(
     {
@@ -224,24 +245,7 @@ async function updateShoppingListItem({
       throw new AppError("Product not found.", 404, "PRODUCT_NOT_FOUND");
     }
 
-    const selectedPackageSize = product.packageSizes.find(
-      (option) =>
-        option.name === changes.packageSize.name &&
-        option.value === changes.packageSize.value
-    );
-
-    if (!selectedPackageSize) {
-      throw new AppError(
-        "Package size is not available for this product.",
-        400,
-        "INVALID_PACKAGE_SIZE"
-      );
-    }
-
-    fieldsToSet["items.$.packageSize"] = {
-      name: selectedPackageSize.name,
-      value: selectedPackageSize.value,
-    };
+    fieldsToSet["items.$.packageSize"] = getCatalogPackageSize(product, changes.packageSize);
   }
 
   // עדכון הערות
