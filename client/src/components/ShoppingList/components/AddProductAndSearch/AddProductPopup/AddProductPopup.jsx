@@ -2,6 +2,7 @@ import categoryIllustration from "../../categoryIllustration";
 import { useRef, useState } from "react";
 import Item from "../../Item/Item";
 import NotebookDialog from "../../../../NotebookDialog/NotebookDialog";
+import closeNotebookDialog from "../../../../NotebookDialog/closeNotebookDialog";
 
 function AddProductPopup({ product, onClose, onConfirm, returnFocusRef }) {
     const dialogRef = useRef(null);
@@ -51,7 +52,7 @@ function AddProductPopup({ product, onClose, onConfirm, returnFocusRef }) {
             setAddError("");
 
             await onConfirm(draftItem);
-            dialogRef.current?.close();
+            closeNotebookDialog(dialogRef.current);
 
         } catch (error) {
             console.error("Failed to add product:", error);

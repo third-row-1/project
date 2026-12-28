@@ -46,7 +46,7 @@ function ProtectedContent() {
             <a className="skip-link" href="#main-content" onClick={skipToContent}>דילוג לתוכן הראשי</a>
             <Header headerRef={headerRef} />
 
-            <main id="main-content" ref={mainRef} tabIndex={-1} onFocus={keepFocusVisible}>
+            <main key={pathname} className="notebook-page-enter" id="main-content" ref={mainRef} tabIndex={-1} onFocus={keepFocusVisible}>
                 <Outlet />
             </main>
         </div>

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../../../../context/AuthContext";
 import { getAllProducts } from "../../../../services/productsService";
 import useDisclosure from "../../../../hooks/useDisclosure";
+import NotebookLoader from "../../../Notebook/NotebookLoader";
 import NotebookFeedback from "../../../Notebook/NotebookFeedback";
 import AddProductPopup from "./AddProductPopup/AddProductPopup";
 import AddProductToDB from "./AddProductToDB/AddProductToDB";
@@ -128,7 +129,7 @@ const AddProductAndSearch = ({
           </button>
         </>}
       </div>
-      {showResults && loading && <p>טוען מוצרים...</p>}
+      {showResults && loading && <NotebookLoader compact label="טוען מוצרים…" />}
       {noResults && <p>{resultStatus}</p>}
       {selectedProduct && (
         <AddProductPopup

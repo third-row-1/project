@@ -124,7 +124,7 @@ const HouseholdDropdown = () => {
                 <ChevronDown className="household-chevron" size={16} aria-hidden="true" />
             </button>
 
-            <div className="dropdown-menu" id={dropdownPanelId} hidden={!isOpen}>
+            <div className="dropdown-menu notebook-disclosure" id={dropdownPanelId} hidden={!isOpen} inert={!isOpen}>
 
                 {households.map(household => (
                     <button

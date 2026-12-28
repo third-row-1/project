@@ -4,8 +4,10 @@ import { ChevronLeft, Plus, Trash2, BellRing } from "lucide-react";
 import "./SavedLists.css";
 import { useAuth } from "../../context/AuthContext";
 import { useHousehold } from "../../context/HouseholdContext";
+import NotebookLoader from "../../components/Notebook/NotebookLoader";
 import NotebookArt from "../../components/Notebook/NotebookArt";
 import NotebookDialog from "../../components/NotebookDialog/NotebookDialog";
+import closeNotebookDialog from "../../components/NotebookDialog/closeNotebookDialog";
 import {
   createSpecialList,
   deleteList,
@@ -102,7 +104,7 @@ function HouseholdLists({ householdId, isAdmin }) {
         )
       );
 
-      createDialogRef.current?.close();
+      closeNotebookDialog(createDialogRef.current);
     } catch {
       setCreateError("לא הצלחנו ליצור את הרשימה. נסי שוב.");
     } finally {
@@ -137,7 +139,7 @@ function HouseholdLists({ householdId, isAdmin }) {
       );
 
       deleted.current = true;
-      deleteDialogRef.current?.close();
+      closeNotebookDialog(deleteDialogRef.current);
     } catch {
       setDeleteError("לא הצלחנו למחוק את הרשימה. נסי שוב.");
     } finally {
@@ -146,7 +148,7 @@ function HouseholdLists({ householdId, isAdmin }) {
   }
 
   if (loadError) return <p role="alert">{loadError}</p>;
-  if (!sections) return <p role="status">טוענת רשימות…</p>;
+  if (!sections) return <NotebookLoader label="טוען רשימות שמורות…" />;
 
   const displayedSections = sections.map((section) => {
     if (section.type !== "special") {

@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import NotebookDialog from "../NotebookDialog/NotebookDialog";
+import closeNotebookDialog from "../NotebookDialog/closeNotebookDialog";
 import NotebookFeedback from "../Notebook/NotebookFeedback";
 import useStickyHeight from "../../hooks/useStickyHeight";
 import NotebookArt from "../Notebook/NotebookArt";
@@ -52,7 +53,11 @@ const ShoppingList = ({ list, title, embedded = false }) => {
       block: "center",
     });
 
-    if (!reducedMotion) element.animate(
+    if (!reducedMotion && !scrollTargetId.focus) {
+      element.classList.add("item-just-added");
+    }
+
+    if (!reducedMotion && scrollTargetId.focus) element.animate(
       [
         { outline: "3px solid transparent" },
         { outline: "3px solid #e8a52b", offset: 0.2 },
@@ -79,7 +84,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
       setItems((prevItems) =>
         prevItems.filter((item) => item.statuses.at(-1) !== "in_cart")
       );
-      checkoutDialogRef.current?.close();
+      closeNotebookDialog(checkoutDialogRef.current);
       setStatusMessage("הקנייה הסתיימה");
     } catch (error) {
       console.error("Failed to checkout shopping list:", error);

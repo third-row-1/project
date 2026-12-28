@@ -5,6 +5,7 @@ import {
   getCurrentHouseholdLists,
   refreshSmartList,
 } from "../../services/shoppingListService";
+import NotebookLoader from "../../components/Notebook/NotebookLoader";
 import ShoppingList from "../../components/ShoppingList/ShoppingList";
 
 const CurrentShoppingList = () => {
@@ -46,8 +47,6 @@ const CurrentShoppingList = () => {
   let message = "לא נמצאה רשימת קניות";
   if (!householdId) {
     message = "כדי לצפות ברשימת הקניות, יש לבחור משק בית.";
-  } else if (loading) {
-    message = "טוען את רשימת הקניות…";
   } else if (error) {
     message = error;
   }
@@ -55,7 +54,11 @@ const CurrentShoppingList = () => {
   return (
     <section className="notebook-page">
       <h1 className="notebook-title">רשימת הקניות</h1>
-      <p role={householdId && !loading && error ? "alert" : "status"}>{message}</p>
+      {householdId && loading ? (
+        <NotebookLoader label="טוען את רשימת הקניות…" />
+      ) : (
+        <p role={householdId && error ? "alert" : "status"}>{message}</p>
+      )}
     </section>
   );
 };

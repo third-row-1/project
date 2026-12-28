@@ -15,7 +15,7 @@ export default function AuthNotebook({ title, illustration = 'bag', focusTitle =
     return (
         <>
             <header className="auth-header"><NotebookBrand /></header>
-            <main className="notebook-page auth-page">
+            <main className="notebook-page auth-page notebook-page-enter">
                 <div className="auth-content">
                     <h1 className="notebook-title" ref={titleRef} tabIndex={focusTitle ? -1 : undefined}>{title}</h1>
                     {children}
