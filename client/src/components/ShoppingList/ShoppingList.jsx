@@ -170,6 +170,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
         productId: product._id,
         quantity: draftItem.quantity,
         unit: draftItem.unit.name,
+        packageSize: draftItem.packageSize ?? undefined,
         notes: draftItem.notes,
       },
       token
