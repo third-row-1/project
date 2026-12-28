@@ -1,6 +1,7 @@
 :root {
     --notebook-motion-short: 140ms;
     --notebook-motion-standard: 220ms;
+    --notebook-motion-reorder: 320ms;
     --notebook-motion-ease: cubic-bezier(.2, .7, .25, 1);
 }
 

@@ -3,6 +3,7 @@ import NotebookDialog from "../NotebookDialog/NotebookDialog";
 import closeNotebookDialog from "../NotebookDialog/closeNotebookDialog";
 import NotebookFeedback from "../Notebook/NotebookFeedback";
 import useStickyHeight from "../../hooks/useStickyHeight";
+import useCartRowMotion from "./useCartRowMotion";
 import NotebookArt from "../Notebook/NotebookArt";
 import {
   updateShoppingListItem,
@@ -21,6 +22,7 @@ import { checkout, validateCheckout } from "../../services/checkoutService";
 const ShoppingList = ({ list, title, embedded = false }) => {
   const { token, user } = useAuth();
   const { selectedHousehold } = useHousehold();
+  const shoppingListRef = useRef(null);
   const toolbarRef = useRef(null);
   const checkoutButtonRef = useRef(null);
   const checkoutDialogRef = useRef(null);
@@ -35,6 +37,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
     return getPermissions(list.type, role, item, user?._id);
   };
   const [items, setItems] = useState(list.items);
+  const captureCartMove = useCartRowMotion(items, shoppingListRef);
 
   const [scrollTargetId, setScrollTargetId] = useState(null);
   const [statusMessage, setStatusMessage] = useState("");
@@ -119,7 +122,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
     }
   }
   // עדכון במסד נתונים
-  const saveUpdateItem = async (itemId, data) => {
+  const saveUpdateItem = async (itemId, data, { animateCartMove = false } = {}) => {
     try {
       setUpdateError("");
 
@@ -129,6 +132,8 @@ const ShoppingList = ({ list, title, embedded = false }) => {
         data,
         token
       );
+
+      if (animateCartMove) captureCartMove(itemId);
 
       setItems((prevItems) =>
         prevItems.map((item) =>
@@ -263,7 +268,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
 
     await saveUpdateItem(_id, {
       statuses: updatedStatuses,
-    });
+    }, { animateCartMove: true });
   };
 
   //אישור הצעות והכנסה לרשימת קניות
@@ -333,6 +338,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
 
   return (
     <div
+      ref={shoppingListRef}
       className={embedded ? "shoopping-list" : "notebook-page shoopping-list"}
     >
       {(title || permissions.canRequestProduct) && (

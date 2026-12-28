@@ -2,6 +2,7 @@
     --item-surface: #fffdf7;
     --item-border: #96a28f;
     --item-badge: #e5eed6;
+    position: relative;
     direction: rtl;
     min-width: 0;
     display: grid;
@@ -339,6 +340,12 @@ details.item-notes summary:focus-visible {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    .item {
+        transition: background-color var(--notebook-motion-reorder) ease,
+            border-color var(--notebook-motion-reorder) ease,
+            color var(--notebook-motion-reorder) ease;
+    }
+
     .item-just-added {
         animation: notebook-tap-in var(--notebook-motion-standard) var(--notebook-motion-ease);
     }
