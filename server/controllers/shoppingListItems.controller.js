@@ -8,6 +8,19 @@ const {
 const mongoose = require('mongoose');
 const ShoppingList = require('../models/shoppingList.model.js');
 
+function parsePackageSize(packageSize) {
+  if (
+    !packageSize ||
+    typeof packageSize.name !== 'string' ||
+    !packageSize.name.trim() ||
+    !Number.isFinite(packageSize.value)
+  ) {
+    throw new AppError('Invalid package size.', 400, 'INVALID_PACKAGE_SIZE');
+  }
+
+  return { name: packageSize.name.trim(), value: packageSize.value };
+}
+
 async function removeShoppingListItem(req, res, next) {
   try {
     const { listId, itemId } = req.params;
@@ -28,7 +41,7 @@ async function removeShoppingListItem(req, res, next) {
 async function postShoppingListItem(req, res, next) {
   try {
     const { listId } = req.params;
-    const { productId, quantity, unit, notes = '' } = req.body ?? {};
+    const { productId, quantity, unit, packageSize, notes = '' } = req.body ?? {};
 
     if (!Number.isFinite(quantity) || quantity <= 0) {
       throw new AppError('Quantity must be positive.', 400, 'INVALID_QUANTITY');
@@ -49,6 +62,7 @@ async function postShoppingListItem(req, res, next) {
       productId,
       quantity,
       unit: unit.trim(),
+      packageSize: packageSize == null ? undefined : parsePackageSize(packageSize),
       notes: notes.trim(),
     });
 
@@ -185,19 +199,7 @@ async function patchShoppingListItem(req, res, next) {
       };
     }
     if (packageSize !== undefined) {
-      if (
-        !packageSize ||
-        typeof packageSize.name !== 'string' ||
-        !packageSize.name.trim() ||
-        !Number.isFinite(packageSize.value)
-      ) {
-        throw new AppError('Invalid package size.', 400, 'INVALID_PACKAGE_SIZE');
-      }
-    
-      changes.packageSize = {
-        name: packageSize.name.trim(),
-        value: packageSize.value,
-      };
+      changes.packageSize = parsePackageSize(packageSize);
     }
 
     if (notes !== undefined) {
