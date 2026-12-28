@@ -41,6 +41,8 @@ function HouseholdLists({ householdId, isAdmin }) {
   const [deleteError, setDeleteError] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const deleteDialogRef = useRef(null);
+  const specialListsTitleRef = useRef(null);
+  const deleted = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -109,6 +111,7 @@ function HouseholdLists({ householdId, isAdmin }) {
   }
 
   function openDeleteDialog(list) {
+    deleted.current = false;
     setDeleteTarget(list);
     setDeleteError("");
     deleteDialogRef.current.showModal();
@@ -133,6 +136,7 @@ function HouseholdLists({ householdId, isAdmin }) {
         }))
       );
 
+      deleted.current = true;
       deleteDialogRef.current?.close();
     } catch {
       setDeleteError("לא הצלחנו למחוק את הרשימה. נסי שוב.");
@@ -171,7 +175,9 @@ function HouseholdLists({ householdId, isAdmin }) {
         {displayedSections.map(({ type, title, illustration, path, tone, lists }) => (
           <section key={type} className="notebook-card" data-list-type={type} data-tone={tone}>
             <header className="saved-list-card-header">
-              <h2 className="notebook-card-title">
+              <h2 className="notebook-card-title"
+                ref={type === "special" ? specialListsTitleRef : undefined}
+                tabIndex={type === "special" ? -1 : undefined}>
                 <NotebookArt name={illustration} width={34} height={34} />
                 {title}
 
@@ -266,16 +272,19 @@ function HouseholdLists({ householdId, isAdmin }) {
 
       <NotebookDialog
         dialogRef={deleteDialogRef}
+        focusCancel
         title="מחיקת רשימה"
         error={deleteError}
         busy={isDeleting}
         confirmLabel="כן, למחוק"
         pendingLabel="מוחקת…"
         onSubmit={confirmDelete}
-        onClose={() => setDeleteTarget(null)}
-      >
-        <p>למחוק את הרשימה ״{deleteTarget?.name}״?</p>
-      </NotebookDialog>
+        description={deleteTarget && `למחוק את הרשימה ״${deleteTarget.name}״?`}
+        onClose={() => {
+          setDeleteTarget(null);
+          if (deleted.current) specialListsTitleRef.current?.focus();
+        }}
+      />
     </>
   );
 }
@@ -286,7 +295,10 @@ export default function SavedLists() {
 
   return (
     <section className="notebook-page">
-      <h1 className="notebook-title saved-lists-title">הרשימות שלך</h1>
+      <h1 className="notebook-title saved-lists-title">
+        <NotebookArt name="bookmark" width={38} height={38} />
+        הרשימות שלך
+      </h1>
 
       {householdId ? (
         <HouseholdLists

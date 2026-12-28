@@ -1,10 +1,12 @@
 const BASE_URL = import.meta.env.VITE_API_URL;
 
 async function request(endpoint, method, data = null, token = null) {
+  const isFormData = data instanceof FormData;
+
   const options = {
     method,
     headers: {
-      "Content-Type": "application/json",
+      ...(!isFormData && { "Content-Type": "application/json" }),
       ...(token && {
         Authorization: `Bearer ${token}`,
       }),
@@ -21,7 +23,7 @@ async function request(endpoint, method, data = null, token = null) {
   }
 
   if (data !== null) {
-    options.body = JSON.stringify(data);
+    options.body = isFormData ? data : JSON.stringify(data);
   }
   const response = await fetch(`${BASE_URL}${endpoint}`, options);
 

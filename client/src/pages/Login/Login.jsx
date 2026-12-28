@@ -1,10 +1,11 @@
 import { Check } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
 import { login, loginWithGoogle } from '../../services/authService.js';
 import { useAuth } from '../../context/AuthContext';
 import AuthNotebook from '../../components/AuthNotebook/AuthNotebook';
+import NotebookFeedback from '../../components/Notebook/NotebookFeedback';
 import NotebookField from '../../components/Notebook/NotebookField';
 
 
@@ -13,6 +14,10 @@ import NotebookField from '../../components/Notebook/NotebookField';
 function Login() {
     const navigate = useNavigate();
     const { login: loginToContext } = useAuth();
+    const emailRef = useRef(null);
+    const passwordRef = useRef(null);
+    const invalidField = useRef(null);
+    const [validationAttempt, setValidationAttempt] = useState(0);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [emailError, setEmailError] = useState('');
@@ -22,6 +27,10 @@ function Login() {
         // מתמלא רק כשהמייל של גוגל כבר שייך לחשבון עם סיסמה
     const [googleCredential, setGoogleCredential] = useState(null);
 
+
+    useEffect(() => {
+        if (validationAttempt) invalidField.current?.focus();
+    }, [validationAttempt]);
 
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -51,6 +60,10 @@ function Login() {
         }
 
 
+        if (!valid) {
+            invalidField.current = !googleCredential && !EMAIL_REGEX.test(email.trim()) ? emailRef.current : passwordRef.current;
+            setValidationAttempt((attempt) => attempt + 1);
+        }
         return valid;
     };
 
@@ -147,14 +160,22 @@ function Login() {
                     </p>
                 ) : (
                     <NotebookField id="email" label="כתובת מייל" type="email" dir="ltr"
-                        autoComplete="email" value={email} error={emailError}
-                        onChange={(event) => setEmail(event.target.value)} />
+                        autoComplete="email" required inputRef={emailRef} value={email} error={emailError}
+                        onChange={(event) => {
+                            setEmail(event.target.value);
+                            setEmailError('');
+                            setFormError('');
+                        }} />
                 )}
                 <NotebookField id="password" label="סיסמה" type="password"
-                    autoComplete="current-password" value={password} error={passwordError}
-                    onChange={(event) => setPassword(event.target.value)} />
+                    autoComplete="current-password" required inputRef={passwordRef} value={password} error={passwordError}
+                    onChange={(event) => {
+                        setPassword(event.target.value);
+                        setPasswordError('');
+                        setFormError('');
+                    }} />
                 <NavLink className="auth-link" to="/forgot-password">שכחתי סיסמה</NavLink>
-                {formError && <p className="notebook-error" role="alert">{formError}</p>}
+                <NotebookFeedback className="notebook-error" error>{formError}</NotebookFeedback>
                 <button type="submit" className="notebook-primary" disabled={isLoading}>
                     <Check size={20} aria-hidden="true" />
                     {isLoading ? 'מתחבר…' : 'התחברות'}

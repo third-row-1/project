@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import NotebookDialog from "../../../../NotebookDialog/NotebookDialog";
 import NotebookField from "../../../../Notebook/NotebookField";
 import {
@@ -9,7 +9,8 @@ import {
 import { useAuth } from "../../../../../context/AuthContext";
 import { createProduct } from "../../../../../services/productsService";
 
-const AddProductToDB = ({ onClose }) => {
+const AddProductToDB = ({ onClose, returnFocusRef }) => {
+  const dialogRef = useRef(null);
   const { token } = useAuth();
 
   const [productName, setProductName] = useState("");
@@ -71,7 +72,7 @@ const AddProductToDB = ({ onClose }) => {
     try {
       await createProduct(newProduct, token);
   
-      onClose();
+      dialogRef.current?.close();
   
     } catch (error) {
       console.error("Failed to create product:", error);
@@ -87,7 +88,7 @@ const AddProductToDB = ({ onClose }) => {
   };
 
   return (
-    <NotebookDialog openOnMount title="יצירת מוצר חדש" illustration="bag"
+    <NotebookDialog openOnMount dialogRef={dialogRef} returnFocusRef={returnFocusRef} title="יצירת מוצר חדש" illustration="bag"
       onClose={onClose} onSubmit={handleSubmit} busy={isSaving} error={error}
       confirmLabel="יצירת המוצר" pendingLabel="שומרת…">
       <NotebookField label="שם מוצר" value={productName}

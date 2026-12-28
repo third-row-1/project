@@ -9,7 +9,10 @@ const { saveCheckoutHistory } = require('../services/checkout.service.js');
 
 const express = require('express');
 const notImplemented = require('../middleware/notImplemented.js');
-const { checkoutHistory } = require('../controllers/checkout.controller.js');
+const {
+  checkoutHistory,
+  checkCheckout
+} = require('../controllers/checkout.controller.js');
 
 const router = express.Router();
 
@@ -36,6 +39,10 @@ const checkoutAdmin = requireHouseholdRole([ROLES.ADMIN], async (req) => {
 
 router.post('/households/:householdId/smart-list/refresh', notImplemented);
 router.post('/households/:householdId/lists/:listId/checkout', checkoutAdmin, checkoutHistory);
-
+router.get(
+  '/households/:householdId/lists/:listId/checkout/validate',
+  checkoutAdmin,
+  checkCheckout
+);
 module.exports = router;
 
