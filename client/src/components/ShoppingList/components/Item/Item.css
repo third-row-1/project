@@ -341,9 +341,9 @@ details.item-notes summary:focus-visible {
 
 @media (prefers-reduced-motion: no-preference) {
     .item {
-        transition: background-color var(--notebook-motion-reorder) ease,
-            border-color var(--notebook-motion-reorder) ease,
-            color var(--notebook-motion-reorder) ease;
+        transition: background-color var(--notebook-motion-reorder) var(--notebook-motion-reorder-ease),
+            border-color var(--notebook-motion-reorder) var(--notebook-motion-reorder-ease),
+            color var(--notebook-motion-reorder) var(--notebook-motion-reorder-ease);
     }
 
     .item-just-added {

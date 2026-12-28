@@ -54,7 +54,7 @@ export default function useCartRowMotion(items, listRef) {
       const style = getComputedStyle(category);
       const cssDuration = style.getPropertyValue("--notebook-motion-reorder").trim();
       const duration = Number.parseFloat(cssDuration) * (cssDuration.endsWith("ms") ? 1 : 1000);
-      const easing = style.getPropertyValue("--notebook-motion-ease").trim();
+      const easing = style.getPropertyValue("--notebook-motion-reorder-ease").trim();
       const categoryTop = category.getBoundingClientRect().top;
       const offsets = [];
 
