@@ -4,13 +4,16 @@ import './index.css'
 import App from './App.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { HouseholdProvider } from './context/HouseholdContext';
+import { GoogleOAuthProvider } from '@react-oauth/google'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <AuthProvider>
-      <HouseholdProvider>
-        <App />
-      </HouseholdProvider>
-    </AuthProvider>
+    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID} locale="he">
+      <AuthProvider>
+        <HouseholdProvider>
+          <App />
+        </HouseholdProvider>
+      </AuthProvider>
+    </GoogleOAuthProvider>
   </StrictMode>,
 )

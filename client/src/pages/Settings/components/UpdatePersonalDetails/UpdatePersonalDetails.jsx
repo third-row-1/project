@@ -77,6 +77,8 @@ const UpdatePersonalDetails = () => {
       const message = error.message?.toLowerCase() ?? "";
       if (message.includes("incorrect") || message.includes("wrong")) {
         setOldPasswordError("הסיסמה הנוכחית אינה נכונה");
+              } else if (error.code === "PASSWORD_NOT_SET") {
+        setPasswordError('לחשבון הזה אין עדיין סיסמה. אפשר להגדיר אחת דרך "שכחתי סיסמה"');
       } else {
         setPasswordError("אירעה שגיאה בעדכון הסיסמה");
       }
