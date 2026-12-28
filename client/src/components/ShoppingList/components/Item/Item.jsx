@@ -1,11 +1,11 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import "./Item.css";
 import NotebookArt from "../../../Notebook/NotebookArt";
 import { Check, Trash2 } from "lucide-react";
 import { getItemStatus, statusLabels } from "../itemStatus";
 
-function ItemMeasurement({ label, value, options, editable, onChange }) {
+function ItemMeasurement({ label, product, value, options, editable, onChange }) {
   const choices = options ?? [];
   const selectedName = typeof value === "string" ? value : value?.name ?? "";
 
@@ -23,7 +23,7 @@ function ItemMeasurement({ label, value, options, editable, onChange }) {
   return (
     <label className="item-measure">
       <span>{label}</span>
-      <select value={selectedName} onChange={(event) => {
+      <select aria-label={`${label}: ${product}`} value={selectedName} onChange={(event) => {
         const option = choices.find(({ name }) => name === event.target.value);
         if (option) onChange(option);
       }}>
@@ -52,7 +52,9 @@ const Item = ({
   onChangeUnit,
   onChangePackageSize,
 }) => {
+  const headingId = useId();
   const isAddMode = mode === "add";
+  const product = item.productName || item.productId?.productName || "מוצר";
 
   const canChangeQuantity =
     isAddMode || permissions?.canChangeQuantity;
@@ -119,12 +121,15 @@ const Item = ({
   return (
     <div
       id={!isAddMode ? `shopping-item-${item._id}` : undefined}
+      tabIndex={!isAddMode ? -1 : undefined}
+      role={!isAddMode ? "group" : undefined}
+      aria-labelledby={showProductName ? headingId : undefined}
       className="item"
       data-mode={mode}
       data-status={showShoppingActions || (!isAddMode && isInCart) ? currentStatus : undefined}
     >
       {showProductName && <div className="item-product">
-        <h3>{item.productName}</h3>
+        <h3 id={headingId}>{product}</h3>
 
         {showShoppingActions && (
           <div className="item-status-group">
@@ -144,14 +149,20 @@ const Item = ({
           <span>כמות</span>
           <div className={canChangeQuantity ? "quantity-controls" : "item-measure-value"}>
             {canChangeQuantity && (
-              <button type="button" aria-label="הגדלת כמות" onClick={() => onIncrease(item._id)}>
+              <button type="button" aria-label={`הגדלת כמות: ${product}`} onClick={() => onIncrease(item._id)}>
                 +
               </button>
             )}
-            <span className="quantity-value">{item.quantity}</span>
+            <span className="quantity-value" role={canChangeQuantity ? "status" : undefined}>
+              {canChangeQuantity && <span className="visually-hidden">כמות של {product}: </span>}
+              <span>{item.quantity}</span>
+            </span>
             {canChangeQuantity && (
-              <button type="button" aria-label="הפחתת כמות"
-                onClick={() => onDecrease(item._id)} disabled={item.quantity <= 1}>
+              <button type="button" aria-label={`הפחתת כמות: ${product}`}
+                aria-disabled={item.quantity <= 1}
+                onClick={() => {
+                  if (item.quantity > 1) onDecrease(item._id);
+                }}>
                 −
               </button>
             )}
@@ -160,6 +171,7 @@ const Item = ({
 
         <ItemMeasurement
           label="יחידת מידה"
+          product={product}
           value={item.unit}
           options={item.productId?.unit}
           editable={canChangeQuantity}
@@ -167,6 +179,7 @@ const Item = ({
         />
         <ItemMeasurement
           label="גודל אריזה"
+          product={product}
           value={item.packageSize}
           options={item.productId?.packageSizes}
           editable={canChangeQuantity}
@@ -182,6 +195,7 @@ const Item = ({
               <button
                 type="button"
                 className="approve-btn"
+                aria-label={`הוספה לרשימה: ${product}`}
                 onClick={() => onApprove(item._id)}
               >
                 הוספה לרשימה
@@ -194,6 +208,7 @@ const Item = ({
               <button
                 type="button"
                 className="secondary-btn"
+                aria-label={`חזרה להצעה: ${product}`}
                 onClick={() => onReturnToSuggestion(item._id)}
               >
                 חזרה להצעה
@@ -206,7 +221,7 @@ const Item = ({
               <button
                 type="button"
                 className="cart-btn"
-                aria-label={`סימון בעגלה: ${item.productName}`}
+                aria-label={`סימון בעגלה: ${product}`}
                 aria-pressed={isInCart}
                 title={cartAction}
                 onClick={() => onMarkAsInCart(item._id)}
@@ -223,9 +238,9 @@ const Item = ({
               className="delete-btn"
               onClick={() => onDelete(item._id)}
               title="מחיקת מוצר"
-              aria-label="מחיקת מוצר"
+              aria-label={`מחיקת מוצר: ${product}`}
             >
-              <Trash2 size={17} />
+              <Trash2 size={17} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -233,12 +248,12 @@ const Item = ({
 
       {(canEditNotes || item.notes) && (
         <NotesContainer className="item-notes" {...noteContainerProps}>
-          {collapseNotes ? <summary>הערות</summary> : <span>הערות:</span>}
+          {collapseNotes ? <summary aria-label={`הערות: ${product}`}>הערות</summary> : <span>הערות:</span>}
           {canEditNotes ? (
             <div className="item-notes-field" data-value={visibleNotes}>
               <textarea
                 rows={1}
-                aria-label="הערות"
+                aria-label={`הערות: ${product}`}
                 value={visibleNotes}
                 onChange={(e) => {
                   if (isAddMode) {

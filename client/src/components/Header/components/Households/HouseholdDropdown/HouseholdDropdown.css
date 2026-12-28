@@ -109,3 +109,12 @@
     align-items: center;
     gap: 7px;
 }
+
+.household-dropdown .dropdown-menu[hidden] {
+    display: none;
+}
+
+.household-dropdown .dropdown-item[aria-current] {
+    background-color: var(--color-soft);
+    font-weight: 700;
+}
