@@ -25,6 +25,7 @@ const userSchema = new mongoose.Schema({
   name: { type: String, select: false },
   authUserId: { type: String },
   dateAccountCreated: { type: Date, default: Date.now },
+  lastSelectedHouseholdId: { type: String, default: null }
 });
 
 userSchema.set("toJSON", {

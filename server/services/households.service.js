@@ -57,6 +57,7 @@ function createHousehold({ name, userId }) {
 }
 
 async function inviteUserToHousehold(householdId, email, invitingId) {
+
   if (!validEmail(email)) {
     throw new AppError('Invalid email address', 400);
   }
@@ -189,9 +190,10 @@ async function getAllHouseholdsById(userId) {
         invitation.householdId
       ).select('name');
 
-      return {
-        householdId: invitation.householdId,
-        name: householdData?.name || ''
+        return {
+    householdId: invitation.householdId,
+    name: householdData?.name || ''
+
       };
     })
   );
@@ -277,6 +279,16 @@ async function leave(householdId, userId) {
     if (household.matchedCount !== 1 || user.matchedCount !== 1) {
       throw new AppError('Inconsistent household membership', 409);
     }
+    await User.updateOne(
+      {
+        _id: userId,
+        lastSelectedHouseholdId: householdId
+      },
+      {
+        $set: { lastSelectedHouseholdId: null }
+      },
+      { session }
+    );
     return { household, user };
   });
 }
@@ -338,6 +350,15 @@ async function leaveAndDelete(householdId, userId) {
     await User.updateMany(
       { 'householdList.householdId': householdId },
       { $pull: { householdList: { householdId } } },
+      { session }
+    );
+    await User.updateMany(
+      {
+        lastSelectedHouseholdId: householdId
+      },
+      {
+        $set: { lastSelectedHouseholdId: null }
+      },
       { session }
     );
 
@@ -692,6 +713,16 @@ async function removeMember(householdId, adminId, memberId) {
     if (household.matchedCount !== 1 || user.matchedCount !== 1) {
       throw new AppError('Inconsistent household membership', 409);
     }
+    await User.updateOne(
+      {
+        _id: memberId,
+        lastSelectedHouseholdId: householdId
+      },
+      {
+        $set: { lastSelectedHouseholdId: null }
+      },
+      { session }
+    );
   });
 }
 module.exports = { createHousehold, getAllHouseholdsById, getHouseholdById, leave, inviteUserToHousehold, leaveAndDelete, acceptInvite, declineInvite, deleteInvite, updatePermissions, removeMember, linkPendingInvitationsToUser };

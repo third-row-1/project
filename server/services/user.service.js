@@ -2,8 +2,8 @@ const { randomUUID } = require('node:crypto');
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/user.model.js");
+const Household = require("../models/household.model.js");
 const { validEmail } = require("../utils/emailValidation.js");
-
 const { AppError } = require("../middleware/error.middleware");
 
 const {
@@ -184,4 +184,29 @@ function getById(userId) {
   return User.findById(userId);
 }
 
-module.exports = { register, login, loginWithGoogle, updateProfile, changePassword, deleteUser, getById };
+async function saveLastHousehold(userId, householdId) {
+  if (!/^[a-fA-F0-9]{24}$/.test(householdId)) {
+    throw new AppError("Invalid household ID", 400);
+  }
+  const household = await Household.exists({
+    _id: householdId,
+    users: userId
+  });
+  if (!household) {
+    throw new AppError("User is not a member of this household", 403);
+  }
+  const result = await User.updateOne(
+    {
+      _id: userId,
+      "householdList.householdId": householdId
+    },
+    {
+      $set: { lastSelectedHouseholdId: householdId }
+    }
+  );
+  if (result.matchedCount !== 1) {
+    throw new AppError("Household membership not found", 403);
+  }
+}
+
+module.exports = { register, login, loginWithGoogle, updateProfile, changePassword, deleteUser, getById, saveLastHousehold };
