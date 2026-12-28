@@ -207,7 +207,10 @@ function HouseholdLists({ householdId, isAdmin }) {
               )}
             </header>
             {lists.length === 0 ? <p>אין רשימות מסוג זה.</p> : (
-              <ul className="saved-list-entries" ref={type === "special" ? specialEntriesRef : undefined}>
+              <ul
+                className={`saved-list-entries${type === "special" ? " saved-list-entries--notes" : ""}`}
+                ref={type === "special" ? specialEntriesRef : undefined}
+              >
                 {lists.map((list) => (
                   <li key={list._id} id={`saved-list-${list._id}`}
                     className={list._id === createdListId ? "saved-list-entry-new" : undefined}>
