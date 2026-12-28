@@ -4,13 +4,14 @@ let listenersRegistered = false;
 
 async function connectDatabase() {
   const uri = process.env.MONGODB_URI;
+  const dbName = process.env.MONGODB_DB_NAME || 'smart_shopping';
   if (!uri) {
     throw new Error('Missing MONGODB_URI environment variable');
   }
 
   if (!listenersRegistered) {
     mongoose.connection.on('connected', () => {
-      console.log('MongoDB connected to smart_shopping');
+      console.log(`MongoDB connected to ${mongoose.connection.name}`);
     });
 
     mongoose.connection.on('error', (err) => {
@@ -25,7 +26,7 @@ async function connectDatabase() {
   }
 
   return mongoose.connect(uri, {
-    dbName: 'smart_shopping',
+    dbName: dbName,
   });
 }
 

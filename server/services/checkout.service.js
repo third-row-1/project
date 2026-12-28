@@ -4,9 +4,12 @@ const PurchaseHistory = require('../models/purchaseHistory.model.js');
 const { AppError } = require('../middleware/error.middleware.js');
 const { updatePurchaseHistory } = require('./prediction.service.js');
 
-async function saveCheckoutHistory({ listId, householdId }) {
+async function saveCheckoutHistory({
+  listId,
+  householdId,
+  purchaseDate = new Date()
+}) {
   return mongoose.connection.transaction(async (session) => {
-    const purchaseDate = new Date();
     const list = await ShoppingList.findOne({
       _id: listId,
       householdId,
@@ -52,7 +55,7 @@ async function saveCheckoutHistory({ listId, householdId }) {
       }, {
         $set: {
           items: cartItems,
-          date: new Date(),
+          date: purchaseDate,
         },
       }, {
         session

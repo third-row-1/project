@@ -18,35 +18,38 @@ const validEmail = (e) => typeof e === "string" && /^\S+@\S+\.\S+$/.test(e.trim(
 
 
 
-async function register({ userName, email, password }) {
+async function register(
+  { userName, email, password },
+  creationDate = new Date()
+) {
   if (!userName || !validEmail(email)) {
-      throw new AppError("userName and valid email are required");
+    throw new AppError("userName and valid email are required");
   }
 
   if (!validPassword(password)) {
-      throw new AppError("Password must be at least 8 characters");
+    throw new AppError("Password must be at least 8 characters");
   }
 
   const normalizedEmail = email.trim().toLowerCase();
 
   if (await User.findOne({ email: normalizedEmail })) {
-      throw new AppError("Email already exists", 409);
+    throw new AppError("Email already exists", 409);
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
 
   const user = await User.create({
-      userName,
-      email: normalizedEmail,
-      passwordHash
+    userName,
+    email: normalizedEmail,
+    passwordHash,
+    dateAccountCreated: creationDate
   });
-
   // חיבור הזמנות קיימות למשתמש החדש
   await linkPendingInvitationsToUser(user);
 
   return {
-      user,
-      token: signToken(user)
+    user,
+    token: signToken(user)
   };
 }
 
@@ -103,7 +106,7 @@ async function deleteUser(userId) {
 }
 
 function getById(userId) {
-    return User.findById(userId);
+  return User.findById(userId);
 }
 
 module.exports = { register, login, updateProfile, changePassword, deleteUser, getById };
