@@ -13,9 +13,24 @@ const userSchema = new mongoose.Schema({
   idUser: { type: String, default: () => randomUUID(), unique: true },
   userName: { type: String, required: true, trim: true },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+
+  emailVerified: {
+    type: Boolean,
+    default: false,
+  },
+
+  emailVerificationToken: {
+    type: String,
+    select: false,
+  },
+
+  emailVerificationExpires: {
+    type: Date,
+    select: false,
+  },
+
   householdList: { type: [householdSchema], default: [] },
   passwordHash: { type: String, required: true, select: false },
-  // Legacy fields are read only during migration on login.
   hashedPassword: { type: String, select: false },
   name: { type: String, select: false },
   authUserId: { type: String },

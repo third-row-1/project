@@ -9,5 +9,5 @@ router.post("/verify-reset-code", c.verifyResetCode);
 router.post("/reset-password", c.resetPassword);
 router.post('/logout', auth, c.logout);
 
-
+router.post('/verify-email', c.verifyEmail);
 module.exports = router;

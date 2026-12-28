@@ -15,6 +15,10 @@ const signToken = (user) =>
   });
 
 const validPassword = (p) => typeof p === "string" && p.length >= 8;
+const {
+  sendEmailVerification,
+  verifyEmail: verifyEmailToken,
+} = require('./emailVerification.service');
 
 
 async function register({ userName, email, password }) {
@@ -27,7 +31,7 @@ async function register({ userName, email, password }) {
   }
 
   if (!validPassword(password)) {
-    throw new AppError("Password must be at least 8 characters");
+    throw new AppError("Password must be at least 8 characters", 400);
   }
 
   const normalizedEmail = email.trim().toLowerCase();
@@ -41,17 +45,18 @@ async function register({ userName, email, password }) {
   const user = await User.create({
     userName,
     email: normalizedEmail,
-    passwordHash
+    passwordHash,
+    emailVerified: false,
   });
 
-  // חיבור הזמנות קיימות למשתמש החדש
-  await linkPendingInvitationsToUser(user);
+  // שליחת מייל לאימות כתובת המייל
+  await sendEmailVerification(user);
 
   return {
-    user,
-    token: signToken(user)
+    message: "Verification email sent successfully",
   };
 }
+
 
 async function login({ email, password }) {
   if (!validEmail(email)) {
@@ -113,4 +118,12 @@ function getById(userId) {
   return User.findById(userId);
 }
 
-module.exports = { register, login, updateProfile, changePassword, deleteUser, getById };
+module.exports = {
+  register,
+  login,
+  updateProfile,
+  changePassword,
+  deleteUser,
+  getById,
+  verifyEmail: verifyEmailToken,
+};
