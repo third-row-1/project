@@ -1,7 +1,9 @@
 import { Search } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../../../../context/AuthContext";
 import { getAllProducts } from "../../../../services/productsService";
+import useDisclosure from "../../../../hooks/useDisclosure";
+import NotebookFeedback from "../../../Notebook/NotebookFeedback";
 import AddProductPopup from "./AddProductPopup/AddProductPopup";
 import AddProductToDB from "./AddProductToDB/AddProductToDB";
 
@@ -11,6 +13,16 @@ const AddProductAndSearch = ({
 }) => {
   const { token } = useAuth();
 
+  const {
+      isOpen: resultsOpen,
+      containerRef: searchContainerRef,
+      triggerRef: searchInputRef,
+      panelId: resultsId,
+      onBlur,
+      onKeyDown,
+      close: closeResults,
+      open: openResults,
+  } = useDisclosure();
   const [productsDatabase, setProductsDatabase] = useState([]);
   const [searchText, setSearchText] = useState("");
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -45,51 +57,57 @@ const AddProductAndSearch = ({
     }
   }, [token]);
 
+  const query = searchText.trim();
   // חיפוש במאגר המוצרים
   const filteredProducts = productsDatabase.filter((product) => {
-    const search = searchText.trim();
-
-    if (!search) return false;
+    if (!query) return false;
 
     const productName = product.productName || product.Name || "";
 
     const aliases = product.aliases || [];
 
     return (
-      productName.includes(search) ||
-      aliases.some((alias) => alias.includes(search))
+      productName.includes(query) ||
+      aliases.some((alias) => alias.includes(query))
     );
   });
 
-  const handleConfirm = async (draftItem) => {
-    await onAddProduct(selectedProduct, draftItem);
-
-    setSelectedProduct(null);
-  };
+  const showResults = resultsOpen && Boolean(query);
+  const noResults = showResults && !loading && !error && filteredProducts.length === 0;
+  const resultStatus = noResults ? "לא נמצאו מוצרים"
+    : showResults && filteredProducts.length ? `נמצאו ${filteredProducts.length} מוצרים` : "";
 
   return (
-    <div className="search-container">
+    <div className="search-container" ref={searchContainerRef} onBlur={onBlur}
+      onKeyDown={onKeyDown}>
       <Search className="shopping-list-search-icon" size={21} aria-hidden="true" />
       <input
         aria-label="חיפוש מוצר להוספה"
         className="notebook-input"
+        ref={searchInputRef}
+        aria-controls={resultsId}
         type="text"
         placeholder="הוספת מוצר..."
         value={searchText}
-        onChange={(e) => setSearchText(e.target.value)}
+        onFocus={openResults}
+        onChange={(event) => {
+          setSearchText(event.target.value);
+          openResults();
+        }}
       />
 
-      {loading && <p>טוען מוצרים...</p>}
-
-      {error && <p>{error}</p>}
-      {searchText.trim() !== "" && (
-        <div className="search-results">
+      <NotebookFeedback className="visually-hidden">{resultStatus}</NotebookFeedback>
+      <NotebookFeedback error>{error}</NotebookFeedback>
+      <div className="search-results" id={resultsId} role="group" aria-label="תוצאות חיפוש מוצרים" hidden={!showResults}>
+        {showResults && <>
           {filteredProducts.map((product) => (
             <button
               key={product._id || product.idProduct || product.id}
+              type="button"
               className="search-result"
               onClick={() => {
                 setSearchText("");
+                closeResults();
 
                 if (!onExistingProduct(product)) {
                   setSelectedProduct(product);
@@ -103,25 +121,25 @@ const AddProductAndSearch = ({
           ))}
           <button
             className="add-new-product-button"
+            type="button"
             onClick={() => setShowAddProductPopup(true)}
           >
             + הוספת מוצר חדש למערכת
           </button>
-        </div>
-      )}
-
-      {searchText.trim() !== "" &&
-        !loading &&
-        filteredProducts.length === 0 && <p>לא נמצאו מוצרים</p>}
+        </>}
+      </div>
+      {showResults && loading && <p>טוען מוצרים...</p>}
+      {noResults && <p>{resultStatus}</p>}
       {selectedProduct && (
         <AddProductPopup
           product={selectedProduct}
           onClose={() => setSelectedProduct(null)}
-          onConfirm={handleConfirm}
+          returnFocusRef={searchInputRef}
+          onConfirm={(draftItem) => onAddProduct(selectedProduct, draftItem)}
         />
       )}
       {showAddProductPopup && (
-        <AddProductToDB onClose={() => setShowAddProductPopup(false)} />
+        <AddProductToDB returnFocusRef={searchInputRef} onClose={() => setShowAddProductPopup(false)} />
       )}
     </div>
   );

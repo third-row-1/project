@@ -6,16 +6,22 @@ import { useHousehold } from "../../../../../context/HouseholdContext";
 import { useAuth } from "../../../../../context/AuthContext";
 import { getAllHouseholds, getHouseholdById } from "../../../../../services/householdService";
 import ApproveInvitation from "../ApproveInvitation/ApproveInvitation";
-
-
+import useDisclosure from "../../../../../hooks/useDisclosure";
 import CreateHousehold from "../CreateHousehold/CreateHousehold";
 import { getUserByID, updateLastSelectedHousehold } from "../../../../../services/usersService";
 
 const HouseholdDropdown = () => {
 
-    const dropdownRef = useRef(null);
-
-    const [isOpen, setIsOpen] = useState(false);
+    const {
+        isOpen,
+        containerRef: dropdownRef,
+        triggerRef: dropdownButton,
+        panelId: dropdownPanelId,
+        onBlur,
+        onKeyDown,
+        close: closeDropdown,
+        toggle: toggleDropdown,
+    } = useDisclosure();
     const [households, setHouseholds] = useState([]);
     const [invitations, setInvitations] = useState([]);
     const [isCreateHouseholdOpen, setIsCreateHouseholdOpen] = useState(false);
@@ -84,23 +90,7 @@ const HouseholdDropdown = () => {
             }
         };
         loadUser();
-    }, [user?._id, token]);
-
-    useEffect(() => {
-        if (!isOpen) return;
-        function handleClickOutside(event) {
-            if (
-                dropdownRef.current &&
-                !dropdownRef.current.contains(event.target)
-            ) {
-                setIsOpen(false);
-            }
-        }
-        document.addEventListener('pointerdown', handleClickOutside);
-        return () => {
-            document.removeEventListener('pointerdown', handleClickOutside);
-        };
-    }, [isOpen]);
+    }, [user?._id, token])
 
 
     const handleToggleDropdown = () => {
@@ -110,14 +100,15 @@ const HouseholdDropdown = () => {
                 loadHouseholds();
             }
         }
-        setIsOpen(prev => !prev);
+
+        toggleDropdown();
     };
 
     const handleSelectHousehold = async (household) => {
         console.log("Selected household:", household);
         console.log("ID sent to server:", household.householdId);
         setSelectedHousehold(household);
-        setIsOpen(false);
+        closeDropdown({ restoreFocus: true });
         try {
             const result = await updateLastSelectedHousehold(
                 household.householdId,
@@ -131,7 +122,7 @@ const HouseholdDropdown = () => {
     };
 
     const handleOpenCreateHousehold = () => {
-        setIsOpen(false);
+        closeDropdown({ restoreFocus: true });
         setIsCreateHouseholdOpen(true);
     };
 
@@ -154,17 +145,20 @@ const HouseholdDropdown = () => {
 
     const handleSelectInvitation = (invitation) => {
         setSelectedInvitation(invitation);
-        setIsOpen(false);
+        closeDropdown({ restoreFocus: true });
     };
 
     return (
-        <div className="household-dropdown" ref={dropdownRef}>
+        <div className="household-dropdown" ref={dropdownRef} onBlur={onBlur} onKeyDown={onKeyDown}>
 
             <button
                 type="button"
                 className="dropdown-toggle"
                 onClick={handleToggleDropdown}
+                ref={dropdownButton}
                 aria-expanded={isOpen}
+                aria-controls={dropdownPanelId}
+                aria-label={selectedHousehold ? `משק בית נוכחי: ${selectedHousehold.name}${invitations.length ? ", יש הזמנות ממתינות" : ""}` : undefined}
             >
                 <NotebookArt name="house" width={23} height={23} />
                 <span className="dropdown-label">
@@ -184,41 +178,40 @@ const HouseholdDropdown = () => {
                 <ChevronDown className="household-chevron" size={16} aria-hidden="true" />
             </button>
 
-            {isOpen && (
-                <div className="dropdown-menu">
+            <div className="dropdown-menu" id={dropdownPanelId} hidden={!isOpen}>
 
-                    {households.map(household => (
-                        <button
-                            type="button"
-                            className="dropdown-item"
-                            key={household.householdId}
-                            onClick={() => handleSelectHousehold(household)}
-                        >
-                            {household.name}
-                        </button>
-                    ))}
-
-                    {invitations.map(invitation => (
-                        <button
-                            type="button"
-                            className="dropdown-item invitation"
-                            key={invitation.householdId}
-                            onClick={() => handleSelectInvitation(invitation)}
-                        >
-                            <NotebookArt name="mail" width={24} height={24} />{invitation.name}
-                        </button>
-                    ))}
-
+                {households.map(household => (
                     <button
                         type="button"
-                        className="create-household-button"
-                        onClick={handleOpenCreateHousehold}
+                        className="dropdown-item"
+                        key={household.householdId}
+                        onClick={() => handleSelectHousehold(household)}
+                        aria-current={selectedHousehold?.householdId === household.householdId ? "true" : undefined}
                     >
-                        <Plus size={18} aria-hidden="true" /> יצירת משק בית
+                        {household.name}
                     </button>
+                ))}
 
-                </div>
-            )}
+                {invitations.map(invitation => (
+                    <button
+                        type="button"
+                        className="dropdown-item invitation"
+                        key={invitation.householdId}
+                        onClick={() => handleSelectInvitation(invitation)}
+                    >
+                        <NotebookArt name="mail" width={24} height={24} />{invitation.name}
+                    </button>
+                ))}
+
+                <button
+                    type="button"
+                    className="create-household-button"
+                    onClick={handleOpenCreateHousehold}
+                >
+                    <Plus size={18} aria-hidden="true" /> יצירת משק בית
+                </button>
+
+            </div>
 
             {isCreateHouseholdOpen && (
                 <CreateHousehold
