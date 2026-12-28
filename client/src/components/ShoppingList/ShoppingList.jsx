@@ -1,4 +1,7 @@
 import { Check } from "lucide-react";
+import NotebookDialog from "../NotebookDialog/NotebookDialog";
+import NotebookFeedback from "../Notebook/NotebookFeedback";
+import useStickyHeight from "../../hooks/useStickyHeight";
 import NotebookArt from "../Notebook/NotebookArt";
 import {
   updateShoppingListItem,
@@ -7,7 +10,7 @@ import {
 } from "../../services/shoppingListService";
 import ShoppingListItems from "./components/ShoppingListItem/ShoppingListItems";
 import AddProductAndSearch from "./components/AddProductAndSearch/AddProductAndSearch";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "../../context/AuthContext";
 import "./ShoppingList.css";
 import { getPermissions } from "./components/getPermissions/getPermissions";
@@ -17,32 +20,39 @@ import { checkout, validateCheckout } from "../../services/checkoutService";
 const ShoppingList = ({ list, title, embedded = false }) => {
   const { token, user } = useAuth();
   const { selectedHousehold } = useHousehold();
+  const toolbarRef = useRef(null);
+  const checkoutButtonRef = useRef(null);
+  const checkoutDialogRef = useRef(null);
   const listId = list._id;
   const role = selectedHousehold?.role;
   const [isLoading, setIsLoading] = useState(false);
+  const [isValidating, setIsValidating] = useState(false);
   const permissions = getPermissions(list.type, role);
+  const toolbarVisible = Boolean(title || permissions.canRequestProduct);
+  useStickyHeight(toolbarRef, "--shopping-toolbar-height", ".search-container", toolbarVisible);
   const getItemPermissions = (item) => {
     return getPermissions(list.type, role, item, user?._id);
   };
   const [items, setItems] = useState(list.items);
 
   const [scrollTargetId, setScrollTargetId] = useState(null);
-  const [showCheckoutConfirmation, setShowCheckoutConfirmation] =
-    useState(false);
+  const [statusMessage, setStatusMessage] = useState("");
 
   useEffect(() => {
     if (!scrollTargetId) return;
 
-    const element = document.getElementById(`shopping-item-${scrollTargetId}`);
+    const element = document.getElementById(`shopping-item-${scrollTargetId.id}`);
 
     if (!element) return;
 
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (scrollTargetId.focus) element.focus({ preventScroll: true });
     element.scrollIntoView({
-      behavior: "smooth",
+      behavior: reducedMotion ? "instant" : "smooth",
       block: "center",
     });
 
-    element.animate(
+    if (!reducedMotion) element.animate(
       [
         { outline: "3px solid transparent" },
         { outline: "3px solid #e8a52b", offset: 0.2 },
@@ -58,35 +68,37 @@ const ShoppingList = ({ list, title, embedded = false }) => {
     setScrollTargetId(null);
   }, [scrollTargetId, items]);
 
+  const [checkoutError, setCheckoutError] = useState("");
   const [updateError, setUpdateError] = useState("");
   async function checkoutList() {
     if (isLoading) return;
     setIsLoading(true);
-    setUpdateError("");
+    setCheckoutError("");
     try {
       await checkout(selectedHousehold.householdId, listId, token);
       setItems((prevItems) =>
         prevItems.filter((item) => item.statuses.at(-1) !== "in_cart")
       );
-      setShowCheckoutConfirmation(false);
+      checkoutDialogRef.current?.close();
+      setStatusMessage("הקנייה הסתיימה");
     } catch (error) {
-      setShowCheckoutConfirmation(false);
       console.error("Failed to checkout shopping list:", error);
-      setUpdateError("לא ניתן לסיים את הקנייה");
+      setCheckoutError("לא ניתן לסיים את הקנייה");
     } finally {
       setIsLoading(false);
     }
   }
   async function openCheckoutConfirmation() {
-    if (isLoading) return;
+    if (isValidating || isLoading || items.length === 0) return;
 
-    setIsLoading(true);
+    setIsValidating(true);
     setUpdateError("");
 
     try {
       await validateCheckout(selectedHousehold.householdId, listId, token);
 
-      setShowCheckoutConfirmation(true);
+      setCheckoutError("");
+      checkoutDialogRef.current?.showModal();
     } catch (error) {
       console.error("Failed to validate checkout:", error);
 
@@ -98,7 +110,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
         setUpdateError("לא ניתן לסיים את הקנייה");
       }
     } finally {
-      setIsLoading(false);
+      setIsValidating(false);
     }
   }
   // עדכון במסד נתונים
@@ -142,7 +154,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
 
     if (!existingItem) return false;
 
-    setScrollTargetId(existingItem._id);
+    setScrollTargetId({ id: existingItem._id, focus: true });
 
     return true;
   };
@@ -171,7 +183,8 @@ const ShoppingList = ({ list, title, embedded = false }) => {
       },
     ]);
 
-    setScrollTargetId(newItem._id);
+    setScrollTargetId({ id: newItem._id });
+    setStatusMessage(`${product.productName || product.Name} נוסף לרשימה`);
   };
 
   //קבלת שם משתמש
@@ -317,7 +330,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
       className={embedded ? "shoopping-list" : "notebook-page shoopping-list"}
     >
       {(title || permissions.canRequestProduct) && (
-        <div className="shopping-list-toolbar">
+        <div className="shopping-list-toolbar" ref={toolbarRef}>
           {title && (
             <h1 className="notebook-title shopping-list-title">
               {title}
@@ -355,49 +368,32 @@ const ShoppingList = ({ list, title, embedded = false }) => {
           <button
             type="button"
             className="notebook-primary"
+            ref={checkoutButtonRef}
             onClick={openCheckoutConfirmation}
-            disabled={isLoading || items.length === 0}
+            aria-disabled={isValidating || isLoading || items.length === 0}
+            disabled={items.length === 0}
           >
             <Check size={20} aria-hidden="true" />
-            {isLoading ? "בודקת..." : "סיימתי קניות"}
+            {isValidating ? "בודקת..." : "סיימתי קניות"}
           </button>
         </div>
       )}
-      {showCheckoutConfirmation && (
-        <div className="checkout-modal-overlay">
-          <div
-            className="checkout-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="checkout-modal-title"
-          >
-            <h2 id="checkout-modal-title">סיום קנייה</h2>
-
-            <p>האם את בטוחה שברצונך לסיים את הקנייה?</p>
-
-            <div className="checkout-modal-buttons">
-              <button
-                type="button"
-                className="checkout-confirm-button"
-                onClick={checkoutList}
-                disabled={isLoading}
-              >
-                {isLoading ? "מסיימת קניות..." : "אישור"}
-              </button>
-
-              <button
-                type="button"
-                className="checkout-cancel-button"
-                onClick={() => setShowCheckoutConfirmation(false)}
-                disabled={isLoading}
-              >
-                ביטול
-              </button>
-            </div>
-          </div>
-        </div>
+      {permissions.canFinishCheckout && (
+        <NotebookDialog
+          dialogRef={checkoutDialogRef}
+          title="סיום קנייה"
+          description="האם את בטוחה שברצונך לסיים את הקנייה?"
+          confirmLabel="אישור"
+          pendingLabel="מסיימת קניות…"
+          onSubmit={checkoutList}
+          busy={isLoading}
+          error={checkoutError}
+          focusCancel
+          returnFocusRef={checkoutButtonRef}
+        />
       )}
-      {updateError && <p role="alert">{updateError}</p>}
+      <NotebookFeedback className="shopping-list-error" error>{updateError}</NotebookFeedback>
+      <NotebookFeedback className="visually-hidden">{statusMessage}</NotebookFeedback>
     </div>
   );
 };

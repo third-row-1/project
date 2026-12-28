@@ -13,7 +13,7 @@
     --color-paper: #FFFDF5;
     --color-warm: #FFF4D8;
     --color-rule: #C6D9AC;
-    --color-control: #899784;
+    --color-control: #667763;
     --color-surface: #FFFFFF;
     --color-text: #202820;
     --color-muted: #515C52;
@@ -41,7 +41,7 @@ body {
     margin: 0;
     direction: rtl;
     font-family: Arial, sans-serif;
-    font-size: 16px;
+    font-size: 1rem;
     line-height: 1.5;
     color: var(--color-text);
     background-color: var(--color-bg);
@@ -75,6 +75,12 @@ button:disabled {
 a {
     color: var(--color-primary);
     text-decoration: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
 }
 
 a:hover {
