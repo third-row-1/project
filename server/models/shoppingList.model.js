@@ -64,12 +64,11 @@ const shoppingListSchema = new Schema({
 });
 
 
-shoppingListSchema.index(
-  { householdId: 1 },
-  {
-    unique: true,
-    partialFilterExpression: { type: 'current_week' },
-  }
-);
+shoppingListSchema.index({
+  householdId: 1,
+  type: 1,
+  date: -1,
+  _id: -1,
+});
 
 module.exports = mongoose.model('ShoppingList', shoppingListSchema, 'shopping_list');
