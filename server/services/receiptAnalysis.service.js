@@ -44,6 +44,7 @@ async function analyzeReceipt(file) {
         });
     } catch (err) {
         console.error('Receipt AI request failed:', err.message);
+        if (err.name === 'TimeoutError' && attempt < MAX_ATTEMPTS) continue;
         throw new AppError('Receipt analysis service is unavailable', 502, 'AI_UNAVAILABLE');
     }
 

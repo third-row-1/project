@@ -43,9 +43,7 @@ async function validateCheckout({ listId, householdId }) {
   };
 }
 
-async function saveCheckoutHistory({ listId, householdId }) {
-  return mongoose.connection.transaction(async (session) => {
-    const purchaseDate = new Date();
+async function checkoutInSession({ listId, householdId, purchaseDate, session }) {
     const list = await ShoppingList.findOne({
       _id: listId,
       householdId,
@@ -135,7 +133,12 @@ if (listLastWeek) {
       success: true,
       purchasedCount: cartItems.length,
     };
-  });
+}
+
+async function saveCheckoutHistory({ listId, householdId, purchaseDate = new Date() }) {
+  return mongoose.connection.transaction((session) =>
+    checkoutInSession({ listId, householdId, purchaseDate, session })
+  );
 }
 
 module.exports = {

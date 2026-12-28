@@ -8,6 +8,10 @@ export function login(userData) {
   return post('/auth/login', userData);
 }
 
+export function loginWithGoogle(data) {
+  return post('/auth/google', data); // { credential, password? }
+}
+
 export function forgotPassword(email) {
   return post('/auth/forgot-password', { email });
 }

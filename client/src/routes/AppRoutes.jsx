@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from "react-router-dom";
+import AccessibilityStatement from "../pages/AccessibilityStatement/AccessibilityStatement";
 import SavedLists from "../pages/SavedLists/SavedLists";
 import Login from "../pages/Login/Login";
 import Register from "../pages/Register/Register";
@@ -16,6 +17,7 @@ function AppRoutes() {
   return (
     <Routes>
       {/* מסכים ציבוריים */}
+      <Route path="/accessibility" element={<AccessibilityStatement />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />

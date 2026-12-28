@@ -286,3 +286,33 @@ svg.lucide:not([stroke-width="2.6"]) {
         animation: notebook-icon-pop 240ms ease-out;
     }
 }
+
+html {
+    scroll-padding-block-start: calc(var(--notebook-header-height, 0px) + var(--shopping-toolbar-height, 0px) + 8px);
+}
+
+.skip-link {
+    position: fixed;
+    inset-block-start: 8px;
+    inset-inline-start: 16px;
+    z-index: 121;
+    padding: 8px 14px;
+    border: 2px solid var(--color-primary);
+    border-radius: var(--radius-small);
+    background: var(--color-paper);
+    font-weight: 700;
+    transform: translateY(calc(-100% - 12px));
+}
+
+.skip-link:focus {
+    transform: none;
+}
+
+.visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
