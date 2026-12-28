@@ -160,8 +160,11 @@
 .shopping-list-checkout {
     display: grid;
     justify-items: center;
-    gap: 10px;
     margin-block-start: 18px;
+}
+
+.shopping-list-checkout .notebook-primary {
+    min-inline-size: min(100%, 11rem);
 }
 
 .shopping-list-checkout button[aria-disabled="true"] {
@@ -169,21 +172,18 @@
     cursor: not-allowed;
 }
 
-.shopping-list-stamp:not(.visually-hidden) {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0;
-    padding: 7px 13px;
-    border: 2px dashed var(--color-success);
-    border-radius: var(--radius-small);
+.shopping-list-checkout button.notebook-primary[data-completed="true"] {
+    border-color: var(--color-success);
+    border-style: dashed;
     background: var(--color-success-bg);
     color: var(--color-primary);
-    font-weight: 700;
+    box-shadow: none;
+    opacity: 1;
+    cursor: default;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .shopping-list-stamp:not(.visually-hidden) {
+    .shopping-list-checkout button.notebook-primary[data-completed="true"] {
         animation: notebook-stamp-in var(--notebook-motion-standard) var(--notebook-motion-ease);
     }
 }

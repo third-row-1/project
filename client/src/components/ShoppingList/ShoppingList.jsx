@@ -50,6 +50,13 @@ const ShoppingList = ({ list, title, embedded = false }) => {
   const [checkoutCompleted, setCheckoutCompleted] = useState(false);
 
   useEffect(() => {
+    if (!checkoutCompleted) return;
+
+    const timeoutId = window.setTimeout(() => setCheckoutCompleted(false), 2400);
+    return () => window.clearTimeout(timeoutId);
+  }, [checkoutCompleted]);
+
+  useEffect(() => {
     if (!scrollTargetId) return;
 
     const element = document.getElementById(`shopping-item-${scrollTargetId.id}`);
@@ -92,14 +99,14 @@ const ShoppingList = ({ list, title, embedded = false }) => {
     try {
       await checkout(selectedHousehold.householdId, listId, token);
       await closeNotebookDialog(checkoutDialogRef.current);
+      setCheckoutCompleted(true);
 
       const purchasedRows = shoppingListRef.current?.querySelectorAll('.shopping-list-category > .item[data-status="in_cart"]');
-      await fadeOutNotebookEntries(Array.from(purchasedRows ?? []));
+      await fadeOutNotebookEntries(Array.from(purchasedRows ?? []), { stagger: true });
       captureListChange();
       setItems((prevItems) =>
         prevItems.filter((item) => item.statuses.at(-1) !== "in_cart")
       );
-      setCheckoutCompleted(true);
     } catch (error) {
       console.error("Failed to checkout shopping list:", error);
       setCheckoutError("לא ניתן לסיים את הקנייה");
@@ -108,7 +115,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
     }
   }
   async function openCheckoutConfirmation() {
-    if (isValidating || isLoading || items.length === 0) return;
+    if (isValidating || isLoading || checkoutCompleted || items.length === 0) return;
 
     setIsValidating(true);
     setUpdateError("");
@@ -117,7 +124,6 @@ const ShoppingList = ({ list, title, embedded = false }) => {
       await validateCheckout(selectedHousehold.householdId, listId, token);
 
       setCheckoutError("");
-      setCheckoutCompleted(false);
       checkoutDialogRef.current?.showModal();
     } catch (error) {
       console.error("Failed to validate checkout:", error);
@@ -206,7 +212,6 @@ const ShoppingList = ({ list, title, embedded = false }) => {
       },
     ]);
 
-    setCheckoutCompleted(false);
     setScrollTargetId({ id: newItem._id });
     setStatusMessage(`${product.productName || product.Name} נוסף לרשימה`);
   };
@@ -408,18 +413,19 @@ const ShoppingList = ({ list, title, embedded = false }) => {
 
       {permissions.canFinishCheckout && (
         <div className="shopping-list-checkout">
-          <NotebookFeedback className="shopping-list-stamp">
-            {checkoutCompleted && <><Check size={21} aria-hidden="true" /> הקנייה הושלמה</>}
+          <NotebookFeedback className="visually-hidden">
+            {checkoutCompleted && "הקנייה הושלמה"}
           </NotebookFeedback>
           <button
             type="button"
             className="notebook-primary"
             ref={checkoutButtonRef}
             onClick={openCheckoutConfirmation}
-            aria-disabled={isValidating || isLoading || items.length === 0}
+            aria-disabled={isValidating || isLoading || checkoutCompleted || items.length === 0}
+            data-completed={checkoutCompleted}
           >
             <Check size={20} aria-hidden="true" />
-            {isValidating ? "בודקת..." : "סיימתי קניות"}
+            {checkoutCompleted ? "הקנייה הושלמה" : isValidating ? "בודקת..." : "סיימתי קניות"}
           </button>
         </div>
       )}
