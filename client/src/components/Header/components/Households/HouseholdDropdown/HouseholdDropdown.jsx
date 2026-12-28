@@ -143,8 +143,13 @@ const HouseholdDropdown = () => {
         });
 
         setIsCreateHouseholdOpen(false);
-        await updateLastSelectedHousehold(household._id, token)
-        loadHouseholds();
+        try {
+            await updateLastSelectedHousehold(household._id, token);
+        } catch (error) {
+            console.error("Error updating last selected household:", error);
+        } finally {
+            await loadHouseholds();
+        }
     };
 
     const handleSelectInvitation = (invitation) => {
