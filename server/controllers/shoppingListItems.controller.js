@@ -7,6 +7,7 @@ const {
 } = require('../services/shoppingListItems.service.js');
 const mongoose = require('mongoose');
 const ShoppingList = require('../models/shoppingList.model.js');
+const { publishShoppingListChange } = require('../services/shoppingListEvents.service.js');
 
 function parsePackageSize(packageSize) {
   if (
@@ -33,6 +34,7 @@ async function removeShoppingListItem(req, res, next) {
       membership: req.membership,
     });
 
+    publishShoppingListChange(req.householdId, listId);
     return res.status(204).send();
   } catch (error) {
     return next(error);
@@ -66,6 +68,7 @@ async function postShoppingListItem(req, res, next) {
       notes: notes.trim(),
     });
 
+    publishShoppingListChange(req.householdId, listId);
     return res.status(201).json(item);
   } catch (error) {
     return next(error);
@@ -153,6 +156,7 @@ async function approveShoppingListItem(req, res, next) {
       const item = updatedList.items.find(
         (entry) => String(entry._id) === String(itemObjectId)
       );
+      publishShoppingListChange(req.householdId, listId);
       return res.status(200).json(item);
     }
 
@@ -235,6 +239,7 @@ async function patchShoppingListItem(req, res, next) {
   changes,
 });
 
+    publishShoppingListChange(req.householdId, listId);
     return res.status(200).json(item);
 
   } catch (error) {
@@ -260,6 +265,7 @@ async function patchShoppingListItemCart(req, res, next) {
       inCart,
     });
 
+    publishShoppingListChange(req.householdId, listId);
     return res.status(200).json(item);
   } catch (error) {
     return next(error);

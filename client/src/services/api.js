@@ -1,10 +1,11 @@
 const BASE_URL = import.meta.env.VITE_API_URL;
 
-async function request(endpoint, method, data = null, token = null) {
+async function request(endpoint, method, data = null, token = null, signal) {
   const isFormData = data instanceof FormData;
 
   const options = {
     method,
+    signal,
     headers: {
       ...(!isFormData && { "Content-Type": "application/json" }),
       ...(token && {
@@ -52,8 +53,18 @@ export function get(endpoint, token) {
   return request(endpoint, "GET", null, token);
 }
 
-export function getById(endpoint, id, token) {
-  return request(`${endpoint}/${id}`, "GET", null, token);
+export function getById(endpoint, id, token, signal) {
+  return request(`${endpoint}/${id}`, "GET", null, token, signal);
+}
+
+export function openEventStream(endpoint, token, signal) {
+  return fetch(`${BASE_URL}${endpoint}`, {
+    headers: {
+      Accept: "text/event-stream",
+      Authorization: `Bearer ${token}`,
+    },
+    signal,
+  });
 }
 
 export function post(endpoint, data, token) {
