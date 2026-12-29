@@ -39,7 +39,7 @@ export default function useShoppingListSync({ householdId, listId, token, onRefr
 
     mutations.flush = flush;
     const unsubscribe = subscribeToShoppingListEvents({
-      householdId,
+      listId,
       token,
       onChange(changedListId) {
         if (changedListId !== null && changedListId !== listId) return;

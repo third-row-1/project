@@ -2,7 +2,6 @@ const {
     saveCheckoutHistory,
     validateCheckout
 } = require("../services/checkout.service.js");
-const { publishShoppingListChange } = require('../services/shoppingListEvents.service.js');
 
 async function checkoutHistory(req, res, next) {
     try {
@@ -11,7 +10,6 @@ async function checkoutHistory(req, res, next) {
 
         const result = await saveCheckoutHistory({ listId, householdId });
 
-        publishShoppingListChange(householdId);
         return res.status(200).json(result);
     } catch (error) {
         return next(error);
