@@ -319,7 +319,7 @@
         column-gap: 8px;
         row-gap: 0;
         margin-block-end: 7px;
-        padding: 8px;
+        padding: 4px 8px;
         border-radius: 12px;
     }
 
@@ -372,15 +372,15 @@
     .item[data-mode="edit"] .item-quantity-row {
         align-items: end;
         gap: 4px 8px;
-        margin-block-start: 4px;
+        margin-block-start: 0;
     }
 
     .item[data-mode="edit"] .item-measure {
-        gap: 2px;
+        gap: 1px;
         font-size: .75rem;
     }
 
-    .item[data-mode="edit"] .item-measure + .item-measure {
+    .item[data-mode="edit"] .item-measure+.item-measure {
         flex: 1 1 4rem;
     }
 
@@ -434,6 +434,10 @@
         color: var(--color-muted);
         overflow-wrap: anywhere;
     }
+
+    .item[data-mode="edit"] .quantity-controls button {
+        min-height: 38px;
+    }
 }
 
 @media (max-width: 480px) {
@@ -448,6 +452,14 @@
 
     .item[data-mode="edit"]:has(.secondary-btn):has(.item-notes[open], .item-notes[data-expanded="true"]) {
         grid-template-areas: "product product" "quantity quantity" "actions actions" "details details";
+    }
+
+    .item[data-mode="edit"] .item-measure select {
+        min-block-size: 34px;
+    }
+
+    .item[data-mode="edit"] .quantity-controls button {
+        min-height: 32px;
     }
 }
 
@@ -498,6 +510,11 @@ details.item-notes summary:focus-visible {
 }
 
 @keyframes notebook-cart-check {
-    from { stroke-dashoffset: 24; }
-    to { stroke-dashoffset: 0; }
+    from {
+        stroke-dashoffset: 24;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
 }
