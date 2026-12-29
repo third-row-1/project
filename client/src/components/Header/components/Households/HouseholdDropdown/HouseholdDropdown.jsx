@@ -54,8 +54,7 @@ const HouseholdDropdown = () => {
     useEffect(() => {
         lastFetchTime.current = 0;
         loadHouseholds();
-    }, [loadHouseholds]);
-
+    }, [loadHouseholds, selectedHousehold?.householdId]);
     useEffect(() => {
         if (!user?._id || !token) return;
 
