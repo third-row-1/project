@@ -25,4 +25,4 @@ async function revokeToken(token, expiresAt) {
   }
 }
 
-module.exports = { isTokenRevoked, revokeToken };
+module.exports = { hashToken, isTokenRevoked, revokeToken };
