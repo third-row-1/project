@@ -12,13 +12,13 @@
     color: var(--color-paper);
 }
 
-.header > .notebook-brand {
+.header>.notebook-brand {
     grid-area: brand;
     justify-self: start;
     font-size: clamp(1rem, 2vw, 1.25rem);
 }
 
-.header > .notebook-brand img {
+.header>.notebook-brand img {
     width: 42px;
     height: 42px;
     border-radius: 11px;
@@ -45,7 +45,7 @@
     justify-self: end;
 }
 
-.header-household > .household-dropdown {
+.header-household>.household-dropdown {
     width: fit-content;
     max-width: 100%;
 }
@@ -113,7 +113,7 @@
     box-shadow: var(--shadow-card);
 }
 
-.header-profile-actions > :is(a, button) {
+.header-profile-actions> :is(a, button) {
     display: flex;
     align-items: center;
     gap: 7px;
@@ -130,8 +130,8 @@
     text-align: start;
 }
 
-.header-profile-actions > :is(a, button):hover,
-.header-profile-actions > [aria-current] {
+.header-profile-actions> :is(a, button):hover,
+.header-profile-actions>[aria-current] {
     background: var(--color-soft);
 }
 
@@ -223,8 +223,12 @@
     .header-menu {
         grid-area: menu;
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "household"
+            "navigation";
         justify-self: end;
-        inline-size: min(100%, 26rem);
+        inline-size: 100%;
         margin-block-start: 6px;
         padding-block-start: 8px;
         border-block-start: 1px solid #789885;
@@ -236,16 +240,30 @@
 
     .header-household {
         max-inline-size: 100%;
-        justify-self: start;
+        justify-self: stretch;
     }
 
-    .header-household .dropdown-menu {
-        inset-inline: 0 auto;
-        max-inline-size: min(24rem, calc(100vw - 52px));
+    .header-household>.household-dropdown {
+        width: 100%;
+    }
+
+    .header-household .dropdown-toggle {
+        width: 100%;
+    }
+
+    .header-household .dropdown-label {
+        flex: 1;
     }
 
     .header-menu-toggle {
         display: grid;
+    }
+
+    .header-household .dropdown-menu {
+        inset-inline: 0 auto;
+        inline-size: 100%;
+        min-inline-size: 0;
+        max-inline-size: 100%;
     }
 
     .header-menu-toggle .header-reminder-icon {
@@ -257,7 +275,7 @@
     }
 
     .header :is(.header-profile-toggle, .household-dropdown .dropdown-toggle),
-    .header-profile-actions > :is(a, button) {
+    .header-profile-actions> :is(a, button) {
         min-block-size: 44px;
     }
 
@@ -266,8 +284,10 @@
         inline-size: 44px;
         padding: 0;
         border-radius: 50%;
-        font-size: 1.125rem;
-        font-weight: 800;
+        font-family: "Noto Sans Hebrew", Arial, sans-serif;
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1;
     }
 
     .header-profile-toggle .header-profile-initial {
@@ -293,7 +313,7 @@
         line-height: 1.2;
     }
 
-    .header-nav a > span:first-of-type {
+    .header-nav a>span:first-of-type {
         min-inline-size: 0;
         overflow-wrap: anywhere;
     }
@@ -302,5 +322,25 @@
 @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
     .header[data-menu-open="true"] .header-menu {
         animation: notebook-fade-in var(--notebook-motion-standard) var(--notebook-motion-ease);
+    }
+}
+
+@media (min-width: 900px) {
+    .header :is(.header-profile-toggle, .household-dropdown .dropdown-toggle) {
+        min-height: 40px;
+        font-size: 0.9375rem;
+        padding: 5px 10px;
+        gap: 7px;
+    }
+
+    .header-household .dropdown-toggle .notebook-art {
+        width: 24px;
+        height: 24px;
+    }
+
+    .header-profile-toggle svg,
+    .header-household .household-chevron {
+        width: 18px;
+        height: 18px;
     }
 }
