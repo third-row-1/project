@@ -12,6 +12,7 @@ const {
   removeMember
 } = require('../services/households.service.js');
 const { AppError } = require('../middleware/error.middleware.js');
+const { closeShoppingListStreams } = require('../services/shoppingListEvents.service.js');
 async function postHousehold(req, res, next) {
   try {
     const userId = req.user?._id;
@@ -80,6 +81,7 @@ async function leaveHousehold(req, res, next) {
     const userId = req.user?._id;
     const householdId = req.params?.householdId;
     await leave(householdId, userId);
+    closeShoppingListStreams({ householdId, userId });
     return res.status(200).json({ message: 'Successfully left the household.' });
   }
   catch (error) {
@@ -92,6 +94,7 @@ async function leaveAndDeleteHousehold(req, res, next) {
     const userId = req.user?._id;
     const householdId = req.params?.householdId;
     await leaveAndDelete(householdId, userId);
+    closeShoppingListStreams({ householdId });
     return res.status(200).json({ message: 'Successfully left and deleted the household.' });
   }
   catch (error) {
@@ -159,6 +162,7 @@ async function removeHouseholdMember(req, res, next) {
     const adminId = req.user._id;
     const { householdId, memberId } = req.params;
     await removeMember(householdId, adminId, memberId);
+    closeShoppingListStreams({ householdId, userId: memberId });
     return res.status(200).json({
       message: 'Member removed successfully'
     });

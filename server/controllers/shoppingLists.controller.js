@@ -4,7 +4,9 @@ const {
   createWeeklyList,
   getActiveWeeklyList,
   getShoppingListsByType,
+  findVisibleShoppingList,
 } = require('../services/shoppingLists.service.js');
+const { publishShoppingListChange } = require('../services/shoppingListEvents.service.js');
 
 const {
   refreshSystemSuggestions
@@ -31,6 +33,7 @@ async function postShoppingList(req, res, next) {
       name: name.trim(),
     });
 
+    if (created) publishShoppingListChange(householdId, list._id);
     return res.status(created ? 201 : 200).json(list);
   } catch (error) {
     return next(error);
@@ -56,6 +59,19 @@ async function getShoppingList(req, res, next) {
   }
 }
 
+async function getShoppingListById(req, res, next) {
+  try {
+    const list = await findVisibleShoppingList({
+      listId: req.params.listId,
+      householdId: req.householdId,
+      userId: req.user._id,
+    });
+    return res.status(200).json(list);
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function deleteShoppingList(req, res, next) {
   try {
     const { listId } = req.params;
@@ -70,6 +86,7 @@ async function deleteShoppingList(req, res, next) {
     });
     if (!deleted) throw new AppError('Shopping list not found.', 404, 'LIST_NOT_FOUND');
 
+    publishShoppingListChange(req.householdId, listId);
     return res.status(204).send();
   } catch (error) {
     return next(error);
@@ -134,6 +151,7 @@ async function postSpecialShoppingList(req, res, next) {
       items: [],
     });
 
+    publishShoppingListChange(req.householdId, list._id);
     return res.status(201).json(list);
   } catch (error) {
     return next(error);
@@ -146,6 +164,7 @@ async function postRefreshSystemSuggestions(req, res, next) {
       req.householdId
     );
 
+    if (result.addedCount > 0) publishShoppingListChange(req.householdId);
     return res.status(200).json(result);
   } catch (error) {
     return next(error);
@@ -155,6 +174,7 @@ async function postRefreshSystemSuggestions(req, res, next) {
 module.exports = {
   postShoppingList,
   getShoppingList,
+  getShoppingListById,
   deleteShoppingList,
   getListsByType,
   postSpecialShoppingList,

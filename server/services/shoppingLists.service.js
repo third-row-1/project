@@ -2,18 +2,27 @@ const Household = require('../models/household.model.js');
 const ShoppingList = require('../models/shoppingList.model.js');
 const { AppError } = require('../middleware/error.middleware.js');
 
-
+const populateItemProducts = {
+  path: 'items.productId',
+  select: 'category unit packageSizes',
+};
 
 async function getShoppingListsByType({ householdId, type, userId }) {
   const lists = await ShoppingList.find({ householdId, type })
-    .populate({
-      path: 'items.productId',
-      select: 'category unit packageSizes'
-    })
+    .populate(populateItemProducts)
     .sort({ date: -1, _id: -1 })
     .lean();
 
   return lists.map((list) => filterVisibleItems(list, userId));
+}
+
+async function findVisibleShoppingList({ listId, householdId, userId }) {
+  const list = await ShoppingList.findOne({ _id: listId, householdId })
+    .populate(populateItemProducts)
+    .lean();
+
+  if (!list) throw new AppError('Shopping list not found.', 404, 'LIST_NOT_FOUND');
+  return filterVisibleItems(list, userId);
 }
 
 function filterVisibleItems(list, userId) {
@@ -103,4 +112,4 @@ async function getActiveWeeklyList({ householdId, userId }) {
 }
 
 
-module.exports = { createWeeklyList, getActiveWeeklyList, getShoppingListsByType };
+module.exports = { createWeeklyList, getActiveWeeklyList, getShoppingListsByType, findVisibleShoppingList };

@@ -1,5 +1,6 @@
 const authService = require('../services/user.service.js');
 const asyncHandler = require('../middleware/asyncHandler.js');
+const { closeShoppingListStreams } = require('../services/shoppingListEvents.service.js');
 
 exports.getMe = (req, res) => {
   res.json({ user: req.user });
@@ -17,6 +18,7 @@ exports.changePassword = asyncHandler(async (req, res) => {
 
 exports.deleteMe = asyncHandler(async (req, res) => {
   await authService.deleteUser(req.user._id);
+  closeShoppingListStreams({ userId: req.user._id });
   res.status(204).send();
 });
 

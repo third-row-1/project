@@ -12,6 +12,7 @@ const {
 } = require('../middleware/householdAccess.middleware.js');
 const { AppError } = require('../middleware/error.middleware.js');
 const ShoppingList = require('../models/shoppingList.model.js');
+const { streamShoppingListEvents } = require('../services/shoppingListEvents.service.js');
 const {
   postShoppingListItem,
   patchShoppingListItem,
@@ -22,6 +23,7 @@ const {
 const {
   postShoppingList,
   getShoppingList,
+  getShoppingListById,
   deleteShoppingList,
   getListsByType,
   postSpecialShoppingList,
@@ -57,6 +59,7 @@ const typedListMember = requireHouseholdRole([], validatedHouseholdId);
 const specialListAdmin = requireHouseholdRole([ROLES.ADMIN], validatedHouseholdId);
 
 router.get('/households/:householdId/lists', auth, requireHouseholdMember, getShoppingList);
+router.get('/households/:householdId/list-events', typedListMember, streamShoppingListEvents);
 // שליפת רשימת קניות לפי סוג.
 router.get('/households/:householdId/lists/by-type/:type', typedListMember, getListsByType);
 
@@ -69,7 +72,7 @@ router.post(
     typedListMember,
     postRefreshSystemSuggestions
 );
-router.get('/lists/:listId', auth, listMember, notImplemented);
+router.get('/lists/:listId', listMember, getShoppingListById);
 router.patch('/lists/:listId', auth, listAdmin, notImplemented);
 router.delete('/lists/:listId', auth, listAdmin, deleteShoppingList);
 // מחיקת מוצר בודד

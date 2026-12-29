@@ -66,7 +66,8 @@ const Item = ({
   const previousStatus = item.statuses?.at(-2);
   const isInCart = currentStatus === "in_cart";
   const showShoppingActions = !isAddMode && permissions?.showShoppingActions;
-  const collapseNotes = !isAddMode && canEditNotes && !item.notes;
+  const [draftNotes, setDraftNotes] = useState(null);
+  const collapseNotes = !isAddMode && canEditNotes && (draftNotes?.wasEmpty ?? !item.notes);
   const NotesContainer = collapseNotes ? "details" : "div";
   const noteContainerProps = collapseNotes ? {} : { "data-expanded": true };
   const statusLabel = statusLabels[currentStatus] ?? "סטטוס לא ידוע";
@@ -78,13 +79,7 @@ const Item = ({
 
   const [suggesterName, setSuggesterName] = useState("");
   const [approverName, setApproverName] = useState("");
-  const [draftNotes, setDraftNotes] = useState(item.notes || "");
-  const visibleNotes = isAddMode ? item.notes || "" : draftNotes;
-
-  // עדכון הערות כאשר המוצר משתנה
-  useEffect(() => {
-    setDraftNotes(item.notes || "");
-  }, [item.notes]);
+  const visibleNotes = draftNotes?.value ?? item.notes ?? "";
 
   // שליפת שמות המציע והמאשר
   useEffect(() => {
@@ -259,26 +254,16 @@ const Item = ({
                   if (isAddMode) {
                     onUpdateNotes(item._id, e.target.value);
                   } else {
-                    setDraftNotes(e.target.value);
+                    setDraftNotes({ value: e.target.value, wasEmpty: collapseNotes });
                   }
                 }}
                 onBlur={async () => {
-                  if (isAddMode) return;
+                  if (isAddMode || !draftNotes) return;
 
-                  const notesToSave = draftNotes.trim();
+                  const notesToSave = draftNotes.value.trim();
 
-                  if (notesToSave === (item.notes || "")) {
-                    setDraftNotes(notesToSave);
-                    return;
-                  }
-
-                  const success = await onUpdateNotes(
-                    item._id,
-                    notesToSave
-                  );
-
-                  if (!success) {
-                    setDraftNotes(item.notes || "");
+                  if (notesToSave === (item.notes || "") || await onUpdateNotes(item._id, notesToSave)) {
+                    setDraftNotes((current) => current === draftNotes ? null : current);
                   }
                 }}
                 placeholder="הוספת הערה..."

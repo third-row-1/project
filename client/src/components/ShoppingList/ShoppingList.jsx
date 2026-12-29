@@ -4,6 +4,7 @@ import closeNotebookDialog from "../NotebookDialog/closeNotebookDialog";
 import NotebookFeedback from "../Notebook/NotebookFeedback";
 import useStickyHeight from "../../hooks/useStickyHeight";
 import useNotebookListMotion from "../../hooks/useNotebookListMotion";
+import useShoppingListSync from "../../hooks/useShoppingListSync";
 import { fadeOutNotebookEntries, prefersReducedMotion } from "../../utils/notebookMotion";
 import NotebookArt from "../Notebook/NotebookArt";
 import {
@@ -13,7 +14,7 @@ import {
 } from "../../services/shoppingListService";
 import ShoppingListItems from "./components/ShoppingListItem/ShoppingListItems";
 import AddProductAndSearch from "./components/AddProductAndSearch/AddProductAndSearch";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "../../context/AuthContext";
 import "./ShoppingList.css";
 import { getPermissions } from "./components/getPermissions/getPermissions";
@@ -48,6 +49,20 @@ const ShoppingList = ({ list, title, embedded = false }) => {
   const [scrollTargetId, setScrollTargetId] = useState(null);
   const [statusMessage, setStatusMessage] = useState("");
   const [checkoutCompleted, setCheckoutCompleted] = useState(false);
+  const [listUnavailable, setListUnavailable] = useState(false);
+  const runListMutation = useShoppingListSync({
+    householdId: selectedHousehold?.householdId,
+    listId,
+    token,
+    onRefresh(snapshot) {
+      captureListChange();
+      setItems(snapshot.items);
+      setListUnavailable(false);
+    },
+    onUnavailable() {
+      setListUnavailable(true);
+    },
+  });
 
   useEffect(() => {
     if (!checkoutCompleted) return;
@@ -92,7 +107,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
 
   const [checkoutError, setCheckoutError] = useState("");
   const [updateError, setUpdateError] = useState("");
-  async function checkoutList() {
+  const checkoutList = () => runListMutation(async () => {
     if (isLoading) return;
     setIsLoading(true);
     setCheckoutError("");
@@ -113,7 +128,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
     } finally {
       setIsLoading(false);
     }
-  }
+  });
   async function openCheckoutConfirmation() {
     if (isValidating || isLoading || checkoutCompleted || items.length === 0) return;
 
@@ -140,7 +155,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
     }
   }
   // עדכון במסד נתונים
-  const saveUpdateItem = async (itemId, data) => {
+  const saveUpdateItem = (itemId, data) => runListMutation(async () => {
     try {
       setUpdateError("");
 
@@ -172,7 +187,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
 
       return false;
     }
-  };
+  });
 
   const scrollToExistingProduct = (product) => {
     const existingItem = items.find(
@@ -187,7 +202,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
     return true;
   };
 
-  const addItem = async (product, draftItem) => {
+  const addItem = (product, draftItem) => runListMutation(async () => {
     if (!permissions.canRequestProduct) {
       throw new Error("אין הרשאה להוסיף מוצר לרשימה");
     }
@@ -214,20 +229,20 @@ const ShoppingList = ({ list, title, embedded = false }) => {
 
     setScrollTargetId({ id: newItem._id });
     setStatusMessage(`${product.productName || product.Name} נוסף לרשימה`);
-  };
+  });
 
   //קבלת שם משתמש
-  const getUserName = async (_id) => {
+  const getUserName = useCallback(async (_id) => {
     try {
       const userData = await getUserByID(_id, token);
       return userData.userName;
-    } catch (error) {
+    } catch {
       return null;
     }
-  };
+  }, [token]);
 
   // מחיקת מוצר
-  const deleteItem = async (_id) => {
+  const deleteItem = (_id) => runListMutation(async () => {
     const item = items.find((item) => item._id === _id);
     if (!item || !getItemPermissions(item).canDeleteProduct || deletingItems.current.has(_id)) return;
 
@@ -255,7 +270,7 @@ const ShoppingList = ({ list, title, embedded = false }) => {
     } finally {
       deletingItems.current.delete(_id);
     }
-  };
+  });
 
   //עדכון הערות
   const changeNotes = async (_id, newNotes) => {
@@ -370,6 +385,10 @@ const ShoppingList = ({ list, title, embedded = false }) => {
       packageSize: selectedPackageSize,
     });
   };
+
+  if (listUnavailable) {
+    return <p role="status">רשימת הקניות אינה זמינה.</p>;
+  }
 
   return (
     <div
