@@ -17,8 +17,8 @@ export function getHouseholdListsByType(householdId, type, token) {
 }
 
 
-export function getListById(listId) {
-    return getById('/lists', listId);
+export function getListById(listId, token, signal) {
+    return getById('/lists', listId, token, signal);
 }
 
 

@@ -1,0 +1,72 @@
+.notebook-loader {
+    display: grid;
+    place-items: center;
+    min-block-size: 10rem;
+}
+
+.notebook-loader[data-compact="true"] {
+    min-block-size: 3rem;
+}
+
+.notebook-loader__cart {
+    position: relative;
+    display: block;
+    inline-size: 6.5rem;
+    max-inline-size: 100%;
+}
+
+.notebook-loader[data-compact="true"] .notebook-loader__cart {
+    inline-size: 2.75rem;
+}
+
+.notebook-loader__cart img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+}
+
+.notebook-loader__wheel {
+    display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .notebook-loader__cart {
+        animation: notebook-cart-roll 1.6s ease-in-out infinite;
+    }
+
+    .notebook-loader__wheel {
+        /* These positions match the two wheels in the 160px source logo. */
+        position: absolute;
+        display: block;
+        top: 75%;
+        width: 10%;
+        aspect-ratio: 1;
+        margin: 0;
+        border-radius: 50%;
+        translate: -50% -50%;
+        background: conic-gradient(#526a33 0deg 30deg, #a4b976 30deg 120deg,
+            #526a33 120deg 150deg, #a4b976 150deg 240deg,
+            #526a33 240deg 270deg, #a4b976 270deg 360deg);
+        box-shadow: inset 0 0 0 1px #769054;
+        animation: notebook-wheel-spin 820ms linear infinite;
+    }
+
+    .notebook-loader__wheel--left {
+        left: 40%;
+    }
+
+    .notebook-loader__wheel--right {
+        left: 64.7%;
+    }
+}
+
+@keyframes notebook-cart-roll {
+    50% {
+        translate: .3rem -.2rem;
+        rotate: -3deg;
+    }
+}
+
+@keyframes notebook-wheel-spin {
+    to { rotate: 360deg; }
+}

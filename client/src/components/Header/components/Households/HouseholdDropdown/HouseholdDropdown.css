@@ -11,9 +11,6 @@
     color: var(--color-text);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-small);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 .household-dropdown .dropdown-toggle:hover,
@@ -78,9 +75,8 @@
 
 .household-dropdown .dropdown-label {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    text-align: start;
 }
 
 .household-dropdown .invitation-indicator {

@@ -5,6 +5,7 @@ const User = require("../models/user.model.js");
 const Household = require("../models/household.model.js");
 const { validEmail } = require("../utils/emailValidation.js");
 const { AppError } = require("../middleware/error.middleware");
+const PendingRegistration = require("../models/pendingRegistration.model.js");
 
 const {
   linkPendingInvitationsToUser
@@ -19,13 +20,14 @@ const { OAuth2Client } = require("google-auth-library");
 const googleClient = new OAuth2Client();
 
 const validPassword = (p) => typeof p === "string" && p.length >= 8;
+const {
+  sendEmailVerification,
+  verifyEmail: verifyEmailToken,
+} = require('./emailVerification.service');
 
 
-async function register(
-  { userName, email, password },
-  creationDate = new Date()
-) {
-  if (!userName) {
+async function register({ userName, email, password }) {
+  if (typeof userName !== "string" || !userName.trim()) {
     throw new AppError("Username is required", 400);
   }
 
@@ -34,31 +36,87 @@ async function register(
   }
 
   if (!validPassword(password)) {
-    throw new AppError("Password must be at least 8 characters");
+    throw new AppError("Password must be at least 8 characters", 400);
   }
 
   const normalizedEmail = email.trim().toLowerCase();
 
-  if (await User.findOne({ email: normalizedEmail })) {
+  if (await User.exists({ email: normalizedEmail })) {
     throw new AppError("Email already exists", 409);
+  }
+
+  // מחיקת בקשת הרשמה ישנה שפג תוקפה
+  await PendingRegistration.deleteOne({
+    email: normalizedEmail,
+    deleteAt: { $lte: new Date() },
+  });
+
+  // בדיקה אם כבר קיימת בקשת הרשמה פעילה
+  if (await PendingRegistration.exists({ email: normalizedEmail })) {
+    throw new AppError(
+      "Registration is already pending",
+      409,
+      "REGISTRATION_PENDING"
+    );
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
 
-  const user = await User.create({
-    userName,
+  const pendingRegistration = await PendingRegistration.create({
+    userName: userName.trim(),
     email: normalizedEmail,
     passwordHash,
-    dateAccountCreated: creationDate
+    deleteAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
   });
-  // חיבור הזמנות קיימות למשתמש החדש
-  await linkPendingInvitationsToUser(user);
+
+  await sendEmailVerification(pendingRegistration);
 
   return {
-    user,
-    token: signToken(user)
+    message: "Verification email sent successfully",
   };
 }
+
+async function resendEmailVerification({ email, password }) {
+  if (!validEmail(email)) {
+    throw new AppError("Invalid email address", 400);
+  }
+
+  if (typeof password !== "string" || !password) {
+    throw new AppError("Password is required", 400);
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const pendingRegistration = await PendingRegistration.findOne({
+    email: normalizedEmail,
+    deleteAt: { $gt: new Date() },
+  }).select("+passwordHash");
+
+  if (
+    !pendingRegistration ||
+    !(await bcrypt.compare(
+      password,
+      pendingRegistration.passwordHash
+    ))
+  ) {
+    throw new AppError(
+      "Invalid registration details or expired request",
+      401,
+      "INVALID_PENDING_REGISTRATION"
+    );
+  }
+
+  if (await User.exists({ email: normalizedEmail })) {
+    throw new AppError("Email already exists", 409);
+  }
+
+  await sendEmailVerification(pendingRegistration);
+
+  return {
+    message: "Verification email sent successfully",
+  };
+}
+
 
 async function login({ email, password }) {
   if (!validEmail(email)) {
@@ -71,13 +129,18 @@ async function login({ email, password }) {
 
   const user = await User.findOne({ email: email.trim().toLowerCase() })
     .select("+passwordHash +hashedPassword +name");
+
   const passwordHash = user?.passwordHash ?? user?.hashedPassword;
-  if (typeof passwordHash !== "string" || !(await bcrypt.compare(password, passwordHash))) {
+
+  if (typeof passwordHash !== "string" ||
+    !(await bcrypt.compare(password, passwordHash))) {
     throw new AppError("Invalid email or password", 401);
   }
 
+
   if (!user.passwordHash) {
     const userName = user.userName ?? user.name;
+
     const result = await User.updateOne(
       { _id: user._id, passwordHash: null, hashedPassword: passwordHash },
       {
@@ -212,4 +275,15 @@ async function saveLastHousehold(userId, householdId) {
   }
 }
 
-module.exports = { register, login, loginWithGoogle, updateProfile, changePassword, deleteUser, getById, saveLastHousehold };
+module.exports = {
+  register,
+  login,
+  loginWithGoogle,
+  updateProfile,
+  changePassword,
+  deleteUser,
+  getById,
+  saveLastHousehold,
+  verifyEmail: verifyEmailToken,
+  resendEmailVerification,
+};

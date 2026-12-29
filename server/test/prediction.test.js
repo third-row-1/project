@@ -63,11 +63,11 @@ describe('Purchase history prediction tests', () => {
 
         const currentDate = new Date('2026-01-01');
 
-        const result = await updatePurchaseHistory(
+        const result = await updatePurchaseHistory({
             productId,
             householdId,
             currentDate
-        );
+        });
 
         console.log('\nProduct after first purchase:');
         console.log(result.toObject());
@@ -111,11 +111,11 @@ describe('Purchase history prediction tests', () => {
 
         await createShoppingList();
 
-        const result = await updatePurchaseHistory(
+        const result = await updatePurchaseHistory({
             productId,
             householdId,
             currentDate
-        );
+        });
 
         console.log('\nProduct after second purchase:');
         console.log(result.toObject());
@@ -156,11 +156,11 @@ describe('Purchase history prediction tests', () => {
 
         await createShoppingList();
 
-        const result = await updatePurchaseHistory(
+        const result = await updatePurchaseHistory({
             productId,
             householdId,
             currentDate
-        );
+        });
 
         console.log('\nProduct after third purchase:');
         console.log(result.toObject());
@@ -201,11 +201,11 @@ describe('Purchase history prediction tests', () => {
             await createShoppingList(quantities[i]);
 
             // עדכון היסטוריית הרכישות
-            result = await updatePurchaseHistory(
+            result = await updatePurchaseHistory({
                 productId,
                 householdId,
                 currentDate
-            );
+            });
 
             console.log(`\n========== Purchase ${i + 1} ==========`);
             console.log('Purchase quantity:', quantities[i]);
