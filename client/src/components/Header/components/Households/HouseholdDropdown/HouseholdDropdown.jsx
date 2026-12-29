@@ -10,7 +10,7 @@ import useDisclosure from "../../../../../hooks/useDisclosure";
 import CreateHousehold from "../CreateHousehold/CreateHousehold";
 import { getUserByID, updateLastSelectedHousehold } from "../../../../../services/usersService";
 
-const HouseholdDropdown = () => {
+const HouseholdDropdown = ({ onInvitationsChange }) => {
 
     const {
         isOpen,
@@ -42,13 +42,14 @@ const HouseholdDropdown = () => {
 
             setHouseholds(data.households);
             setInvitations(data.invitations);
+            onInvitationsChange(data.invitations.length > 0);
 
             lastFetchTime.current = Date.now();
 
         } catch (error) {
             console.error('Error loading households:', error);
         }
-    }, [token]);
+    }, [onInvitationsChange, token]);
 
 
     useEffect(() => {

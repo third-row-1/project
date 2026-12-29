@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../../../context/AuthContext";
 import { getAllProducts } from "../../../../services/productsService";
@@ -121,11 +121,12 @@ const AddProductAndSearch = ({
             </button>
           ))}
           <button
-            className="add-new-product-button"
+            className="notebook-primary add-new-product-button"
             type="button"
             onClick={() => setShowAddProductPopup(true)}
           >
-            + הוספת מוצר חדש למערכת
+            <Plus size={19} aria-hidden="true" />
+            הוספת מוצר חדש למערכת
           </button>
         </>}
       </div>

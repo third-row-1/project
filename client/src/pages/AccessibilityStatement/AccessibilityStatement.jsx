@@ -1,6 +1,7 @@
-import { Link } from "react-router-dom";
-import AuthNotebook from "../../components/AuthNotebook/AuthNotebook";
+import { ArrowRight } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import "./AccessibilityStatement.css";
 
 const reportContact = import.meta.env.VITE_ACCESSIBILITY_CONTACT?.trim();
 const reportEmail = /^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/u.test(reportContact ?? "");
@@ -10,9 +11,24 @@ const reportUrl = reportEmail
 
 export default function AccessibilityStatement() {
   const { isAuthenticated } = useAuth();
+  const { state } = useLocation();
+  const navigate = useNavigate();
 
   return (
-    <AuthNotebook title="הצהרת נגישות" illustration="mail" focusTitle>
+    <article className="notebook-page accessibility-statement">
+      <div className="statement-actions">
+        {state?.fromApp ? (
+          <button type="button" className="notebook-secondary" onClick={() => navigate(-1)}>
+            <ArrowRight size={18} aria-hidden="true" /> חזרה
+          </button>
+        ) : (
+          <Link className="notebook-secondary" to={isAuthenticated ? "/" : "/login"}>
+            <ArrowRight size={18} aria-hidden="true" /> {isAuthenticated ? "חזרה לרשימת הקניות" : "חזרה להתחברות"}
+          </Link>
+        )}
+      </div>
+
+      <h1 className="notebook-title">הצהרת נגישות</h1>
       <p>אנחנו עובדים על כך שיהיה אפשר להשתמש ב־Nerd Cart במחשב ובטלפון, גם בעזרת מקלדת וטכנולוגיות מסייעות.</p>
 
       <section aria-labelledby="accessibility-adjustments">
@@ -37,10 +53,6 @@ export default function AccessibilityStatement() {
           <p>ערוץ הדיווח עדיין לא פורסם.</p>
         )}
       </section>
-
-      <p><Link className="statement-back-link" to={isAuthenticated ? "/" : "/login"}>
-        {isAuthenticated ? "חזרה לרשימת הקניות" : "חזרה להתחברות"}
-      </Link></p>
-    </AuthNotebook>
+    </article>
   );
 }

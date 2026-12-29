@@ -34,6 +34,10 @@
     min-width: 0;
 }
 
+.header-menu {
+    display: contents;
+}
+
 .header-household {
     grid-area: household;
     min-width: 0;
@@ -88,7 +92,7 @@
     flex-shrink: 0;
 }
 
-.header-profile-toggle .header-profile-icon {
+.header-profile-toggle .header-profile-initial {
     display: none;
 }
 
@@ -211,14 +215,33 @@
 
 @media (max-width: 899px) {
     .header {
-        grid-template-areas:
-            "brand household controls"
-            "navigation navigation navigation";
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "brand controls" "menu menu";
         padding: 6px 10px;
     }
 
-    .header[data-menu-open="false"] .header-nav {
+    .header-menu {
+        grid-area: menu;
+        display: grid;
+        justify-self: end;
+        inline-size: min(100%, 26rem);
+        margin-block-start: 6px;
+        padding-block-start: 8px;
+        border-block-start: 1px solid #789885;
+    }
+
+    .header[data-menu-open="false"] .header-menu {
         display: none;
+    }
+
+    .header-household {
+        max-inline-size: 100%;
+        justify-self: start;
+    }
+
+    .header-household .dropdown-menu {
+        inset-inline: 0 auto;
+        max-inline-size: min(24rem, calc(100vw - 52px));
     }
 
     .header-menu-toggle {
@@ -236,6 +259,24 @@
     .header :is(.header-profile-toggle, .household-dropdown .dropdown-toggle),
     .header-profile-actions > :is(a, button) {
         min-block-size: 44px;
+    }
+
+    .header .header-profile .header-profile-toggle {
+        justify-content: center;
+        inline-size: 44px;
+        padding: 0;
+        border-radius: 50%;
+        font-size: 1.125rem;
+        font-weight: 800;
+    }
+
+    .header-profile-toggle .header-profile-initial {
+        display: block;
+    }
+
+    .header-profile-toggle bdi,
+    .header-profile-toggle .lucide {
+        display: none;
     }
 
     .header-nav {
@@ -258,44 +299,8 @@
     }
 }
 
-@media (max-width: 600px) {
-    .header {
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-areas:
-            "brand controls"
-            "household household"
-            "navigation navigation";
-    }
-
-    .header-household {
-        max-inline-size: 100%;
-        justify-self: start;
-        padding-block-start: 5px;
-    }
-
-    .header-household .dropdown-menu {
-        inset-inline: 0 auto;
-        max-inline-size: calc(100vw - 52px);
-    }
-
-    .header .header-profile-toggle {
-        justify-content: center;
-        min-inline-size: 44px;
-        padding-inline: 5px;
-    }
-
-    .header-profile-toggle .header-profile-icon {
-        display: block;
-    }
-
-    .header-profile-toggle bdi,
-    .header-profile-toggle .lucide {
-        display: none;
-    }
-}
-
 @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
-    .header[data-menu-open="true"] .header-nav {
+    .header[data-menu-open="true"] .header-menu {
         animation: notebook-fade-in var(--notebook-motion-standard) var(--notebook-motion-ease);
     }
 }

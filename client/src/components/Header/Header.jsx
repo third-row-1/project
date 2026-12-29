@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Menu, X, BellRing } from 'lucide-react';
+import { Bell, ChevronDown, Menu, X, BellRing } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import NotebookArt from '../Notebook/NotebookArt';
@@ -18,7 +18,7 @@ const navigation = [
 const settingsPaths = ['/settings', '/settings-household', '/update-personal-details'];
 
 export default function Header({ headerRef }) {
-    const { user, logout, token } = useAuth();
+    const { user, logout, token, isAuthenticated } = useAuth();
 
     const { selectedHousehold, specialListsRevision } = useHousehold();
     const householdId = selectedHousehold?.householdId;
@@ -29,6 +29,7 @@ export default function Header({ headerRef }) {
     const location = useLocation();
     const pathname = location.pathname.replace(/\/+$/, '') || '/';
     const [menuOpen, setMenuOpen] = useState(false);
+    const [hasInvitations, setHasInvitations] = useState(false);
     const {
         isOpen: profileOpen,
         containerRef: profileRef,
@@ -41,7 +42,10 @@ export default function Header({ headerRef }) {
     } = useDisclosure();
     const menuButton = useRef(null);
     const MenuIcon = menuOpen ? X : Menu;
-    const userName = user?.userName || 'החשבון שלי';
+    const userName = user?.userName?.trim() || 'החשבון שלי';
+    const userInitial = userName.match(/\p{L}/u)?.[0].toUpperCase() || 'ה';
+    const invitationLabel = hasInvitations ? ', יש הזמנות ממתינות' : '';
+    const reminderLabel = hasUpcomingSpecialLists ? ', קנייה מיוחדת מתקרבת' : '';
 
 
     useEffect(() => {
@@ -89,6 +93,12 @@ export default function Header({ headerRef }) {
         }
     }
 
+    if (!isAuthenticated) {
+        return <header className="header" ref={headerRef}><NotebookBrand /></header>;
+    }
+
+    const NotificationIcon = hasInvitations ? Bell : BellRing;
+
     return (
         <header ref={headerRef} className="header" data-menu-open={menuOpen} onKeyDown={handleEscape}
             onBlur={(event) => {
@@ -105,7 +115,7 @@ export default function Header({ headerRef }) {
                             setMenuOpen(false);
                             toggleProfile();
                         }}>
-                        <NotebookArt name="person" className="header-profile-icon" width={24} height={24} />
+                        <span className="header-profile-initial" aria-hidden="true">{userInitial}</span>
                         <bdi>{userName}</bdi>
                         <ChevronDown size={14} aria-hidden="true" />
                     </button>
@@ -128,40 +138,42 @@ export default function Header({ headerRef }) {
                 <button type="button" className="header-menu-toggle" ref={menuButton}
                     aria-label={menuOpen
                         ? 'סגירת תפריט ניווט'
-                        : `פתיחת תפריט ניווט${hasUpcomingSpecialLists ? ', קנייה מיוחדת מתקרבת' : ''}`}
-                    aria-expanded={menuOpen} aria-controls="header-navigation"
+                        : `פתיחת תפריט ניווט${invitationLabel}${reminderLabel}`}
+                    aria-expanded={menuOpen} aria-controls="header-menu"
                     onClick={() => {
                         closeProfile();
                         setMenuOpen((open) => !open);
                     }}>
                     <MenuIcon size={24} aria-hidden="true" />
-                    {!menuOpen && hasUpcomingSpecialLists && (
-                        <span className="header-reminder-icon" aria-hidden="true"><BellRing size={12} /></span>
+                    {!menuOpen && (hasInvitations || hasUpcomingSpecialLists) && (
+                        <span className="header-reminder-icon" aria-hidden="true"><NotificationIcon size={12} /></span>
                     )}
                 </button>
             </div>
 
-            <div className="header-household">
-                <HouseholdDropdown />
-            </div>
+            <div id="header-menu" className="header-menu">
+                <div className="header-household">
+                    <HouseholdDropdown onInvitationsChange={setHasInvitations} />
+                </div>
 
-            <nav id="header-navigation" className="header-nav" aria-label="ניווט ראשי">
-                {navigation.map(({ path, label, illustration, related }) => {
-                    const current = pathname === path ? 'page' : related.includes(pathname) ? 'location' : undefined;
-                    return (
-                        <Link key={path} to={path} aria-current={current} onClick={closeMenus}>
-                            <NotebookArt name={illustration} width={24} height={24} />
-                            <span>{label}</span>
-                            {path === '/saved-lists' && hasUpcomingSpecialLists && (
-                                <span className="header-reminder-icon" title="קנייה מיוחדת מתקרבת">
-                                    <BellRing size={15} aria-hidden="true" />
-                                    <span className="visually-hidden">קנייה מיוחדת מתקרבת</span>
-                                </span>
-                            )}
-                        </Link>
-                    );
-                })}
-            </nav>
+                <nav id="header-navigation" className="header-nav" aria-label="ניווט ראשי">
+                    {navigation.map(({ path, label, illustration, related }) => {
+                        const current = pathname === path ? 'page' : related.includes(pathname) ? 'location' : undefined;
+                        return (
+                            <Link key={path} to={path} aria-current={current} onClick={closeMenus}>
+                                <NotebookArt name={illustration} width={24} height={24} />
+                                <span>{label}</span>
+                                {path === '/saved-lists' && hasUpcomingSpecialLists && (
+                                    <span className="header-reminder-icon" title="קנייה מיוחדת מתקרבת">
+                                        <BellRing size={15} aria-hidden="true" />
+                                        <span className="visually-hidden">קנייה מיוחדת מתקרבת</span>
+                                    </span>
+                                )}
+                            </Link>
+                        );
+                    })}
+                </nav>
+            </div>
 
         </header>
     );
