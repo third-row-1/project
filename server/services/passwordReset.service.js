@@ -51,6 +51,38 @@ async function requestReset({ email }) {
       to: user.email,
       subject: 'קוד לשחזור סיסמה',
       text: `קוד השחזור שלך: ${code}\nהקוד תקף ל-10 דקות.\nאם לא ביקשת שחזור, ניתן להתעלם מהודעה זו.`,
+      html: `
+        <!DOCTYPE html>
+        <html lang="he" dir="rtl">
+          <head>
+            <meta charset="UTF-8">
+          </head>
+          <body dir="rtl" style="
+            direction: rtl;
+            text-align: right;
+            font-family: Arial, sans-serif;
+            line-height: 1.8;
+          ">
+            <h2>שחזור סיסמה</h2>
+    
+            <p>שלום,</p>
+    
+            <p>קוד השחזור שלך:</p>
+    
+            <h1 dir="ltr" style="
+              direction: ltr;
+              text-align: right;
+              letter-spacing: 5px;
+            ">
+              ${code}
+            </h1>
+    
+            <p>הקוד תקף ל-10 דקות.</p>
+    
+            <p>אם לא ביקשת שחזור סיסמה, ניתן להתעלם מהודעה זו.</p>
+          </body>
+        </html>
+      `,
     });
   } catch (err) {
     console.error('Failed to send reset email:', err.message);
