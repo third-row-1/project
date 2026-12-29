@@ -15,7 +15,7 @@ export default function SavedListDetails() {
 
     return (
         <section className="notebook-page">
-            <Link className="notebook-secondary" to="/saved-lists">
+            <Link className="notebook-secondary" to="/saved-lists" state={{ pageTurn: 'back' }}>
                 <ChevronRight size={18} aria-hidden="true" /> חזרה לרשימות
             </Link>
             {list ? (

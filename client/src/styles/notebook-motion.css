@@ -1,6 +1,7 @@
 :root {
     --notebook-motion-short: 140ms;
     --notebook-motion-standard: 220ms;
+    --notebook-motion-page-turn: 380ms;
     --notebook-motion-reorder: 500ms;
     --notebook-motion-reorder-ease: cubic-bezier(.4, 0, .25, 1);
     --notebook-motion-ease: cubic-bezier(.2, .7, .25, 1);
@@ -9,6 +10,36 @@
 @media (prefers-reduced-motion: no-preference) {
     .notebook-page-enter {
         animation: notebook-fade-in var(--notebook-motion-standard) var(--notebook-motion-ease);
+    }
+
+    .notebook-route-content[data-page-turn="forward"] {
+        --page-turn-binding: right;
+        --page-turn-shading: to right;
+        --page-turn-angle: -52deg;
+    }
+
+    .notebook-route-content[data-page-turn="back"] {
+        --page-turn-binding: left;
+        --page-turn-shading: to left;
+        --page-turn-angle: 52deg;
+    }
+
+    .notebook-route-content[data-page-turn] main {
+        position: relative;
+    }
+
+    .notebook-route-content[data-page-turn] main::after {
+        position: absolute;
+        z-index: 30;
+        inset: 0;
+        max-block-size: 100svh;
+        border-radius: inherit;
+        background: linear-gradient(var(--page-turn-shading), #71583250, #f6eaca 5%, var(--color-paper) 24%);
+        box-shadow: 0 4px 20px #214b3630;
+        transform-origin: var(--page-turn-binding) center;
+        pointer-events: none;
+        content: "";
+        animation: notebook-page-turn var(--notebook-motion-page-turn) var(--notebook-motion-ease) both;
     }
 
     :is(.notebook-primary, .notebook-secondary, .header-nav a, .header button, .item button) {
@@ -47,6 +78,19 @@
 
 @keyframes notebook-fade-in {
     from { opacity: .7; }
+}
+
+@keyframes notebook-page-turn {
+    from {
+        opacity: .86;
+        transform: perspective(1800px) rotateY(0deg) scaleX(.94);
+    }
+    55% { opacity: .78; }
+    to {
+        opacity: 0;
+        transform: perspective(1800px) rotateY(var(--page-turn-angle)) scaleX(.08);
+        visibility: hidden;
+    }
 }
 
 @keyframes notebook-tap-in {
