@@ -22,9 +22,11 @@
 /* Opens beneath the household button, toward the inside of the screen */
 .household-dropdown .dropdown-menu {
     position: absolute;
-    top: calc(100% + 8px);
-    left: 0;
-    width: min(200px, calc(100vw - 32px));
+    inset-block-start: calc(100% + 8px);
+    inset-inline-end: 0;
+    inline-size: max-content;
+    min-inline-size: max(100%, 12rem);
+    max-inline-size: min(52vw, 34rem);
     max-height: 60vh;
     overflow-y: auto;
     display: flex;
@@ -57,8 +59,12 @@
 
 .household-dropdown .dropdown-item.invitation {
     color: var(--color-warning);
-    background-color: var(--color-warning-bg);
-    margin-top: 4px;
+    background: var(--color-warning-bg);
+    margin-block-start: 4px;
+}
+
+.household-dropdown .dropdown-item.invitation:hover {
+    background: var(--color-warm);
 }
 
 .household-dropdown .create-household-button {
@@ -70,12 +76,15 @@
 .household-dropdown .dropdown-toggle {
     display: inline-flex;
     align-items: center;
+    inline-size: fit-content;
     gap: 6px;
 }
 
 .household-dropdown .dropdown-label {
-    min-width: 0;
-    overflow-wrap: anywhere;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     text-align: start;
 }
 
@@ -84,15 +93,15 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 19px;
-    height: 19px;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border: 1px solid var(--color-accent);
     border-radius: 50%;
-    background-color: var(--color-danger, #b42318);
-    color: white;
-    font-size: 12px;
-    font-weight: bold;
+    background: var(--color-warning-bg);
+    color: var(--color-warning);
 }
-.household-dropdown .household-chevron {
+
+.household-dropdown :is(.household-chevron, .dropdown-toggle .notebook-art, .dropdown-item.invitation svg) {
     flex-shrink: 0;
 }
 
