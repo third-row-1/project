@@ -14,21 +14,27 @@ function getTransporter() {
   return transporter;
 }
 
-async function sendMail({ to, subject, text }) {
+
+async function sendMail({ to, subject, text, html }) {
   const t = getTransporter();
+
   if (!t) {
     if (process.env.NODE_ENV === 'production') {
       throw new Error('SMTP is not configured');
     }
+
     console.log(`[DEV MAIL] to=${to} | ${subject}\n${text}`);
     return;
   }
+
   await t.sendMail({
     from: process.env.MAIL_FROM || process.env.SMTP_USER,
     to,
     subject,
     text,
+    html,
   });
 }
+
 
 module.exports = { sendMail };

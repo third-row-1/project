@@ -147,7 +147,7 @@ async function inviteUserToHousehold(householdId, email, invitingId) {
   return invitation;
 }
 
-async function linkPendingInvitationsToUser(user) {
+async function linkPendingInvitationsToUser(user, session = null) {
   await HouseholdInvitation.updateMany(
     {
       email: user.email,
@@ -158,9 +158,11 @@ async function linkPendingInvitationsToUser(user) {
       $set: {
         userId: user._id
       }
-    }
+    },
+    { session }
   );
 }
+
 async function getAllHouseholdsById(userId) {
   const connect = User.findById(userId).select('userName householdList');
   const invite = HouseholdInvitation.find({
@@ -190,9 +192,9 @@ async function getAllHouseholdsById(userId) {
         invitation.householdId
       ).select('name');
 
-        return {
-    householdId: invitation.householdId,
-    name: householdData?.name || ''
+      return {
+        householdId: invitation.householdId,
+        name: householdData?.name || ''
 
       };
     })
