@@ -7,6 +7,14 @@ const mongoose = require("mongoose");
 const PendingRegistration = require("../models/pendingRegistration.model.js");
 
 async function sendEmailVerification(pendingRegistration) {
+
+    const clientUrl = process.env.CLIENT_URL;
+
+    if (!clientUrl || !clientUrl.trim()) {
+        throw new AppError("CLIENT_URL is not configured", 500);
+    }
+
+    const siteUrl = clientUrl.trim().replace(/\/$/, "");
     // יצירת אסימון אקראי ומאובטח
     const verificationToken = randomBytes(32).toString("hex");
 
@@ -47,7 +55,6 @@ async function sendEmailVerification(pendingRegistration) {
         );
     }
 
-    const siteUrl = process.env.CLIENT_URL.replace(/\/$/, "");
     const verificationUrl = `${siteUrl}/verify-email?token=${verificationToken}`;
 
     const subject = "אישור כתובת המייל שלך - Nerd Cart";
@@ -69,7 +76,7 @@ ${verificationUrl}
     const html = `
         <div dir="rtl" style="font-family: Arial, sans-serif;">
             <h2>ברוכים הבאים ל-Nerd Cart!</h2>
-            <p>שלום ${pendingRegistration.userName},</p>
+            <p>שלום,</p>
             <p>כדי להשלים את ההרשמה, יש ללחוץ על הכפתור הבא:</p>
 
             <a href="${verificationUrl}"

@@ -9,7 +9,7 @@ exports.register = asyncHandler(async (req, res) => {
   res.status(201).json(result);
 });
 exports.verifyEmail = asyncHandler(async (req, res) => {
-  const { token } = req.body;
+  const { token } = req.body ?? {};
 
   const result = await authService.verifyEmail(token);
 
