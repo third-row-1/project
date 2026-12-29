@@ -14,25 +14,6 @@ const userSchema = new mongoose.Schema({
   userName: { type: String, required: true, trim: true },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
 
-  emailVerified: {
-    type: Boolean,
-    default: false,
-  },
-
-  emailVerificationToken: {
-    type: String,
-    select: false,
-  },
-
-  emailVerificationExpires: {
-    type: Date,
-    select: false,
-  },
-
-  emailVerificationRequestedAt: {
-    type: Date,
-    select: false,
-  },
 
   householdList: { type: [householdSchema], default: [] },
   passwordHash: {

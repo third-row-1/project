@@ -3,7 +3,10 @@ const { sendMail } = require("./mail.service");
 const User = require("../models/user.model.js");
 const { AppError } = require("../middleware/error.middleware.js");
 const { linkPendingInvitationsToUser } = require("./households.service.js");
-async function sendEmailVerification(user) {
+const mongoose = require("mongoose");
+const PendingRegistration = require("../models/pendingRegistration.model.js");
+
+async function sendEmailVerification(pendingRegistration) {
     // יצירת אסימון אקראי ומאובטח
     const verificationToken = randomBytes(32).toString("hex");
 
@@ -17,10 +20,10 @@ async function sendEmailVerification(user) {
     const expiresAt = new Date(now + 24 * 60 * 60 * 1000);
     const cooldownLimit = new Date(now - 60 * 1000);
 
-    const result = await User.updateOne(
+    const result = await PendingRegistration.updateOne(
         {
-            _id: user._id,
-            emailVerified: false,
+            _id: pendingRegistration._id,
+            deleteAt: { $gt: new Date(now) },
             $or: [
                 { emailVerificationRequestedAt: { $exists: false } },
                 { emailVerificationRequestedAt: { $lte: cooldownLimit } },
@@ -31,6 +34,7 @@ async function sendEmailVerification(user) {
                 emailVerificationToken: hashedToken,
                 emailVerificationExpires: expiresAt,
                 emailVerificationRequestedAt: new Date(now),
+                deleteAt: new Date(now + 7 * 24 * 60 * 60 * 1000),
             },
         }
     );
@@ -49,7 +53,7 @@ async function sendEmailVerification(user) {
     const subject = "אישור כתובת המייל שלך - Nerd Cart";
 
     const text = `
-שלום ${user.userName}!
+שלום ${pendingRegistration.userName}!
 
 תודה שנרשמת ל-Nerd Cart.
 
@@ -65,7 +69,7 @@ ${verificationUrl}
     const html = `
         <div dir="rtl" style="font-family: Arial, sans-serif;">
             <h2>ברוכים הבאים ל-Nerd Cart!</h2>
-            <p>שלום ${user.userName},</p>
+            <p>שלום ${pendingRegistration.userName},</p>
             <p>כדי להשלים את ההרשמה, יש ללחוץ על הכפתור הבא:</p>
 
             <a href="${verificationUrl}"
@@ -86,51 +90,78 @@ ${verificationUrl}
     `;
 
     await sendMail({
-        to: user.email,
+        to: pendingRegistration.email,
         subject,
         text,
         html,
     });
 }
+
+
 async function verifyEmail(verificationToken) {
-    if (!verificationToken) {
-        throw new AppError('Verification token is required', 400);
+    if (
+        typeof verificationToken !== "string" ||
+        !/^[a-f0-9]{64}$/.test(verificationToken)
+    ) {
+        throw new AppError("Invalid verification token", 400);
     }
 
-    // יצירת גיבוב לאסימון שהתקבל
-    const hashedToken = createHash('sha256')
+    const hashedToken = createHash("sha256")
         .update(verificationToken)
-        .digest('hex');
+        .digest("hex");
 
-    // חיפוש משתמש עם אסימון תקף שטרם פג תוקפו
-    const user = await User.findOne({
-        emailVerificationToken: hashedToken,
-        emailVerificationExpires: { $gt: new Date() },
-    }).select('+emailVerificationToken +emailVerificationExpires');
+    return mongoose.connection.transaction(async (session) => {
 
-    if (!user) {
-        throw new AppError(
-            'Invalid or expired verification link',
-            400
+        const now = new Date();
+
+        // איתור ומחיקת בקשת ההרשמה הזמנית
+        const pendingRegistration =
+            await PendingRegistration.findOneAndDelete(
+                {
+                    emailVerificationToken: hashedToken,
+                    emailVerificationExpires: { $gt: now },
+                    deleteAt: { $gt: now },
+                },
+                { session }
+            ).select("+passwordHash");
+
+        if (!pendingRegistration) {
+            throw new AppError(
+                "Invalid or expired verification link",
+                400
+            );
+        }
+
+        // בדיקה שלא נוצר בינתיים חשבון עם אותו המייל
+        const existingUser = await User.exists({
+            email: pendingRegistration.email,
+        }).session(session);
+
+        if (existingUser) {
+            throw new AppError("Email already exists", 409);
+        }
+
+        // יצירת המשתמש
+        const [user] = await User.create(
+            [
+                {
+                    userName: pendingRegistration.userName,
+                    email: pendingRegistration.email,
+                    passwordHash: pendingRegistration.passwordHash,
+                },
+            ],
+            { session }
         );
-    }
 
-    // חיבור הזמנות קיימות למשתמש
-    await linkPendingInvitationsToUser(user);
+        // שיוך הזמנות שממתינות למשתמש
+        await linkPendingInvitationsToUser(user, session);
 
-    // סימון כתובת המייל כמאומתת
-    user.emailVerified = true;
-
-    // מחיקת האסימון כדי שלא יהיה אפשר להשתמש בו שוב
-    user.emailVerificationToken = undefined;
-    user.emailVerificationExpires = undefined;
-
-    await user.save();
-
-    return {
-        message: 'Email verified successfully',
-    };
+        return {
+            message: "Email verified successfully",
+        };
+    });
 }
+
 module.exports = {
     sendEmailVerification,
     verifyEmail,
