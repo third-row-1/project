@@ -15,14 +15,14 @@ const AddProductAndSearch = ({
   const { token } = useAuth();
 
   const {
-      isOpen: resultsOpen,
-      containerRef: searchContainerRef,
-      triggerRef: searchInputRef,
-      panelId: resultsId,
-      onBlur,
-      onKeyDown,
-      close: closeResults,
-      open: openResults,
+    isOpen: resultsOpen,
+    containerRef: searchContainerRef,
+    triggerRef: searchInputRef,
+    panelId: resultsId,
+    onBlur,
+    onKeyDown,
+    close: closeResults,
+    open: openResults,
   } = useDisclosure();
   const [productsDatabase, setProductsDatabase] = useState([]);
   const [searchText, setSearchText] = useState("");
@@ -121,7 +121,7 @@ const AddProductAndSearch = ({
             </button>
           ))}
           <button
-            className="notebook-primary add-new-product-button"
+            className="notebook-secondary add-new-product-button"
             type="button"
             onClick={() => setShowAddProductPopup(true)}
           >
