@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import NotebookFeedback from "../Notebook/NotebookFeedback";
 import NotebookArt from "../Notebook/NotebookArt";
 import { useId, useLayoutEffect, useRef } from "react";
+import closeNotebookDialog from "./closeNotebookDialog";
 import "./NotebookDialog.css";
 
 export default function NotebookDialog({
@@ -36,7 +37,7 @@ export default function NotebookDialog({
 
   function handleSubmit(event) {
     event.preventDefault();
-    if (!busy && !confirmDisabled) onSubmit?.(event);
+    if (!busy && !confirmDisabled && !ref.current?.hasAttribute("data-closing")) onSubmit?.(event);
   }
 
   return (
@@ -51,7 +52,8 @@ export default function NotebookDialog({
         onClose?.(event);
       }}
       onCancel={(event) => {
-        if (busy) event.preventDefault();
+        event.preventDefault();
+        if (!busy) closeNotebookDialog(ref.current);
       }}
     >
       <form onSubmit={handleSubmit} aria-busy={busy} noValidate={noValidate}>
@@ -74,7 +76,7 @@ export default function NotebookDialog({
             ref={(button) => {
               if (button) button.autofocus = focusCancel;
             }}
-            onClick={() => ref.current?.close()}
+            onClick={() => closeNotebookDialog(ref.current)}
           >
             {cancelLabel}
           </button>
@@ -86,7 +88,7 @@ export default function NotebookDialog({
           )}
         </div>
         <button type="button" className="notebook-dialog__close" aria-label="סגירת חלון"
-          disabled={busy} onClick={() => ref.current?.close()}>
+          disabled={busy} onClick={() => closeNotebookDialog(ref.current)}>
           <X size={21} aria-hidden="true" />
         </button>
       </form>

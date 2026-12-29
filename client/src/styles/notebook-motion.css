@@ -1,0 +1,72 @@
+:root {
+    --notebook-motion-short: 140ms;
+    --notebook-motion-standard: 220ms;
+    --notebook-motion-page-lift: 360ms;
+    --notebook-motion-reorder: 500ms;
+    --notebook-motion-reorder-ease: cubic-bezier(.4, 0, .25, 1);
+    --notebook-motion-ease: cubic-bezier(.2, .7, .25, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .notebook-page-enter {
+        animation: notebook-fade-in var(--notebook-motion-standard) var(--notebook-motion-ease);
+    }
+
+    :is(.notebook-primary, .notebook-secondary, .header-nav a, .header button, .item button) {
+        transition: background-color var(--notebook-motion-short) ease,
+            color var(--notebook-motion-short) ease,
+            scale var(--notebook-motion-short) var(--notebook-motion-ease);
+    }
+
+    :is(.notebook-primary, .notebook-secondary, .header-nav a, .header button, .item button):not(:disabled, [aria-disabled="true"]):active {
+        scale: .96;
+    }
+
+    .header-nav a[aria-current] .notebook-art {
+        animation: notebook-tap-in var(--notebook-motion-standard) var(--notebook-motion-ease);
+    }
+
+    .notebook-disclosure {
+        transition: opacity var(--notebook-motion-short) var(--notebook-motion-ease),
+            translate var(--notebook-motion-short) var(--notebook-motion-ease),
+            display var(--notebook-motion-short) allow-discrete;
+    }
+
+    .notebook-disclosure[hidden] {
+        opacity: 0;
+        translate: 0 -.3rem;
+        pointer-events: none;
+    }
+
+    @starting-style {
+        .notebook-disclosure:not([hidden]) {
+            opacity: 0;
+            translate: 0 -.3rem;
+        }
+    }
+}
+
+@keyframes notebook-fade-in {
+    from { opacity: .7; }
+}
+
+@keyframes notebook-tap-in {
+    from { scale: .88; }
+    65% { scale: 1.06; }
+}
+
+@keyframes notebook-stamp-in {
+    from {
+        opacity: 0;
+        scale: 1.1;
+        rotate: -4deg;
+    }
+}
+
+@keyframes notebook-paper-in {
+    from {
+        opacity: 0;
+        translate: 0 -.5rem;
+        rotate: -2deg;
+    }
+}

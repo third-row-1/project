@@ -5,38 +5,49 @@ import {
   getCurrentHouseholdLists,
   refreshSmartList,
 } from "../../services/shoppingListService";
+import NotebookLoader from "../../components/Notebook/NotebookLoader";
 import ShoppingList from "../../components/ShoppingList/ShoppingList";
 
-const CurrentShoppingList = () => {
+export default function CurrentShoppingList() {
   const { token } = useAuth();
-
   const { selectedHousehold } = useHousehold();
   const householdId = selectedHousehold?.householdId;
 
+  return <HouseholdShoppingList key={householdId ?? "no-household"} householdId={householdId} token={token} />;
+}
+
+function HouseholdShoppingList({ householdId, token }) {
   const [shoppingList, setShoppingList] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   useEffect(() => {
+    if (!householdId) return;
+
+    let active = true;
     const fetchCurrentList = async () => {
       try {
         setLoading(true);
         setError("");
 
         await refreshSmartList(householdId, token);
+        if (!active) return;
 
         const response = await getCurrentHouseholdLists(householdId, token);
-        setShoppingList(response[0] || null);
+        if (active) setShoppingList(response[0] || null);
       } catch (error) {
-        console.error("Failed to fetch current shopping list:", error);
-        setError("לא ניתן לטעון את רשימת הקניות");
+        if (active) {
+          console.error("Failed to fetch current shopping list:", error);
+          setError("לא ניתן לטעון את רשימת הקניות");
+        }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
-    if (householdId) {
-      fetchCurrentList();
-    }
+    fetchCurrentList();
+    return () => {
+      active = false;
+    };
   }, [householdId, token]);
 
   if (householdId && !loading && !error && shoppingList) {
@@ -46,18 +57,18 @@ const CurrentShoppingList = () => {
   let message = "לא נמצאה רשימת קניות";
   if (!householdId) {
     message = "כדי לצפות ברשימת הקניות, יש לבחור משק בית.";
-  } else if (loading) {
-    message = "טוען את רשימת הקניות…";
   } else if (error) {
     message = error;
   }
 
   return (
-    <section className="notebook-page">
+    <section className="notebook-page notebook-page-enter">
       <h1 className="notebook-title">רשימת הקניות</h1>
-      <p role={householdId && !loading && error ? "alert" : "status"}>{message}</p>
+      {householdId && loading ? (
+        <NotebookLoader label="טוען את רשימת הקניות…" />
+      ) : (
+        <p role={householdId && error ? "alert" : "status"}>{message}</p>
+      )}
     </section>
   );
-};
-
-export default CurrentShoppingList;
+}

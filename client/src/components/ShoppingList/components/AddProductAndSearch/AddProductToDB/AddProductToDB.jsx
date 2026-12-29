@@ -1,6 +1,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import NotebookDialog from "../../../../NotebookDialog/NotebookDialog";
+import closeNotebookDialog from "../../../../NotebookDialog/closeNotebookDialog";
 import NotebookField from "../../../../Notebook/NotebookField";
 import {
   getProductCategories,
@@ -72,7 +73,7 @@ const AddProductToDB = ({ onClose, returnFocusRef }) => {
     try {
       await createProduct(newProduct, token);
   
-      dialogRef.current?.close();
+      closeNotebookDialog(dialogRef.current);
   
     } catch (error) {
       console.error("Failed to create product:", error);

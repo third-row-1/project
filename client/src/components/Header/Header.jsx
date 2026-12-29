@@ -112,7 +112,7 @@ export default function Header({ headerRef }) {
                         <bdi>{userName}</bdi>
                         <ChevronDown size={14} aria-hidden="true" />
                     </button>
-                    <div id={profilePanelId} className="header-profile-actions" hidden={!profileOpen}>
+                    <div id={profilePanelId} className="header-profile-actions notebook-disclosure" hidden={!profileOpen} inert={!profileOpen}>
                         <Link to="/settings" onClick={closeMenus}
                             aria-current={pathname === '/settings' ? 'page' : settingsPaths.includes(pathname) ? 'location' : undefined}>
                             <NotebookArt name="gear" width={22} height={22} />
