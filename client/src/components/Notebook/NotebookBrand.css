@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap');
 .notebook-brand {
     display: flex;
     align-items: center;
@@ -10,7 +11,7 @@
 
 /* כיתוב המותג */
 .notebook-brand > span {
-    font-family: 'Trebuchet MS', sans-serif;
+    font-family: 'Nunito', sans-serif;
     font-size: 25px;
     font-weight: 800;
     letter-spacing: -1px;
