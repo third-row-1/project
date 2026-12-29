@@ -88,3 +88,58 @@
         flex: 1 1 auto;
     }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+    .notebook-dialog {
+        --notebook-dialog-offset: .65rem;
+        --notebook-dialog-scale: .98;
+    }
+
+    .notebook-dialog[open] {
+        animation: notebook-dialog-in var(--notebook-motion-standard) var(--notebook-motion-ease) both;
+    }
+
+    .notebook-dialog[open]::backdrop {
+        animation: notebook-backdrop-in var(--notebook-motion-standard) ease both;
+    }
+
+    .notebook-dialog[data-closing] {
+        animation: notebook-dialog-out var(--notebook-motion-short) ease-in both;
+        pointer-events: none;
+    }
+
+    .notebook-dialog[data-closing]::backdrop {
+        animation: notebook-backdrop-out var(--notebook-motion-short) ease-in both;
+    }
+
+    @media (max-width: 600px) {
+        .notebook-dialog {
+            --notebook-dialog-offset: min(3rem, 12dvh);
+            --notebook-dialog-scale: 1;
+        }
+    }
+}
+
+@keyframes notebook-dialog-in {
+    from {
+        opacity: 0;
+        translate: 0 var(--notebook-dialog-offset);
+        scale: var(--notebook-dialog-scale);
+    }
+}
+
+@keyframes notebook-dialog-out {
+    to {
+        opacity: 0;
+        translate: 0 var(--notebook-dialog-offset);
+        scale: var(--notebook-dialog-scale);
+    }
+}
+
+@keyframes notebook-backdrop-in {
+    from { opacity: 0; }
+}
+
+@keyframes notebook-backdrop-out {
+    to { opacity: 0; }
+}

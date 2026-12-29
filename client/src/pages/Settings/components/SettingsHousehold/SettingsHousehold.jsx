@@ -1,5 +1,6 @@
 import { Plus, Trash2 } from "lucide-react";
 import { useState, useEffect } from "react";
+import NotebookLoader from "../../../../components/Notebook/NotebookLoader";
 import NotebookArt from "../../../../components/Notebook/NotebookArt";
 import { useAuth } from "../../../../context/AuthContext";
 import { useHousehold } from "../../../../context/HouseholdContext";
@@ -69,13 +70,10 @@ function SettingsHousehold() {
     return (
       <section className="notebook-page">
         <h1 className="notebook-title">הגדרות משק בית</h1>
-        <p role={!unavailable && !isLoading && error ? "alert" : "status"}>
-          {unavailable
-            ? "יש לבחור משק בית כדי להציג את ההגדרות שלו."
-            : isLoading
-              ? "טוען את חברי משק הבית…"
-              : error}
-        </p>
+        {unavailable && <p role="status">יש לבחור משק בית כדי להציג את ההגדרות שלו.</p>}
+        {!unavailable && (isLoading
+          ? <NotebookLoader label="טוען את חברי משק הבית…" />
+          : <p role="alert">{error}</p>)}
       </section>
     );
   }

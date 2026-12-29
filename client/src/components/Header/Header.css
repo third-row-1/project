@@ -37,7 +37,7 @@
 .header-household {
     grid-area: household;
     min-width: 0;
-    max-width: 142px;
+    max-width: min(36vw, 28rem);
     justify-self: start;
 }
 
@@ -247,5 +247,44 @@
 
     .header-household {
         width: 100%;
+        max-width: 142px;
+    }
+
+    .header-household .dropdown-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+    .header[data-menu-open="true"] :is(.header-nav, .header-household) {
+        animation: notebook-fade-in var(--notebook-motion-standard) var(--notebook-motion-ease);
+    }
+
+    @supports (interactivity: inert) and (transition-behavior: allow-discrete) {
+        .header[data-menu-open="false"] {
+            grid-template-areas: "brand controls" "navigation household";
+        }
+
+        .header[data-menu-open] :is(.header-nav, .header-household) {
+            animation: none;
+            transition: opacity var(--notebook-motion-short) var(--notebook-motion-ease),
+                translate var(--notebook-motion-short) var(--notebook-motion-ease),
+                display var(--notebook-motion-short) allow-discrete;
+        }
+
+        .header[data-menu-open="false"] :is(.header-nav, .header-household) {
+            opacity: 0;
+            translate: 0 -.3rem;
+            interactivity: inert;
+        }
+
+        @starting-style {
+            .header[data-menu-open="true"] :is(.header-nav, .header-household) {
+                opacity: 0;
+                translate: 0 -.3rem;
+            }
+        }
     }
 }

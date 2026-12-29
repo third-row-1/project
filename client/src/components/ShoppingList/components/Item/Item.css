@@ -2,6 +2,7 @@
     --item-surface: #fffdf7;
     --item-border: #96a28f;
     --item-badge: #e5eed6;
+    position: relative;
     direction: rtl;
     min-width: 0;
     display: grid;
@@ -336,4 +337,26 @@ details.item-notes summary {
 details.item-notes summary:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .item {
+        transition: background-color var(--notebook-motion-reorder) var(--notebook-motion-reorder-ease),
+            border-color var(--notebook-motion-reorder) var(--notebook-motion-reorder-ease),
+            color var(--notebook-motion-reorder) var(--notebook-motion-reorder-ease);
+    }
+
+    .item-just-added {
+        animation: notebook-tap-in var(--notebook-motion-standard) var(--notebook-motion-ease);
+    }
+
+    .item-cart-box svg path {
+        stroke-dasharray: 24;
+        animation: notebook-cart-check var(--notebook-motion-standard) var(--notebook-motion-ease) both;
+    }
+}
+
+@keyframes notebook-cart-check {
+    from { stroke-dashoffset: 24; }
+    to { stroke-dashoffset: 0; }
 }
