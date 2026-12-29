@@ -1,0 +1,22 @@
+.statement-actions {
+    position: sticky;
+    z-index: 10;
+    inset-block-start: var(--notebook-header-height, 0px);
+    display: flex;
+    justify-content: flex-start;
+    margin-block-end: 12px;
+    padding-block: 6px;
+    background: var(--color-paper);
+}
+
+.statement-actions .notebook-secondary {
+    max-inline-size: 100%;
+}
+
+.accessibility-statement section + section {
+    margin-block-start: 24px;
+}
+
+.accessibility-statement h2 {
+    font-size: 1.2rem;
+}
