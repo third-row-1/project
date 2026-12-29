@@ -4,7 +4,7 @@ import Header from '../components/Header/Header';
 import { useAuth } from '../context/AuthContext';
 import useStickyHeight from '../hooks/useStickyHeight';
 
-function ProtectedContent() {
+export function NotebookLayout() {
     const headerRef = useRef(null);
     const mainRef = useRef(null);
     const { pathname } = useLocation();
@@ -29,11 +29,13 @@ function ProtectedContent() {
 
         const toolbar = mainRef.current.querySelector('.shopping-list-toolbar');
         const stickySearch = toolbar?.querySelector('.search-container');
+        const statementActions = mainRef.current.querySelector('.statement-actions');
         const headerBottom = headerRef.current.getBoundingClientRect().bottom;
-        const stickyBottom = event.target.closest('.shopping-list-toolbar')
+        const stickyBottom = event.target.closest('.shopping-list-toolbar, .statement-actions')
             ? headerBottom
             : Math.max(headerBottom, toolbar?.getBoundingClientRect().bottom ?? 0,
-                stickySearch?.getBoundingClientRect().bottom ?? 0);
+                stickySearch?.getBoundingClientRect().bottom ?? 0,
+                statementActions?.getBoundingClientRect().bottom ?? 0);
         const { top, bottom } = event.target.getBoundingClientRect();
 
         if (bottom > 0 && top < stickyBottom && top >= 0) {
@@ -55,5 +57,5 @@ function ProtectedContent() {
 
 export default function ProtectedLayout() {
     const { isAuthenticated } = useAuth();
-    return isAuthenticated ? <ProtectedContent /> : <Navigate to="/login" replace />;
+    return isAuthenticated ? <Outlet /> : <Navigate to="/login" replace />;
 }

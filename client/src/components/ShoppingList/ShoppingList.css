@@ -78,6 +78,17 @@
     color: var(--color-muted);
 }
 
+.shoopping-list .add-new-product-button {
+    inline-size: calc(100% - 16px);
+    margin: 8px;
+    overflow-wrap: anywhere;
+}
+
+.shoopping-list .add-new-product-button:focus-visible {
+    outline-offset: -4px;
+    outline-color: var(--color-accent);
+}
+
 @media (max-width: 480px) {
     .shoopping-list {
         width: calc(100% - 16px);

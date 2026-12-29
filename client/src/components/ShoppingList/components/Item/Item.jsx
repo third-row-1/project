@@ -2,7 +2,7 @@
 import { useEffect, useId, useState } from "react";
 import "./Item.css";
 import NotebookArt from "../../../Notebook/NotebookArt";
-import { Check, Trash2 } from "lucide-react";
+import { Check, ChevronDown, Trash2, Undo2 } from "lucide-react";
 import { getItemStatus, statusLabels } from "../itemStatus";
 
 function ItemMeasurement({ label, product, value, options, editable, onChange }) {
@@ -23,15 +23,18 @@ function ItemMeasurement({ label, product, value, options, editable, onChange })
   return (
     <label className="item-measure">
       <span>{label}</span>
-      <select aria-label={`${label}: ${product}`} value={selectedName} onChange={(event) => {
-        const option = choices.find(({ name }) => name === event.target.value);
-        if (option) onChange(option);
-      }}>
-        {!choices.some(({ name }) => name === selectedName) && (
-          <option value={selectedName} disabled>{selectedName || "בחירה"}</option>
-        )}
-        {choices.map(({ name }) => <option key={name} value={name}>{name}</option>)}
-      </select>
+      <span className="item-measure-control">
+        <select aria-label={`${label}: ${product}`} value={selectedName} onChange={(event) => {
+          const option = choices.find(({ name }) => name === event.target.value);
+          if (option) onChange(option);
+        }}>
+          {!choices.some(({ name }) => name === selectedName) && (
+            <option value={selectedName} disabled>{selectedName || "בחירה"}</option>
+          )}
+          {choices.map(({ name }) => <option key={name} value={name}>{name}</option>)}
+        </select>
+        <ChevronDown className="item-measure-chevron" size={14} aria-hidden="true" />
+      </span>
     </label>
   );
 }
@@ -193,7 +196,8 @@ const Item = ({
                 aria-label={`הוספה לרשימה: ${product}`}
                 onClick={() => onApprove(item._id)}
               >
-                הוספה לרשימה
+                <span className="approve-label">הוספה לרשימה</span>
+                <span className="approve-label-mobile" aria-hidden="true">אישור</span>
               </button>
             )}
 
@@ -204,9 +208,11 @@ const Item = ({
                 type="button"
                 className="secondary-btn"
                 aria-label={`חזרה להצעה: ${product}`}
+                title="חזרה להצעה"
                 onClick={() => onReturnToSuggestion(item._id)}
               >
-                חזרה להצעה
+                <span className="return-label">חזרה להצעה</span>
+                <Undo2 className="return-icon" size={19} aria-hidden="true" />
               </button>
             )}
 
@@ -241,46 +247,48 @@ const Item = ({
         </div>
       )}
 
-      {(canEditNotes || item.notes) && (
-        <NotesContainer className="item-notes" {...noteContainerProps}>
-          {collapseNotes ? <summary aria-label={`הערות: ${product}`}>הערות</summary> : <span>הערות:</span>}
-          {canEditNotes ? (
-            <div className="item-notes-field" data-value={visibleNotes}>
-              <textarea
-                rows={1}
-                aria-label={`הערות: ${product}`}
-                value={visibleNotes}
-                onChange={(e) => {
-                  if (isAddMode) {
-                    onUpdateNotes(item._id, e.target.value);
-                  } else {
-                    setDraftNotes({ value: e.target.value, wasEmpty: collapseNotes });
-                  }
-                }}
-                onBlur={async () => {
-                  if (isAddMode || !draftNotes) return;
+      <div className="item-details">
+        {(canEditNotes || item.notes) && (
+          <NotesContainer className="item-notes" {...noteContainerProps}>
+            {collapseNotes ? <summary aria-label={`הערות: ${product}`}>הערות</summary> : <span>הערות:</span>}
+            {canEditNotes ? (
+              <div className="item-notes-field" data-value={visibleNotes}>
+                <textarea
+                  rows={1}
+                  aria-label={`הערות: ${product}`}
+                  value={visibleNotes}
+                  onChange={(e) => {
+                    if (isAddMode) {
+                      onUpdateNotes(item._id, e.target.value);
+                    } else {
+                      setDraftNotes({ value: e.target.value, wasEmpty: collapseNotes });
+                    }
+                  }}
+                  onBlur={async () => {
+                    if (isAddMode || !draftNotes) return;
 
-                  const notesToSave = draftNotes.value.trim();
+                    const notesToSave = draftNotes.value.trim();
 
-                  if (notesToSave === (item.notes || "") || await onUpdateNotes(item._id, notesToSave)) {
-                    setDraftNotes((current) => current === draftNotes ? null : current);
-                  }
-                }}
-                placeholder="הוספת הערה..."
-              />
-            </div>
-          ) : (
-            item.notes && <p>{item.notes}</p>
-          )}
-        </NotesContainer>
-      )}
+                    if (notesToSave === (item.notes || "") || await onUpdateNotes(item._id, notesToSave)) {
+                      setDraftNotes((current) => current === draftNotes ? null : current);
+                    }
+                  }}
+                  placeholder="הוספת הערה..."
+                />
+              </div>
+            ) : (
+              item.notes && <p>{item.notes}</p>
+            )}
+          </NotesContainer>
+        )}
 
-      {!isAddMode && (suggesterName || approverName) && (
-        <div className="item-users">
-          {suggesterName && <span>מציע: {suggesterName}</span>}
-          {approverName && <span>אישר: {approverName}</span>}
-        </div>
-      )}
+        {!isAddMode && (suggesterName || approverName) && (
+          <div className="item-users">
+            {suggesterName && <span>מציע: {suggesterName}</span>}
+            {approverName && <span>אישר: {approverName}</span>}
+          </div>
+        )}
+      </div>
     </div>
   );
 };
