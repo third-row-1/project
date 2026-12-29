@@ -4,6 +4,17 @@ export function register(userData) {
   return post('/auth/register', userData);
 }
 
+export function verifyEmail(token) {
+  return post('/auth/verify-email', { token });
+}
+
+export function resendEmailVerification(email, password) {
+  return post('/auth/resend-verification', {
+    email,
+    password,
+  });
+}
+
 export function login(userData) {
   return post('/auth/login', userData);
 }

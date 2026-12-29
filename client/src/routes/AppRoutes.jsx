@@ -12,7 +12,7 @@ import UpdatePersonalDetails from "../pages/Settings/components/UpdatePersonalDe
 import SettingsHousehold from "../pages/Settings/components/SettingsHousehold/SettingsHousehold.jsx";
 import CurrentShoppingList from "../pages/CurrentShoppingList/CurrentShoppingList.jsx";
 import SavedListDetails from "../pages/SavedLists/components/SavedListDetails";
-
+import VerifyEmail from '../pages/Register/components/VerifyEmail/VerifyEmail.jsx';
 function AppRoutes() {
   return (
     <Routes>
@@ -23,7 +23,7 @@ function AppRoutes() {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/forgotPassword" element={<Navigate to="/forgot-password" replace />} />
       <Route path="/reset-password" element={<ResetPassword />} />
-
+      <Route path="/verify-email" element={<VerifyEmail />} />
       {/* מסכים פרטיים */}
       <Route element={<ProtectedLayout />}>
         <Route path="/" element={<CurrentShoppingList />} />

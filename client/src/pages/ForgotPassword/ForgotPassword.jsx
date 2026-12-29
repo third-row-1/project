@@ -2,7 +2,7 @@ import { KeyRound, Send } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { forgotPassword, verifyResetCode } from '../../services/authService.js';
-import AuthNotebook from '../../components/AuthNotebook/AuthNotebook';
+import AuthNotebook from '../../components/AuthNotebook/AuthNotebook.jsx';
 import NotebookField from '../../components/Notebook/NotebookField';
 
 const CODE_LENGTH = 6;
