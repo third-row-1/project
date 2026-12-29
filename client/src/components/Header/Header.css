@@ -37,7 +37,7 @@
 .header-household {
     grid-area: household;
     min-width: 0;
-    max-width: 142px;
+    max-width: min(36vw, 28rem);
     justify-self: start;
 }
 
@@ -247,6 +247,13 @@
 
     .header-household {
         width: 100%;
+        max-width: 142px;
+    }
+
+    .header-household .dropdown-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 }
 
