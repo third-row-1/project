@@ -38,7 +38,7 @@ export default function AccessibilityStatement() {
         )}
       </section>
 
-      <p><Link className="statement-back-link" to={isAuthenticated ? "/" : "/login"} state={{ pageTurn: 'back' }}>
+      <p><Link className="statement-back-link" to={isAuthenticated ? "/" : "/login"}>
         {isAuthenticated ? "חזרה לרשימת הקניות" : "חזרה להתחברות"}
       </Link></p>
     </AuthNotebook>

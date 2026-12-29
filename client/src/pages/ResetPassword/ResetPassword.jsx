@@ -88,7 +88,7 @@ export default function ResetPassword() {
           </button>
         </form>
       )}
-      <p className="auth-footer"><Link to="/login" state={{ pageTurn: 'back' }}>חזרה להתחברות</Link></p>
+      <p className="auth-footer"><Link to="/login">חזרה להתחברות</Link></p>
     </AuthNotebook>
   );
 }
