@@ -23,7 +23,8 @@ export default function Header({ headerRef }) {
     const { selectedHousehold, specialListsRevision } = useHousehold();
     const householdId = selectedHousehold?.householdId;
 
-    const [hasUpcomingSpecialLists, setHasUpcomingSpecialLists] = useState(false);
+    const [reminder, setReminder] = useState(null);
+    const hasUpcomingSpecialLists = reminder?.householdId === householdId && reminder?.upcoming;
 
     const location = useLocation();
     const pathname = location.pathname.replace(/\/+$/, '') || '/';
@@ -44,13 +45,9 @@ export default function Header({ headerRef }) {
 
 
     useEffect(() => {
+        if (!householdId || !token) return;
+
         let active = true;
-
-        setHasUpcomingSpecialLists(false);
-
-        if (!householdId || !token) {
-            return;
-        }
 
         async function loadSpecialLists() {
             try {
@@ -61,11 +58,10 @@ export default function Header({ headerRef }) {
                 );
 
                 if (active) {
-                    setHasUpcomingSpecialLists(
-                        lists.some(list =>
-                            isUpcomingSpecialList(list.scheduledDate)
-                        )
-                    );
+                    setReminder({
+                        householdId,
+                        upcoming: lists.some(list => isUpcomingSpecialList(list.scheduledDate)),
+                    });
                 }
             } catch (error) {
                 console.error("Failed to load special lists", error);
@@ -109,6 +105,7 @@ export default function Header({ headerRef }) {
                             setMenuOpen(false);
                             toggleProfile();
                         }}>
+                        <NotebookArt name="person" className="header-profile-icon" width={24} height={24} />
                         <bdi>{userName}</bdi>
                         <ChevronDown size={14} aria-hidden="true" />
                     </button>
@@ -129,14 +126,23 @@ export default function Header({ headerRef }) {
                 </div>
 
                 <button type="button" className="header-menu-toggle" ref={menuButton}
-                    aria-label={menuOpen ? 'סגירת תפריט ניווט' : 'פתיחת תפריט ניווט'}
-                    aria-expanded={menuOpen} aria-controls="header-navigation header-household"
+                    aria-label={menuOpen
+                        ? 'סגירת תפריט ניווט'
+                        : `פתיחת תפריט ניווט${hasUpcomingSpecialLists ? ', קנייה מיוחדת מתקרבת' : ''}`}
+                    aria-expanded={menuOpen} aria-controls="header-navigation"
                     onClick={() => {
                         closeProfile();
                         setMenuOpen((open) => !open);
                     }}>
                     <MenuIcon size={24} aria-hidden="true" />
+                    {!menuOpen && hasUpcomingSpecialLists && (
+                        <span className="header-reminder-icon" aria-hidden="true"><BellRing size={12} /></span>
+                    )}
                 </button>
+            </div>
+
+            <div className="header-household">
+                <HouseholdDropdown />
             </div>
 
             <nav id="header-navigation" className="header-nav" aria-label="ניווט ראשי">
@@ -145,22 +151,18 @@ export default function Header({ headerRef }) {
                     return (
                         <Link key={path} to={path} aria-current={current} onClick={closeMenus}>
                             <NotebookArt name={illustration} width={24} height={24} />
-                            {label}
+                            <span>{label}</span>
                             {path === '/saved-lists' && hasUpcomingSpecialLists && (
-                                <BellRing
-                                    size={18}
-                                    aria-label="קנייה מיוחדת מתקרבת"
-                                    role="img"
-                                />
+                                <span className="header-reminder-icon" title="קנייה מיוחדת מתקרבת">
+                                    <BellRing size={15} aria-hidden="true" />
+                                    <span className="visually-hidden">קנייה מיוחדת מתקרבת</span>
+                                </span>
                             )}
                         </Link>
                     );
                 })}
             </nav>
 
-            <div id="header-household" className="header-household">
-                <HouseholdDropdown />
-            </div>
         </header>
     );
 }

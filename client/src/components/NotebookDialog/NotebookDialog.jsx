@@ -18,6 +18,7 @@ export default function NotebookDialog({
   error,
   busy,
   confirmLabel,
+  secondaryAction,
   pendingLabel,
   onSubmit,
   confirmDisabled = false,
@@ -81,6 +82,7 @@ export default function NotebookDialog({
             {cancelLabel}
           </button>
 
+          {secondaryAction}
           {onSubmit && (
             <button type="submit" className="notebook-primary" disabled={busy || confirmDisabled}>
               {busy ? pendingLabel : confirmLabel}

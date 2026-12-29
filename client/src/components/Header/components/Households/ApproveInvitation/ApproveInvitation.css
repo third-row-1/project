@@ -1,0 +1,58 @@
+.invitation-household {
+    display: grid;
+    gap: .35rem;
+    padding: .75rem 1rem;
+    border-radius: var(--radius-small);
+    background: var(--color-soft);
+    color: var(--color-primary);
+}
+
+.invitation-household strong {
+    font-size: 1.125rem;
+    overflow-wrap: anywhere;
+}
+
+.notebook-secondary.invitation-decline {
+    color: var(--color-error);
+    border-color: var(--color-border);
+}
+
+.notebook-secondary.invitation-decline:hover:not(:disabled) {
+    background: var(--color-warm);
+    border-color: currentColor;
+}
+
+.invitation-response {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .75rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background: var(--color-surface);
+    overflow-wrap: anywhere;
+}
+
+.invitation-response svg {
+    flex: none;
+    color: var(--color-muted);
+}
+
+.invitation-response[data-status="accepted"] {
+    background: var(--color-soft);
+}
+
+.invitation-response[data-status="accepted"] svg {
+    color: var(--color-primary);
+}
+
+@media (max-width: 420px) {
+    .notebook-dialog__actions:has(.invitation-decline) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .notebook-dialog__actions:has(.invitation-decline) .notebook-primary {
+        grid-column: 1 / -1;
+    }
+}

@@ -1,4 +1,4 @@
-import { ChevronDown, Plus } from "lucide-react";
+import { Bell, ChevronDown, Plus } from "lucide-react";
 import NotebookArt from "../../../../Notebook/NotebookArt";
 import { useState, useEffect, useRef, useCallback } from "react";
 import "./HouseholdDropdown.css";
@@ -147,6 +147,10 @@ const HouseholdDropdown = () => {
         closeDropdown({ restoreFocus: true });
     };
 
+    const householdName = selectedHousehold?.name || "משקי בית";
+    const triggerLabel = selectedHousehold ? `משק בית נוכחי: ${householdName}` : householdName;
+    const hasInvitations = invitations.length > 0;
+
     return (
         <div className="household-dropdown" ref={dropdownRef} onBlur={onBlur} onKeyDown={onKeyDown}>
 
@@ -157,20 +161,15 @@ const HouseholdDropdown = () => {
                 ref={dropdownButton}
                 aria-expanded={isOpen}
                 aria-controls={dropdownPanelId}
-                aria-label={selectedHousehold ? `משק בית נוכחי: ${selectedHousehold.name}${invitations.length ? ", יש הזמנות ממתינות" : ""}` : undefined}
+                aria-label={`${triggerLabel}${hasInvitations ? ", יש הזמנות ממתינות" : ""}`}
+                title={triggerLabel}
             >
                 <NotebookArt name="house" width={23} height={23} />
-                <span className="dropdown-label">
-                    {selectedHousehold ? selectedHousehold.name : "משקי בית"}
-                </span>
+                <bdi className="dropdown-label">{householdName}</bdi>
 
-                {invitations.length > 0 && (
-                    <span
-                        className="invitation-indicator"
-                        role="img"
-                        aria-label="יש הזמנות ממתינות"
-                    >
-                        !
+                {hasInvitations && (
+                    <span className="invitation-indicator" title="יש הזמנות ממתינות" aria-hidden="true">
+                        <Bell size={15} />
                     </span>
                 )}
 
@@ -197,8 +196,9 @@ const HouseholdDropdown = () => {
                         className="dropdown-item invitation"
                         key={invitation.householdId}
                         onClick={() => handleSelectInvitation(invitation)}
+                        aria-label={`הזמנה למשק הבית ${invitation.name}`}
                     >
-                        <NotebookArt name="mail" width={24} height={24} />{invitation.name}
+                        <Bell size={18} aria-hidden="true" /><bdi>{invitation.name}</bdi>
                     </button>
                 ))}
 
@@ -222,6 +222,7 @@ const HouseholdDropdown = () => {
             {selectedInvitation && (
                 <ApproveInvitation
                     invitation={selectedInvitation}
+                    returnFocusRef={dropdownButton}
                     onClose={() => setSelectedInvitation(null)}
                     onResponded={loadHouseholds}
                 />
