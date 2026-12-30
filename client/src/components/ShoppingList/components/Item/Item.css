@@ -281,6 +281,10 @@
     white-space: pre-wrap;
 }
 
+.item-details {
+    display: contents;
+}
+
 .item-users {
     grid-area: users;
     display: flex;
@@ -298,15 +302,164 @@
     background: transparent;
 }
 
-@media (max-width: 760px) {
-    .item:not([data-mode="add"]) {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "product" "quantity" "actions" "notes" "users";
-        padding: 10px;
+.item-measure-control {
+    display: contents;
+}
+
+.item .approve-label-mobile,
+.item .return-icon,
+.item .item-measure-chevron {
+    display: none;
+}
+
+@media (max-width: 899px) {
+    .item[data-mode="edit"] {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "product actions" "quantity quantity" "details details";
+        column-gap: 8px;
+        row-gap: 0;
+        margin-block-end: 7px;
+        padding: 4px 8px;
+        border-radius: 12px;
     }
 
-    .item-actions {
-        justify-content: flex-start;
+    .item[data-mode="edit"] .item-product {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 3px 7px;
+    }
+
+    .item[data-mode="edit"] .item-product h3 {
+        min-inline-size: 0;
+    }
+
+    .item[data-mode="edit"] .item-status-art {
+        inline-size: 21px;
+        block-size: 18px;
+    }
+
+    .item[data-mode="edit"] .item-status {
+        padding: 1px 6px;
+        font-size: .75rem;
+    }
+
+    .item[data-mode="edit"] .item-actions {
+        gap: 2px;
+    }
+
+    .item[data-mode="edit"] .item-actions:empty {
+        display: none;
+    }
+
+    .item .approve-label,
+    .item .return-label {
+        display: none;
+    }
+
+    .item .approve-label-mobile,
+    .item .return-icon {
+        display: block;
+    }
+
+    .item[data-mode="edit"] .secondary-btn {
+        display: grid;
+        place-items: center;
+        min-inline-size: 44px;
+        padding: 0;
+    }
+
+    .item[data-mode="edit"] .item-quantity-row {
+        align-items: end;
+        gap: 4px 8px;
+        margin-block-start: 0;
+    }
+
+    .item[data-mode="edit"] .item-measure {
+        gap: 1px;
+        font-size: .75rem;
+    }
+
+    .item[data-mode="edit"] .item-measure+.item-measure {
+        flex: 1 1 4rem;
+    }
+
+    .item[data-mode="edit"] .item-measure-control {
+        display: grid;
+        position: relative;
+    }
+
+    .item[data-mode="edit"] .item-measure select {
+        appearance: none;
+        inline-size: 100%;
+        min-inline-size: 0;
+        min-block-size: 40px;
+        padding-inline: 5px 18px;
+        font-weight: 500;
+        text-overflow: ellipsis;
+    }
+
+    .item[data-mode="edit"] .item-measure-chevron {
+        display: block;
+        position: absolute;
+        inset-inline-end: 3px;
+        inset-block-start: 50%;
+        translate: 0 -50%;
+        pointer-events: none;
+    }
+
+    .item[data-mode="edit"] .item-details:not(:empty) {
+        grid-area: details;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 2px 8px;
+        min-inline-size: 0;
+        margin-block-start: 3px;
+    }
+
+    .item[data-mode="edit"] .item-notes:is([open], [data-expanded="true"]) {
+        flex: 1 0 100%;
+    }
+
+    .item[data-mode="edit"] .item-notes summary {
+        min-block-size: 28px;
+        padding-block: 3px;
+    }
+
+    .item[data-mode="edit"] .item-users {
+        flex: 1 1 8rem;
+        gap: 2px 8px;
+        font-size: .75rem;
+        color: var(--color-muted);
+        overflow-wrap: anywhere;
+    }
+
+    .item[data-mode="edit"] .quantity-controls button {
+        min-height: 38px;
+    }
+}
+
+@media (max-width: 480px) {
+    .item[data-mode="edit"]:has(.secondary-btn) {
+        grid-template-areas: "product product" "quantity quantity" "details actions";
+    }
+
+    .item[data-mode="edit"]:has(.secondary-btn) .item-actions {
+        align-self: end;
+        margin-block-start: 3px;
+    }
+
+    .item[data-mode="edit"]:has(.secondary-btn):has(.item-notes[open], .item-notes[data-expanded="true"]) {
+        grid-template-areas: "product product" "quantity quantity" "actions actions" "details details";
+    }
+
+    .item[data-mode="edit"] .item-measure select {
+        min-block-size: 34px;
+    }
+
+    .item[data-mode="edit"] .quantity-controls button {
+        min-height: 32px;
     }
 }
 
@@ -357,6 +510,11 @@ details.item-notes summary:focus-visible {
 }
 
 @keyframes notebook-cart-check {
-    from { stroke-dashoffset: 24; }
-    to { stroke-dashoffset: 0; }
+    from {
+        stroke-dashoffset: 24;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
 }

@@ -2,17 +2,29 @@ import { openEventStream } from "./api";
 
 const INITIAL_RETRY_MS = 1000;
 const MAX_RETRY_MS = 15_000;
+const STREAM_IDLE_TIMEOUT_MS = 45_000;
 
-export function subscribeToShoppingListEvents({ householdId, token, onChange, onAccessLost }) {
-  const controller = new AbortController();
-  const { signal } = controller;
+export function subscribeToShoppingListEvents({ listId, token, onChange, onAccessLost }) {
+  let stopped = false;
+  let connection;
   let retryDelay = INITIAL_RETRY_MS;
   let retryTimer;
 
   async function connect() {
+    const attempt = new AbortController();
+    connection = attempt;
+    const { signal } = attempt;
+    let idleTimer;
+
+    function resetIdleTimer() {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => attempt.abort(), STREAM_IDLE_TIMEOUT_MS);
+    }
+
+    resetIdleTimer();
     try {
-      const response = await openEventStream(`/households/${householdId}/list-events`, token, signal);
-      if (response.status === 401 || response.status === 403) {
+      const response = await openEventStream(`/lists/${listId}/events`, token, signal);
+      if ([401, 403, 404].includes(response.status)) {
         await response.body?.cancel();
         if (!signal.aborted) onAccessLost();
         return;
@@ -29,6 +41,7 @@ export function subscribeToShoppingListEvents({ householdId, token, onChange, on
         while (!signal.aborted) {
           const { value, done } = await reader.read();
           if (done) break;
+          resetIdleTimer();
           buffer += value;
 
           // This endpoint sends LF-delimited frames with a single JSON data line.
@@ -48,9 +61,11 @@ export function subscribeToShoppingListEvents({ householdId, token, onChange, on
       }
     } catch {
       // Reconnecting also refreshes any changes missed during the disconnect.
+    } finally {
+      clearTimeout(idleTimer);
     }
 
-    if (!signal.aborted) {
+    if (!stopped) {
       retryTimer = setTimeout(connect, retryDelay);
       retryDelay = Math.min(retryDelay * 2, MAX_RETRY_MS);
     }
@@ -58,7 +73,8 @@ export function subscribeToShoppingListEvents({ householdId, token, onChange, on
 
   void connect();
   return () => {
-    controller.abort();
+    stopped = true;
+    connection.abort();
     clearTimeout(retryTimer);
   };
 }

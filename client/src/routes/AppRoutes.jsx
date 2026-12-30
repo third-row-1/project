@@ -6,7 +6,7 @@ import Register from "../pages/Register/Register";
 import ForgotPassword from "../pages/ForgotPassword/ForgotPassword";
 import ResetPassword from "../pages/ResetPassword/ResetPassword";
 
-import ProtectedLayout from "../layouts/ProtectedLayout";
+import ProtectedLayout, { NotebookLayout } from "../layouts/ProtectedLayout";
 import Settings from "../pages/Settings/Settings";
 import UpdatePersonalDetails from "../pages/Settings/components/UpdatePersonalDetails/UpdatePersonalDetails.jsx";
 import SettingsHousehold from "../pages/Settings/components/SettingsHousehold/SettingsHousehold.jsx";
@@ -17,30 +17,32 @@ function AppRoutes() {
   return (
     <Routes>
       {/* מסכים ציבוריים */}
-      <Route path="/accessibility" element={<AccessibilityStatement />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/forgotPassword" element={<Navigate to="/forgot-password" replace />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/verify-email" element={<VerifyEmail />} />
-      {/* מסכים פרטיים */}
-      <Route element={<ProtectedLayout />}>
-        <Route path="/" element={<CurrentShoppingList />} />
-        <Route
-          path="/current-shopping-list"
-          element={<CurrentShoppingList />}
-        />
-        <Route path="/households" element={<Navigate to="/settings-household" replace />} />
-        <Route path="/saved-lists" element={<SavedLists />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route
-          path="/update-personal-details"
-          element={<UpdatePersonalDetails />}
-        />
-        <Route path="/settings-household" element={<SettingsHousehold />} />
-        <Route path="/special-shopping-list" element={<SavedListDetails />} />
-        <Route path="/previous-shopping-list" element={<SavedListDetails />} />
+      <Route element={<NotebookLayout />}>
+        <Route path="/accessibility" element={<AccessibilityStatement />} />
+        {/* מסכים פרטיים */}
+        <Route element={<ProtectedLayout />}>
+          <Route path="/" element={<CurrentShoppingList />} />
+          <Route
+            path="/current-shopping-list"
+            element={<CurrentShoppingList />}
+          />
+          <Route path="/households" element={<Navigate to="/settings-household" replace />} />
+          <Route path="/saved-lists" element={<SavedLists />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route
+            path="/update-personal-details"
+            element={<UpdatePersonalDetails />}
+          />
+          <Route path="/settings-household" element={<SettingsHousehold />} />
+          <Route path="/special-shopping-list" element={<SavedListDetails />} />
+          <Route path="/previous-shopping-list" element={<SavedListDetails />} />
+        </Route>
       </Route>
 
       {/* כל כתובת לא מוכרת תחזיר להתחברות */}

@@ -1,5 +1,4 @@
-
-.shoopping-list > .shopping-list-error:not(:empty) {
+.shoopping-list>.shopping-list-error:not(:empty) {
     margin-top: 15px;
     color: var(--color-error);
     text-align: center;
@@ -26,7 +25,7 @@
     margin: 0 0 24px;
 }
 
-.shoopping-list .search-container > input {
+.shoopping-list .search-container>input {
     width: 100%;
     min-height: 44px;
     padding: 10px 14px;
@@ -36,7 +35,7 @@
     color: var(--color-text);
 }
 
-.shoopping-list .search-container > input:focus-visible {
+.shoopping-list .search-container>input:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
 }
@@ -78,6 +77,17 @@
     color: var(--color-muted);
 }
 
+.shoopping-list .add-new-product-button {
+    inline-size: calc(100% - 16px);
+    margin: 8px;
+    overflow-wrap: anywhere;
+}
+
+.shoopping-list .add-new-product-button:focus-visible {
+    outline-offset: -4px;
+    outline-color: var(--color-primary);
+}
+
 @media (max-width: 480px) {
     .shoopping-list {
         width: calc(100% - 16px);
@@ -110,7 +120,7 @@
     box-shadow: 0 1px 0 var(--color-rule);
 }
 
-.shopping-list-toolbar > .notebook-title {
+.shopping-list-toolbar>.notebook-title {
     flex: 1 1 auto;
     margin: 0;
 }
@@ -193,7 +203,7 @@
         display: contents;
     }
 
-    .shopping-list-toolbar > .notebook-title {
+    .shopping-list-toolbar>.notebook-title {
         margin-block-end: 12px;
     }
 

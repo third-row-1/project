@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../../../context/AuthContext";
 import { getAllProducts } from "../../../../services/productsService";
@@ -15,14 +15,14 @@ const AddProductAndSearch = ({
   const { token } = useAuth();
 
   const {
-      isOpen: resultsOpen,
-      containerRef: searchContainerRef,
-      triggerRef: searchInputRef,
-      panelId: resultsId,
-      onBlur,
-      onKeyDown,
-      close: closeResults,
-      open: openResults,
+    isOpen: resultsOpen,
+    containerRef: searchContainerRef,
+    triggerRef: searchInputRef,
+    panelId: resultsId,
+    onBlur,
+    onKeyDown,
+    close: closeResults,
+    open: openResults,
   } = useDisclosure();
   const [productsDatabase, setProductsDatabase] = useState([]);
   const [searchText, setSearchText] = useState("");
@@ -121,11 +121,12 @@ const AddProductAndSearch = ({
             </button>
           ))}
           <button
-            className="add-new-product-button"
+            className="notebook-secondary add-new-product-button"
             type="button"
             onClick={() => setShowAddProductPopup(true)}
           >
-            + הוספת מוצר חדש למערכת
+            <Plus size={19} aria-hidden="true" />
+            הוספת מוצר חדש למערכת
           </button>
         </>}
       </div>

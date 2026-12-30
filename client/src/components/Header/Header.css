@@ -1,7 +1,7 @@
 .header {
     display: grid;
     reading-flow: grid-rows;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: max-content minmax(0, 1fr) auto;
     grid-template-areas:
         "brand household controls"
         "navigation navigation navigation";
@@ -12,13 +12,13 @@
     color: var(--color-paper);
 }
 
-.header > .notebook-brand {
+.header>.notebook-brand {
     grid-area: brand;
     justify-self: start;
     font-size: clamp(1rem, 2vw, 1.25rem);
 }
 
-.header > .notebook-brand img {
+.header>.notebook-brand img {
     width: 42px;
     height: 42px;
     border-radius: 11px;
@@ -34,14 +34,18 @@
     min-width: 0;
 }
 
+.header-menu {
+    display: contents;
+}
+
 .header-household {
     grid-area: household;
     min-width: 0;
-    max-width: min(36vw, 28rem);
-    justify-self: start;
+    max-inline-size: min(100%, 48vw, 32rem);
+    justify-self: end;
 }
 
-.header-household > .household-dropdown {
+.header-household>.household-dropdown {
     width: fit-content;
     max-width: 100%;
 }
@@ -78,7 +82,7 @@
 
 .header-profile-toggle bdi {
     min-width: 0;
-    max-width: min(8rem, 26vw);
+    max-width: min(8rem, 22vw);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -86,6 +90,10 @@
 
 .header-profile-toggle svg {
     flex-shrink: 0;
+}
+
+.header-profile-toggle .header-profile-initial {
+    display: none;
 }
 
 .header-profile-toggle[aria-expanded="true"] svg {
@@ -105,7 +113,7 @@
     box-shadow: var(--shadow-card);
 }
 
-.header-profile-actions > :is(a, button) {
+.header-profile-actions> :is(a, button) {
     display: flex;
     align-items: center;
     gap: 7px;
@@ -122,8 +130,8 @@
     text-align: start;
 }
 
-.header-profile-actions > :is(a, button):hover,
-.header-profile-actions > [aria-current] {
+.header-profile-actions> :is(a, button):hover,
+.header-profile-actions>[aria-current] {
     background: var(--color-soft);
 }
 
@@ -163,12 +171,27 @@
 }
 
 .header-nav .notebook-art {
+    flex: none;
     padding: 2px;
     border-radius: 5px;
     background: var(--color-paper);
 }
 
+.header-reminder-icon {
+    display: inline-grid;
+    position: relative;
+    place-items: center;
+    flex: none;
+    inline-size: 1.55rem;
+    block-size: 1.55rem;
+    border: 1px solid var(--color-accent);
+    border-radius: 50%;
+    background: var(--color-warning-bg);
+    color: var(--color-warning);
+}
+
 .header-menu-toggle {
+    position: relative;
     display: none;
     place-items: center;
     width: 44px;
@@ -192,99 +215,132 @@
 
 @media (max-width: 899px) {
     .header {
-        grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "brand controls" "menu menu";
+        padding: 6px 10px;
+    }
+
+    .header-menu {
+        grid-area: menu;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
         grid-template-areas:
-            "brand controls"
-            "navigation household";
-        align-items: start;
-        padding-block-start: 6px;
+            "household"
+            "navigation";
+        justify-self: end;
+        inline-size: 100%;
+        margin-block-start: 6px;
+        padding-block-start: 8px;
+        border-block-start: 1px solid #789885;
     }
 
-    .header[data-menu-open="false"] {
-        grid-template-areas: "brand controls";
-        padding-block-end: 6px;
-    }
-
-    .header[data-menu-open="false"] :is(.header-nav, .header-household) {
+    .header[data-menu-open="false"] .header-menu {
         display: none;
     }
 
-    .header > .notebook-brand {
-        white-space: normal;
-        line-height: 1.2;
+    .header-household {
+        max-inline-size: 100%;
+        justify-self: stretch;
     }
 
-    .header > .notebook-brand,
-    .header-controls {
-        align-self: center;
+    .header-household>.household-dropdown {
+        width: 100%;
+    }
+
+    .header-household .dropdown-toggle {
+        width: 100%;
+    }
+
+    .header-household .dropdown-label {
+        flex: 1;
     }
 
     .header-menu-toggle {
         display: grid;
     }
 
-    .header :is(.header-profile-toggle, .household-dropdown .dropdown-toggle),
-    .header-profile-actions > :is(a, button) {
-        min-height: 44px;
+    .header-household .dropdown-menu {
+        inset-inline: 0 auto;
+        inline-size: 100%;
+        min-inline-size: 0;
+        max-inline-size: 100%;
     }
 
-    .header-nav,
-    .header-household {
-        padding-block: 8px;
+    .header-menu-toggle .header-reminder-icon {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: 0;
+        inline-size: 1.3rem;
+        block-size: 1.3rem;
+    }
+
+    .header :is(.header-profile-toggle, .household-dropdown .dropdown-toggle),
+    .header-profile-actions> :is(a, button) {
+        min-block-size: 44px;
+    }
+
+    .header .header-profile .header-profile-toggle {
+        justify-content: center;
+        inline-size: 44px;
+        padding: 0;
+        border-radius: 50%;
+        font-family: "Noto Sans Hebrew", Arial, sans-serif;
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .header-profile-toggle .header-profile-initial {
+        display: block;
+    }
+
+    .header-profile-toggle bdi,
+    .header-profile-toggle .lucide {
+        display: none;
     }
 
     .header-nav {
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         align-items: stretch;
+        padding-block-start: 8px;
     }
 
     .header-nav a {
-        min-height: 44px;
+        min-block-size: 44px;
         border-block-end: 1px solid #789885;
         border-radius: 8px;
         line-height: 1.2;
     }
 
-    .header-household {
-        width: 100%;
-        max-width: 142px;
-    }
-
-    .header-household .dropdown-label {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+    .header-nav a>span:first-of-type {
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
     }
 }
 
 @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
-    .header[data-menu-open="true"] :is(.header-nav, .header-household) {
+    .header[data-menu-open="true"] .header-menu {
         animation: notebook-fade-in var(--notebook-motion-standard) var(--notebook-motion-ease);
     }
+}
 
-    @supports (interactivity: inert) and (transition-behavior: allow-discrete) {
-        .header[data-menu-open="false"] {
-            grid-template-areas: "brand controls" "navigation household";
-        }
+@media (min-width: 900px) {
+    .header :is(.header-profile-toggle, .household-dropdown .dropdown-toggle) {
+        min-height: 40px;
+        font-size: 0.9375rem;
+        padding: 5px 10px;
+        gap: 7px;
+    }
 
-        .header[data-menu-open] :is(.header-nav, .header-household) {
-            animation: none;
-            transition: opacity var(--notebook-motion-short) var(--notebook-motion-ease),
-                translate var(--notebook-motion-short) var(--notebook-motion-ease),
-                display var(--notebook-motion-short) allow-discrete;
-        }
+    .header-household .dropdown-toggle .notebook-art {
+        width: 24px;
+        height: 24px;
+    }
 
-        .header[data-menu-open="false"] :is(.header-nav, .header-household) {
-            opacity: 0;
-            translate: 0 -.3rem;
-            interactivity: inert;
-        }
-
-        @starting-style {
-            .header[data-menu-open="true"] :is(.header-nav, .header-household) {
-                opacity: 0;
-                translate: 0 -.3rem;
-            }
-        }
+    .header-profile-toggle svg,
+    .header-household .household-chevron {
+        width: 18px;
+        height: 18px;
     }
 }

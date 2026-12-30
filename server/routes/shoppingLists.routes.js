@@ -59,7 +59,6 @@ const typedListMember = requireHouseholdRole([], validatedHouseholdId);
 const specialListAdmin = requireHouseholdRole([ROLES.ADMIN], validatedHouseholdId);
 
 router.get('/households/:householdId/lists', auth, requireHouseholdMember, getShoppingList);
-router.get('/households/:householdId/list-events', typedListMember, streamShoppingListEvents);
 // שליפת רשימת קניות לפי סוג.
 router.get('/households/:householdId/lists/by-type/:type', typedListMember, getListsByType);
 
@@ -72,6 +71,7 @@ router.post(
     typedListMember,
     postRefreshSystemSuggestions
 );
+router.get('/lists/:listId/events', listMember, streamShoppingListEvents);
 router.get('/lists/:listId', listMember, getShoppingListById);
 router.patch('/lists/:listId', auth, listAdmin, notImplemented);
 router.delete('/lists/:listId', auth, listAdmin, deleteShoppingList);

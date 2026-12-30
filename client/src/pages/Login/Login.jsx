@@ -10,6 +10,7 @@ import NotebookField from '../../components/Notebook/NotebookField';
 
 
 
+const GOOGLE_BUTTON_SCALE = 1.1;
 
 function Login() {
     const navigate = useNavigate();
@@ -26,6 +27,16 @@ function Login() {
     const [isLoading, setIsLoading] = useState(false);
         // מתמלא רק כשהמייל של גוגל כבר שייך לחשבון עם סיסמה
     const [googleCredential, setGoogleCredential] = useState(null);
+    const googleBoxRef = useRef(null);
+    const [googleBoxWidth, setGoogleBoxWidth] = useState(0);
+
+    useEffect(() => {
+        const observer = new ResizeObserver(([entry]) => {
+            setGoogleBoxWidth(Math.round(entry.contentRect.width));
+        });
+        observer.observe(googleBoxRef.current);
+        return () => observer.disconnect();
+    }, []);
 
 
     useEffect(() => {
@@ -176,18 +187,20 @@ function Login() {
                     }} />
                 <NavLink className="auth-link" to="/forgot-password">שכחתי סיסמה</NavLink>
                 <NotebookFeedback className="notebook-error" error>{formError}</NotebookFeedback>
-                <button type="submit" className="notebook-primary" disabled={isLoading}>
+                <button type="submit" className="notebook-primary login-button" disabled={isLoading}>
                     <Check size={20} aria-hidden="true" />
                     {isLoading ? 'מתחבר…' : 'התחברות'}
                 </button>
             </form>
-            <div className="auth-actions">
+            <div className="auth-actions login-google" ref={googleBoxRef}>
                 {googleCredential ? (
                     <button type="button" className="notebook-secondary" onClick={cancelGoogleLink}>
                         חזרה להתחברות רגילה
                     </button>
-                ) : (
+                ) : googleBoxWidth > 0 && (
                     <GoogleLogin
+                        width={Math.floor(googleBoxWidth / GOOGLE_BUTTON_SCALE)}
+                        containerProps={{ style: { transform: `scale(${GOOGLE_BUTTON_SCALE})` } }}
                         onSuccess={handleGoogleSuccess}
                         onError={() => setFormError('ההתחברות עם גוגל נכשלה, נסי שוב מאוחר יותר')}
                     />

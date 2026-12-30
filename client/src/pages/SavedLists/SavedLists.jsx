@@ -193,12 +193,6 @@ function HouseholdLists({ householdId, isAdmin }) {
                 tabIndex={type === "special" ? -1 : undefined}>
                 <NotebookArt name={illustration} width={34} height={34} />
                 {title}
-
-                {type === "special" &&
-                  lists.some(list => isUpcomingSpecialList(list.scheduledDate)) && (
-                    <BellRing size={20} />
-                  )
-                }
               </h2>
               {type === "special" && isAdmin && (
                 <button type="button" className="notebook-primary saved-list-add" onClick={openCreateDialog}>
@@ -231,7 +225,7 @@ function HouseholdLists({ householdId, isAdmin }) {
                         {type === "special" &&
                           isUpcomingSpecialList(list.scheduledDate) && (
                             <span className="special-list-reminder">
-                              <BellRing size={16} />
+                              <BellRing size={15} aria-hidden="true" />
                               מועד הקנייה מתקרב
                             </span>
                           )
