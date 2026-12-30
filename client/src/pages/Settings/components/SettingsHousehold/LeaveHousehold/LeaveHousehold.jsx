@@ -49,9 +49,8 @@ function LeaveHousehold({ onClose }) {
                     )
                 });
             }
-
-            onClose();
             setSelectedHousehold(null);
+            onClose();
 
         } catch (error) {
             if (
